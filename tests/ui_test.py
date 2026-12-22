@@ -26,13 +26,16 @@ async def main():
   async def solve():
    for k in range(12):
     if 'まで' in await msg():break
+    if await g.is_visible('#tip'): await g.tap('#tipx')
     await g.tap('#hint')
-    for _ in range(80):
-     t=await msg()
-     if '候補手' in t:break
+    for _ in range(150):
+     if await g.is_visible('#tip') and '調べて' not in await g.inner_text('#tipt'):break
      await asyncio.sleep(.1)
+    t=await g.inner_text('#tiph');why=await g.inner_text('#tipt')
+    if k==0: print('理由:',why,await g.inner_text('#tipl'))
+    assert len(why)>15 and 'undefined' not in why and 'NaN' not in why,why
     # play hinted move by its squares: use notation
-    m=t.split('：')[1].split(' ')[0];d='０１２３４５６７８９';k2='〇一二三四五六七八九'
+    m=t.split('：')[1];d='０１２３４５６７８９';k2='〇一二三四五六七八九'
     if '同' in m:
      L=(await g.evaluate("document.querySelector('#list button:last-child').textContent")).split(' ')[1]
      if '同' not in L: to=(d.index(L[1]),k2.index(L[2]))
@@ -42,6 +45,7 @@ async def main():
     await g.tap(f'[data-i="{(to[1]-1)*9+9-to[0]}"]')
     if await g.is_visible('#pro'): await g.tap('#pro button:%s-child'%('first' if '成(' in m else 'last'))
     await g.wait_for_timeout(1800)
+   if await g.is_visible('#tip'): await g.tap('#tipx')
    return await msg()
   for i in range(4):
    print((await S())['sn'],await solve(),await g.inner_text('#hint'),await g.inner_text('#res'))

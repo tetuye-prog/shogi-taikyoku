@@ -8,12 +8,13 @@
 - `docs/index.html` 画面と対局の進行（1ファイル、ビルド不要）。合法手の判定もエンジンに任せている
 - `docs/engine.js` は `engine/engine.c` から `build.sh` で作る生成物。直接編集しない
 - `docs/strategies.js` コンピューターの戦型25種（目標の駒配置と点数）。一巡するまで同じ戦型を選ばない
+- `docs/explain.js` ヒントの理由の文章。合法手・駒の損得・読みの結果で確かめられたことだけを書く（推測で断定しない）
 - `docs/endgames.js` 終盤モードの局面。`tests/make_endgames.c` で作り `tests/pack_endgames.sh` でまとめ、`tests/check_endgames.mjs` で検算する。直接編集しない
 - `docs/sw.js` オフライン用。`docs/` を変えたら `CACHE` の番号を必ず上げる
 - 対局は localStorage の `shogi-v1` に保存。形を変えるときは古い保存も読めるようにする
 
 ## エンジン
-- 反復深化のアルファベータ探索、静止探索、置換表、df-pnによる詰み探索
+- 反復深化のアルファベータ探索、静止探索、置換表、df-pnによる詰み探索。詰みを見つけたら `shortest` で最短手順を探す（`tests/hint_mate.mjs` で確認。詰みの検証はほかの重い処理と同時に動かさない）
 - 評価は「駒の損得」＋「両玉との距離で重み付けした利き」＋「戦型ごとの駒の配置点（序盤のみ。think の sty=5 が strategies.js の形、-1 が配置点なし）」
 - 強さは index.html の `LV`（時間ms、深さ、評価のぶれ、詰み探索の有無）で調整。同じ表が `tests/engine_test.c` にもある
   （テスト側の5と6は1手250msと1000msに短縮している）

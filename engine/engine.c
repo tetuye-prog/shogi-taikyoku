@@ -123,6 +123,7 @@ typedef struct{u32 key;int m;i16 s;signed char d;u8 b;}TT;
 static TT tt[TTN]; static int hist[2][208][143],kill[MAXPLY+4][2],cm[32][143];
 static u32 nodes,nlim; static double tend; static int stop,rootgp,rbest;
 static int red[64][64];
+static int skipm; // root move to leave out (used to find the second-best move)
 static int rep(int ply){u64 h=st[gp].h;int cs=1,co=1; // cs: side to move always in check
  for(int i=gp-1;i>=0;i--){if((gp-i)&1)co&=st[i].chk;else{cs&=st[i].chk; if(st[i].h==h){ if(st[gp].chk&&cs)return MATE-ply-1; if(co)return -(MATE-ply-1); return -5;}}
   if(st[i+1].cap)return INF;} return INF;}
@@ -161,6 +162,7 @@ static int ab(int al,int be,int d,int ply,int nul){
   else if(m==kill[ply][0])x=(1<<25)+2;else if(m==kill[ply][1])x=(1<<25)+1;else if(m==cmv)x=1<<25;else x=hist[c][FR(m)][TO(m)]+(PRO(m)?3000:0);
   sc[i]=x;}
  for(int i=0;i<n;i++){int b=i;for(int j=i+1;j<n;j++)if(sc[j]>sc[b])b=j;int m=l[b],x=sc[b];l[b]=l[i];sc[b]=sc[i];
+  if(!ply&&m==skipm)continue;
   int cap=!DROP(m)&&bd[TO(m)],quiet=!cap&&!PRO(m);
   int sv=0;if(quiet&&d<=6&&cnt&&!chk)sv=seem(m);
   mk(m);if(inchk(c)){um();continue;}int gc=inchk(c^1);
@@ -201,6 +203,21 @@ static int mm(int or,u32 tp,u32 td,int ply){ // returns best move at the root
   if(p>=tp||d>=td||p==0||d==0){mput(h,p,d);return p==0&&or?l[b]:0;}
   u32 t1=or?tp:td,t2=or?td:tp;u32 a=m2+1<t1?m2+1:t1,bb=t2-(sum-bs);if(bb>PI)bb=PI;
   mk(l[b]);mm(!or,or?a:bb,or?bb:a,ply+1);um();if(stop)return 0;}}
+// ---- exact shortest mate: 1 mates within d plies, 0 does not, -1 gave up
+typedef struct{u64 h;int d;signed char r;}XT;
+#define XTN (1<<18)
+static XT xt[XTN]; static u32 xn,xl;
+static int xa(int d);
+static int xd(int d){int l[MAXM],n=gen(l,0,1),c=stm,any=0;if(++xn>xl||((xn&255)==0&&now()>=tend))return -1;
+ for(int i=0;i<n;i++){mk(l[i]);if(inchk(c)){um();continue;}any=1;int r=d>0?xa(d-1):0;um();if(r<=0)return r;}
+ return any?1:FR(st[gp].m)!=200+P;}
+static int xa(int d){XT*e=&xt[(st[gp].h^d*0x9E3779B97F4A7C15ULL)&(XTN-1)];if(e->h==st[gp].h&&e->d==d)return e->r;
+ int l[MAXM],n=gen(l,0,inchk(stm)),c=stm,r=0;
+ for(int i=0;i<n&&!r;i++){mk(l[i]);if(!inchk(c)&&inchk(c^1))r=xd(d-1);um();if(r<0)return -1;}
+ e->h=st[gp].h;e->d=d;e->r=r;return r;}
+static int shortest(int*len){int l[MAXM],n=gen(l,0,inchk(stm)),c=stm;xn=0;xl=1u<<30;
+ for(int d=1;d<=13;d+=2)for(int i=0;i<n;i++){int r=0;mk(l[i]);if(!inchk(c)&&inchk(c^1))r=xd(d-1);um();if(r<0)return 0;if(r){*len=d;return l[i];}}
+ return 0;}
 static int lg2(int x){int r=0;while(x>1){x>>=1;r++;}return r;}
 // ---- API
 EX(buf) int* buf(){return posbuf;}
@@ -216,6 +233,9 @@ EX(setpos) void setpos(){init();gp=0;for(int i=0;i<143;i++)bd[i]=WALL;u64 h=0;ma
 EX(getpos) void getpos(){for(int i=0;i<81;i++)posbuf[i]=bd[sqs[i]];for(int c=0;c<2;c++)for(int t=0;t<8;t++)posbuf[81+c*8+t]=hand[c][t];posbuf[97]=stm;}
 EX(play) void play(int m){mk(m);st[gp].chk=inchk(stm);}
 EX(moves) int moves(){return legal(outbuf);}
+EX(skip) void skip(int m){skipm=m;}
+// material balance of playing m and the exchanges on its square (pawn = 90)
+EX(gain) int gain(int m){return seem(m);}
 EX(check) int check(){return inchk(stm);}
 // 0 none, 1 draw by fourfold repetition, 2 side to move loses (perpetual check by it), 3 side to move wins
 EX(repeat) int repeat(){int n=1,f=0;for(int i=gp-2;i>=0;i-=2)if(st[i].h==st[gp].h){n++;f=i;if(n==4)break;}if(n<4)return 0;
@@ -228,9 +248,10 @@ EX(think) int think(int ms,int maxd,int nz,int sty,int mate){init();
  double t0=now();nodes=0;nlim=0;stop=0;rbest=0;rootgp=gp;noise=nz;style[0]=autost(0);style[1]=autost(1);if(sty>0)style[stm]=sty;
  tscale=gp<30?64:gp>70?0:(70-gp)*64/40; if(sty==5)tscale=gp<40?64:gp>80?0:(80-gp)*64/40; if(sty<0)tscale=0; // -1: endgame start, no opening shapes
  int l[MAXM],n=legal(l);outbuf[0]=0;outbuf[1]=-MATE;outbuf[2]=outbuf[3]=outbuf[4]=0;if(!n)return 0;
- if(mate){tend=t0+ms*0.15;mnodes=0;mlim=400000;mgen=rnd();int m=mm(1,PI,PI,0);if(m){outbuf[0]=m;outbuf[1]=MATE-99;outbuf[4]=1;outbuf[5]=m;return m;}stop=0;}
+ if(mate){tend=t0+ms*0.15;mnodes=0;mlim=400000;mgen=rnd();int m=mm(1,PI,PI,0);if(m){int k=99;tend=t0+ms*0.8;int q=shortest(&k);if(q)m=q;outbuf[0]=m;outbuf[1]=MATE-k;outbuf[4]=1;outbuf[5]=m;return m;}stop=0;}
  tend=t0+ms;for(int i=0;i<MAXPLY;i++)kill[i][0]=kill[i][1]=0;
  for(int c=0;c<2;c++)for(int i=0;i<208;i++)for(int j=0;j<143;j++)hist[c][i][j]/=4;
+ if(skipm){int k=0;for(int i=0;i<n;i++)if(l[i]!=skipm)l[k++]=l[i];n=k;if(!n)return 0;}
  int best=l[0],sc=0,dd=0;
  for(int d=1;d<=maxd&&d<50;d++){int w=60,a=d>4?sc-w:-INF,b=d>4?sc+w:INF,s;
   for(;;){s=ab(a,b,d,0,0);if(stop)break;if(s<=a){a=a-w>-MATE?a-w:-INF;w*=4;}else if(s>=b){b=b+w<MATE?b+w:INF;w*=4;}else break;if(w>2000){a=-INF;b=INF;}}

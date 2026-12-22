@@ -3,15 +3,6 @@
 #define main main0
 #include "engine_test.c"
 #undef main
-typedef struct{u64 h;int d;signed char r;}XT; static XT xt[1<<20]; static long xn,xl;
-static int xa(int d); 
-static int xd(int d){int l[MAXM],n=gen(l,0,1),c=stm,any=0;if(++xn>xl)return -1;
- for(int i=0;i<n;i++){mk(l[i]);if(inchk(c)){um();continue;}any=1;int r=d>0?xa(d-1):0;um();if(r<=0)return r;}
- return any?1:FR(st[gp].m)!=200+P;}
-static int xa(int d){XT*e=&xt[(st[gp].h^d*0x9E3779B97F4A7C15ULL)&((1<<20)-1)];if(e->h==st[gp].h&&e->d==d)return e->r;
- int l[MAXM],n=gen(l,0,inchk(stm)),c=stm,r=0;
- for(int i=0;i<n&&!r;i++){mk(l[i]);if(!inchk(c)&&inchk(c^1))r=xd(d-1);um();if(r<0)return -1;}
- e->h=st[gp].h;e->d=d;e->r=r;return r;}
 static int len(){ // 最短の詰み手数。0 = 詰みなし・10手以上・不明
  tend=now()+1e9;stop=0;mnodes=0;mlim=2500;mgen=rnd();int g=gp;st[gp].chk=inchk(stm);int m=mm(1,PI,PI,0);gp=g;stop=0;if(!m)return 0;
  xn=0;xl=1500000;for(int d=1;d<=9;d+=2){int r=xa(d);if(r<0)return 0;if(r)return d;}return 0;}

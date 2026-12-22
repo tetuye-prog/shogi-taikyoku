@@ -14,6 +14,19 @@ async def main():
   c=await b.new_context(viewport={'width':360,'height':700},has_touch=True,is_mobile=True);g=await c.new_page();g.on('pageerror',lambda e:er.append(str(e)));g.on('dialog',lambda d:0)
   await g.goto('http://127.0.0.1:8123/');await g.wait_for_timeout(900);msg=lambda:g.inner_text('#msg')
   S=lambda:g.evaluate('JSON.parse(localStorage.getItem("shogi-v1"))')
+  # ---- 更新のお知らせ：初めての人には出ず、前から使っている人には更新後の最初の1回だけ出る
+  ver=int(__import__('re').search(r"shogi-(\d+)",open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'../docs/sw.js')).read())[1])
+  N=await g.evaluate('NEWS');assert N[0]['v']==ver,'news.js の先頭の v を sw.js の CACHE の番号とそろえ、今回の変更点を書く';assert all(a['v']>b['v'] for a,b in zip(N,N[1:])) and all(n['d'] and 1<=len(n['t'])<=4 for n in N)
+  seen_v=lambda:g.evaluate('localStorage.getItem("shogi-news")')
+  assert not await g.is_visible('#nws') and await seen_v()==str(ver)
+  for v,want in((None,[n for n in N if n['v']>5]),(ver-1,N[:1])):
+   await g.evaluate('v=>v==null?localStorage.removeItem("shogi-news"):localStorage.setItem("shogi-news",v)',v);await g.reload();await g.wait_for_timeout(900)
+   assert await g.is_visible('#nws') and await g.locator('#nws h3').count()==len(want) and want[0]['t'][0] in await g.inner_text('#nws')
+   for w,h in((412,800),(360,640),(360,700)):
+    await g.set_viewport_size({'width':w,'height':h});await g.wait_for_timeout(80);assert await g.evaluate("(()=>{const d=document.getElementById('nws'),r=d.getBoundingClientRect();return d.scrollWidth<=d.clientWidth&&r.top>=0&&r.bottom<=innerHeight&&r.right<=innerWidth})()")
+   await g.screenshot(path=f'/tmp/n_{v}.png');await g.tap('#nx');assert not await g.is_visible('#nws');await g.wait_for_timeout(100);assert await seen_v()==str(ver)
+   await g.reload();await g.wait_for_timeout(900);assert not await g.is_visible('#nws')
+  await g.tap('#rk');await g.tap('#nwb');assert await g.locator('#nws h3').count()==len(N) and not await g.is_visible('#sta');await g.tap('#nx');print('お知らせ OK')
   # old-format save still loads
   await g.evaluate('localStorage.setItem("shogi-v1",JSON.stringify({lv:2,sd:0,st:2,hc:"平手",me:0,sty:2,mv:[],over:null}))');await g.reload();await g.wait_for_timeout(700)
   await g.tap('[data-i="56"]');await g.tap('[data-i="47"]');await g.wait_for_timeout(2000);print('old save',len((await S())['mv']))
@@ -138,10 +151,9 @@ async def main():
   await g.tap('[data-i="56"]');await g.tap('[data-i="47"]');await g.wait_for_timeout(1500)
   # 10手以上進んだ局面を作り、投了する
   seq=await g.evaluate("(async()=>{const s=JSON.parse(localStorage.getItem('shogi-v1'));return s.mv})()");assert len(seq)==2
-  async def rook(): # 飛車を左右に動かして10手まで進める
-   for a,b in((70,69),(69,70),(70,69),(69,70),(70,69)):
-    if (await S())['over'] or len((await S())['mv'])>=10:break
-    await g.tap(f'[data-i="{a}"]');await g.tap(f'[data-i="{b}"]');await g.wait_for_timeout(1500)
+  async def rook(): # 決まった手順（▲７六歩△３四歩のあと、互いに飛車を往復）で10手の局面を作る
+   q=lambda c:(c//9+2)*11+c%9+1;mv=[q(a)<<8|q(b) for a,b in((56,47),(24,33))+((70,69),(10,11),(69,70),(11,10))*2]
+   print('進める前の手数',len((await S())['mv']));await load(f"S.mv={mv};S.tu=[];S.over=null");assert len(await g.query_selector_all('#list button'))==10
   await rook();print('手数',len((await S())['mv']));await g.tap('#res');await g.tap('#res');q=await LOG();assert q['as'][1]==r['as'][1]+1 and q['r']==r['r'] and q['n']==r['n'],q
   await shot('ast');assert '計算に入れません' in await g.inner_text('#fin');await dfit('fin')
   # もう一局は同じ条件で始まり、記録もまっさらから

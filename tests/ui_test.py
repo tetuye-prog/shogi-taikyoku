@@ -103,6 +103,55 @@ async def main():
   await start('3','5');await g.wait_for_timeout(1200);assert await clk(0) in('8秒','9秒');await g.tap('[data-i="56"]');await g.tap('[data-i="47"]');await g.wait_for_timeout(8000);s=await S();assert len(s['mv'])==2 and s['tu'][1]<9000,s
   await g.wait_for_timeout(10500);print(await msg());assert 'あなたの負け' in await msg()
   await start('0');assert await g.locator('.clk').count()==0
+  # ---- 成績と段級位
+  LOG=lambda:g.evaluate('JSON.parse(localStorage.getItem("shogi-log"))')
+  async def setlog(js):
+   await g.evaluate('v=>localStorage.setItem("shogi-log",JSON.stringify(v))',js)
+  async def shot(n):
+   await g.wait_for_timeout(1300);await g.screenshot(path=f'/tmp/r_{n}.png')
+  async def dfit(i):
+   for w,h in((360,640),(412,800),(360,700)):
+    await g.set_viewport_size({'width':w,'height':h});await g.wait_for_timeout(80)
+    assert await g.evaluate("i=>{const d=document.getElementById(i),r=d.getBoundingClientRect();return d.scrollWidth<=d.clientWidth&&r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&(i!=='fin'||d.scrollHeight<=d.clientHeight)}",i),(i,w,h)
+  L0=await LOG();print('ここまでの記録',L0);assert L0['n']==1 and L0['lv']['5']==[1,0,0] and not L0['end'],L0 # 10手未満の投了と時間切れ負けは残らない
+  await g.evaluate('localStorage.removeItem("shogi-log")');await g.reload();await g.wait_for_timeout(500)
+  await g.tap('#rk');assert 'まだ記録がありません' in await g.inner_text('#sta');await dfit('sta');await g.screenshot(path='/tmp/r_empty.png');await g.tap('#stx')
+  # 相手の番のまま、相手の時間をなくして勝つ
+  async def win_clock(ex='',new=True):
+   if new:await start('2')
+   await load("S.mv=[];S.tu=[];S.el=0");await g.tap('#go');await g.tap('[data-i="56"]');await g.tap('[data-i="47"]');await g.wait_for_timeout(1500);await load("S.mv.pop();S.tu.pop();S.el=1e6;"+ex);await g.tap('#go');await g.wait_for_timeout(300);assert '相手の時間切れ' in await msg(),await msg()
+  await win_clock();r=await LOG();assert r['n']==1 and r['r']>340 and r['lv']=={'1':[1,0,0]} and len(r['sty'])==1,r
+  await shot('win');assert await g.is_visible('#fin');t=await g.inner_text('#fin');print(t);assert 'あなたの勝ち' in t and '点' in t and '昇級' not in t;await dfit('fin')
+  await g.tap('#f1');assert not await g.is_visible('#fin');await fixed('終局後')
+  # 終わった対局の途中から指し直してをもう一度終えても、二重には数えない
+  n0=(await LOG())['n'];await g.tap('#open');await g.tap('#b0');await g.tap('#from');await g.wait_for_timeout(300);s=await S();assert s['done']==1 and not s['over'] and s['mv']==[]
+  await win_clock(new=False);assert (await LOG())['n']==n0;await shot('again');assert not await g.is_visible('#fin')
+  # 昇級
+  await setlog({**r,'r':445,'k':0,'best':0});await win_clock();r=await LOG();assert r['k']>=1 and r['run']==2,r;await shot('up');t=await g.inner_text('#fin');assert '昇級しました' in t and '9級' in t,t;assert await g.inner_text('#rkn')=='9級';await dfit('fin')
+  await g.tap('#f3');assert await g.is_visible('#sta') and not await g.is_visible('#fin');await g.tap('#sta summary');await dfit('sta');await g.screenshot(path='/tmp/r_sta.png');await g.evaluate("document.getElementById('sta').scrollTop=1e4");await g.wait_for_timeout(100);await g.screenshot(path='/tmp/r_sta2.png');assert await g.evaluate("(()=>{const r=document.getElementById('stx').getBoundingClientRect();return r.top>=0&&r.bottom<innerHeight})()")
+  # 演出を切ると出ない。設定は開き直しても残る
+  await g.tap('#fx');await g.tap('#stx');await g.tap('#snd');await g.reload();await g.wait_for_timeout(600);assert '切' in await g.inner_text('#snd');await g.tap('#snd')
+  await win_clock();await shot('nofx');assert not await g.is_visible('#fin') and (await LOG())['n']==r['n']+1
+  await g.tap('#rk');await g.tap('#fx');await g.tap('#stx')
+  # ヒントを使った対局は別に数え、点は動かない
+  r=await LOG();await start('0');await g.tap('#hint');await g.wait_for_timeout(300);assert (await S())['ast']==1;await g.wait_for_timeout(5000);await g.tap('#tipx')
+  await g.tap('[data-i="56"]');await g.tap('[data-i="47"]');await g.wait_for_timeout(1500)
+  # 10手以上進んだ局面を作り、投了する
+  seq=await g.evaluate("(async()=>{const s=JSON.parse(localStorage.getItem('shogi-v1'));return s.mv})()");assert len(seq)==2
+  async def rook(): # 飛車を左右に動かして10手まで進める
+   for a,b in((70,69),(69,70),(70,69),(69,70),(70,69)):
+    if (await S())['over'] or len((await S())['mv'])>=10:break
+    await g.tap(f'[data-i="{a}"]');await g.tap(f'[data-i="{b}"]');await g.wait_for_timeout(1500)
+  await rook();print('手数',len((await S())['mv']));await g.tap('#res');await g.tap('#res');q=await LOG();assert q['as'][1]==r['as'][1]+1 and q['r']==r['r'] and q['n']==r['n'],q
+  await shot('ast');assert '計算に入れません' in await g.inner_text('#fin');await dfit('fin')
+  # もう一局は同じ条件で始まり、記録もまっさらから
+  await g.tap('#f2');await g.wait_for_timeout(300);s=await S();assert s['mv']==[] and s['lv']==1 and not s['ast'] and not s['done'];await g.tap('[data-i="56"]');await g.tap('[data-i="47"]');await g.wait_for_timeout(1500);await rook()
+  await g.tap('#res');await g.tap('#res');q2=await LOG();assert q2['n']==q['n']+1 and q2['r']<q['r'] and q2['run']==0 and q2['lv']['1'][1]==1,q2;await shot('lose');print(await g.inner_text('#fin'));await g.tap('#f1')
+  # いちばん多い表示：長い戦型名と昇段でも、まとめが1画面に収まる
+  await setlog({**q2,'r':1435,'k':9,'best':9,'n':50});await win_clock("S.lv=5;S.sty='四間飛車・美濃囲い'");await shot('dan');t=await g.inner_text('#fin');assert '昇段しました' in t and '初段' in t,t;await dfit('fin');await g.tap('#f1')
+  # 壊れた記録でも開ける
+  await g.evaluate("localStorage.setItem('shogi-log','{oops')");await g.reload();await g.wait_for_timeout(500);await g.tap('#rk');assert '10級' in await g.inner_text('#sta');await g.tap('#stx')
+  await start('0')
   await fixed('時計なし')
-  print('エラー',er);await b.close()
+  print('エラー',er);assert not er;await b.close()
 asyncio.run(main())

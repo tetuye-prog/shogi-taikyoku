@@ -10,6 +10,8 @@
 - `docs/strategies.js` コンピューターの戦型25種（目標の駒配置と点数）。一巡するまで同じ戦型を選ばない
 - `docs/explain.js` ヒントの理由の文章。合法手・駒の損得・読みの結果で確かめられたことだけを書く（推測で断定しない）
 - `docs/endgames.js` 終盤モードの局面。`tests/make_endgames.c` で作り `tests/pack_endgames.sh` でまとめ、`tests/check_endgames.mjs` で検算する。直接編集しない
+- `docs/record.js` 成績と段級位の計算（画面なし）。保存は `shogi-log`。記録は終局時に index.html の `record()` が1局1回だけ行う（`S.done`）。ヒント・待った・途中からの指し直し・対局中の解析で `S.ast=1` になり、段級位に入れない。`LVR`（相手の強さの点）は独自の目安で、`LV` を変えたら見直す
+- 設定（駒音 `snd`、終局のまとめと昇級の演出 `fx`）は `shogi-set` に保存
 - `docs/sw.js` オフライン用。`docs/` を変えたら `CACHE` の番号を必ず上げる
 - 持ち時間（index.html の `TM`、`S.tm`）。使った時間を `S.tu`（1手ごと）と `S.el`（いまの手）に残し、残り時間は毎回そこから計算する。待った・途中からの再開は `rewind()` で時計も戻す。画面が隠れる・開き直す・端末が眠ると自動で一時停止。相手は残り時間の30分の1までしか考えない
 - 対局は localStorage の `shogi-v1` に保存。形を変えるときは古い保存も読めるようにする
@@ -28,9 +30,10 @@
 ## 変更したら
 1. `tests/engine_test.c` の perft が正解と一致すること
 2. `python3 tests/ui_test.py` でエラーがなく、画面が固定されていること
-3. 戦型を変えたら `node tests/strategies.mjs shape` と `win`
-4. `CHANGELOG.md` に日付と変更点を利用者向けの言葉で書く
-5. 強さを変えたら自己対局で前の版と比べること
+3. 成績・段級位を変えたら `node tests/record.mjs`
+4. 戦型を変えたら `node tests/strategies.mjs shape` と `win`
+5. `CHANGELOG.md` に日付と変更点を利用者向けの言葉で書く
+6. 強さを変えたら自己対局で前の版と比べること
 
 ## 未対応
 持将棋（入玉宣言）、定跡データ、端末間の同期

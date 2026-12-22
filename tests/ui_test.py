@@ -7,6 +7,7 @@ s=http.server.ThreadingHTTPServer(('127.0.0.1',8123),h);threading.Thread(target=
 
 import asyncio
 
+FIX="(()=>{scrollTo(0,500);return scrollY===0&&document.documentElement.scrollHeight<=innerHeight&&document.querySelector('.row').getBoundingClientRect().bottom<=innerHeight&&document.documentElement.scrollWidth<=innerWidth})()"
 async def main():
  async with P() as p:
   b=await p.chromium.launch();er=[]
@@ -53,8 +54,55 @@ async def main():
     await g.screenshot(path='/tmp/y3.png');await g.tap('#open');await g.tap('#kif');await g.wait_for_timeout(300);print(await g.input_value('#kiftxt'));await g.tap('#close')
     await g.tap('#hint');await g.wait_for_timeout(300);print('retry',len((await S())['mv']),await solve())
    await g.tap('#res');await g.wait_for_timeout(400)
-  for w,h in((360,640),(360,700),(412,800)):
-   await g.set_viewport_size({'width':w,'height':h});await g.wait_for_timeout(100)
-   print('固定',w,h,await g.evaluate("(()=>{scrollTo(0,500);return scrollY===0&&document.documentElement.scrollHeight<=innerHeight&&document.querySelector('.row').getBoundingClientRect().bottom<=innerHeight&&document.documentElement.scrollWidth<=innerWidth})()"))
+  # ---- 持ち時間
+  clk=lambda i:g.inner_text('#h%d .clk span'%i)
+  sec=lambda s:int(s[:-1]) if '秒' in s else int(s.split(':')[0])*60+int(s.split(':')[1])
+  async def fixed(tag):
+   for w,h in((360,640),(360,700),(412,800)):
+    await g.set_viewport_size({'width':w,'height':h});await g.wait_for_timeout(100)
+    ok=await g.evaluate(FIX);print('固定',tag,w,h,ok);assert ok
+   await g.set_viewport_size({'width':360,'height':700})
+  async def start(tm,lv='1'):
+   await g.tap('#new');await g.select_option('#md','0');await g.select_option('#hc','平手');await g.select_option('#sd','0');await g.select_option('#lv',lv);await g.select_option('#tm',tm);await g.screenshot(path=f'/tmp/c_dlg{tm}.png');await g.set_viewport_size({'width':360,'height':640});assert await g.evaluate("(()=>{const d=document.getElementById('dlg');return d.scrollHeight<=d.clientHeight&&d.scrollWidth<=d.clientWidth})()"),'対局設定がはみ出す';await g.screenshot(path=f'/tmp/c_dlgs{tm}.png');await g.set_viewport_size({'width':360,'height':700});await g.tap('#ok')
+  # 保存を書き換えて開き直す（閉じるときの自動保存に上書きされないよう、別ページを経由する）
+  async def load(js):
+   s=await S();await g.goto('http://127.0.0.1:8123/manifest.webmanifest');await g.evaluate('([s,f])=>{const v=JSON.parse(s);new Function("S",f)(v);localStorage.setItem("shogi-v1",JSON.stringify(v))}',[__import__('json').dumps(s),js]);await g.goto('http://127.0.0.1:8123/');await g.wait_for_timeout(500)
+  await start('2');await g.wait_for_timeout(2300);a=sec(await clk(0));assert 176<=a<=178,a;assert await clk(1)=='3:00'
+  await g.screenshot(path='/tmp/c_play.png');await fixed('時計')
+  await g.tap('[data-i="56"]');await g.tap('[data-i="47"]');await g.wait_for_timeout(1500);s=await S();assert len(s['mv'])==2 and len(s['tu'])==2 and s['tu'][0]>2000,s;print('消費時間',s['tu'])
+  # 時計を押すと止まり、再開すると続きから減る
+  await g.tap('#h0 .clk');assert await g.is_visible('#paus');a=await clk(0);await g.wait_for_timeout(1800);assert await clk(0)==a;await g.screenshot(path='/tmp/c_pause.png');await fixed('一時停止')
+  assert await g.is_disabled('#undo') and await g.is_disabled('#hint')
+  await g.tap('#go');await g.wait_for_timeout(1500);assert sec(await clk(0))<sec(a)
+  # 開き直しても残り時間が変わらず、止まった状態で始まる
+  await g.reload();await g.wait_for_timeout(1500);b1=await clk(0);assert await g.is_visible('#paus') and sec(a)-4<=sec(b1)<sec(a),(a,b1);await g.wait_for_timeout(1200);assert await clk(0)==b1
+  # 画面を閉じる（非表示になる）と止まる
+  await g.tap('#go');assert not await g.is_visible('#paus');await g.evaluate("Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange',{bubbles:true}));delete document.hidden");assert await g.is_visible('#paus');await g.tap('#go')
+  # 端末の眠りなどで時計が飛んでも、その分は数えない
+  a=await clk(0);await g.evaluate("(()=>{const n=performance.now.bind(performance);performance.now=()=>n()+6e5})()");await g.wait_for_timeout(500);assert await g.is_visible('#paus') and sec(a)-sec(await clk(0))<=1;await g.tap('#go')
+  # 相手が考えている途中の一時停止と再開
+  await g.tap('[data-i="60"]');await g.tap('[data-i="51"]');await g.tap('#h1 .clk');await g.wait_for_timeout(1500);assert len((await S())['mv'])==3;await g.tap('#go');await g.wait_for_timeout(1500);assert len((await S())['mv'])==4
+  await g.tap('#hint');await g.wait_for_timeout(1300);assert 'ヒント' in await g.inner_text('#tiph');await g.screenshot(path='/tmp/c_hint.png');await g.tap('#tipx')
+  # 待ったで時計もその時点へ戻る
+  await g.tap('#undo');s=await S();assert len(s['mv'])==len(s['tu'])==2,s
+  await g.wait_for_timeout(300)
+  # 時間切れ
+  await load('S.tu[0]=178500;S.el=0');assert await clk(0)=='0:02',await clk(0);await g.tap('#go');await g.wait_for_timeout(300);await g.screenshot(path='/tmp/c_low.png');await g.wait_for_timeout(1700);print(await msg());assert '時間切れ。あなたの負け' in await msg()
+  await g.tap('#open');await g.tap('#kif');await g.wait_for_timeout(200);k=await g.input_value('#kiftxt');print(k);assert '切れ負け\n' in k.split('手数')[1] and '( 2:58/00:02:58)' in k;await g.tap('#from');await g.wait_for_timeout(300);assert not (await S())['over'];await g.tap('#undo') if await g.is_enabled('#undo') else None
+  # 残りが少ない相手（最強）も時間内に指す
+  await start('2','5');await load('S.mv=[];S.tu=[];S.el=0');await g.tap('#go');await g.tap('[data-i="56"]');await g.tap('[data-i="47"]');await g.wait_for_timeout(7500);assert len((await S())['mv'])==2
+  await load('S.tu[1]=177000');await g.tap('#go');n=2
+  for x,y in((60,51),(61,52),(62,53),(54,45),(55,46)):
+   await g.tap(f'[data-i="{x}"]');await g.tap(f'[data-i="{y}"]');await g.wait_for_timeout(600);s=await S();print('秒に追われた相手',s['tu'][-1],s['over'])
+   if s['over'] or len(s['mv'])!=n+2: break
+   n+=2
+  assert n>=6 and not s['over']
+  # 相手の時間切れ
+  await load('const k=S.tu.length-1;S.mv.pop();S.tu.pop();S.tu[1]+=1e6');await g.tap('#go');await g.wait_for_timeout(500);print(await msg());assert '相手の時間切れ。あなたの勝ち' in await msg()
+  # 1手10秒：最強でも10秒以内に指し、自分の番ごとに10秒へ戻る
+  await start('3','5');await g.wait_for_timeout(1200);assert await clk(0) in('8秒','9秒');await g.tap('[data-i="56"]');await g.tap('[data-i="47"]');await g.wait_for_timeout(8000);s=await S();assert len(s['mv'])==2 and s['tu'][1]<9000,s
+  await g.wait_for_timeout(10500);print(await msg());assert 'あなたの負け' in await msg()
+  await start('0');assert await g.locator('.clk').count()==0
+  await fixed('時計なし')
   print('エラー',er);await b.close()
 asyncio.run(main())

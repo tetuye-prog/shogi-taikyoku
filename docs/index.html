@@ -42,7 +42,7 @@ header{display:flex;align-items:center;gap:12px;padding:2px 4px 8px}h1{font-size
 <div id="wrap"><svg id="bd" viewBox="0 0 960 1030" role="group" aria-label="将棋盤"></svg><div id="pro" role="dialog" aria-label="成りますか"></div></div>
 <div class="dai" id="h0"></div>
 <p id="msg" role="status">準備しています…</p>
-<div class="row"><button id="undo">待った</button><button id="hint">ヒント</button><button id="ana">棋譜解析</button><button id="res">投了</button></div>
+<div class="row"><button id="undo">待った</button><button id="hint">ヒント</button><button id="open">棋譜</button><button id="res">投了</button></div>
 </section>
 <style>
 #rec{background:var(--deep);border-radius:10px;padding:16px;align-self:start}
@@ -51,17 +51,29 @@ h2{font-size:23px;margin-bottom:10px}.nav{display:grid;grid-template-columns:rep
 #list button{border:0;border-radius:4px;min-height:36px;text-align:left;padding:0 6px;font-size:15px;white-space:nowrap;background:none}#list button.on{background:var(--red);color:#fff}
 #list .bad::after{content:"  疑問手";font-size:13px;color:#ffc56b}#list .on.bad::after{color:#fff}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two button{background:var(--bg)}
+#ana{width:100%;margin-bottom:8px;background:var(--red);border-color:var(--red);color:#fff;font-weight:700}#close,#open{display:none}
 #gr{display:block;width:100%;height:110px;background:var(--wood);border-radius:4px;margin-top:4px;cursor:pointer}
 .ends{display:flex;justify-content:space-between;font-size:13px;color:var(--dim)}
 #bads button{display:block;width:100%;text-align:left;margin-top:8px;padding:8px 12px;background:var(--bg);font-size:15px;line-height:1.5}
 .note{font-size:13px;color:var(--dim);margin:12px 0 0}
 dialog{border:0;border-radius:12px;background:var(--deep);color:var(--ink);width:min(400px,calc(100vw - 32px));padding:20px}dialog::backdrop{background:#0009}
 label{display:block;margin:12px 0 4px;font-size:14px;color:var(--dim)}dialog select{width:100%;font-size:16px;background:var(--bg)}dialog .two{margin-top:20px}.two .go{background:var(--red)}
-@media(min-width:900px){#play{width:min(100%,max(330px,calc((100svh - 292px)*.93)))}main{grid-template-columns:minmax(0,1fr) 360px;padding-top:16px}#rec{margin-top:58px}#list{height:270px}}
+/* スマホ：1画面に固定。棋譜は盤の下に開き、その中だけがスクロールする */
+@media(max-width:899px) and (min-height:520px){
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}body{position:fixed;inset:0}
+main{height:100%;padding-block:8px max(8px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+#play{flex:none;width:min(100%,calc((100dvh - 302px)*.93));margin:0 auto}#bd,.dai{touch-action:none}
+#msg{height:54px;min-height:0;padding:5px 4px;font-size:15px;line-height:1.45;overflow:hidden}
+#open,#close{display:block}#rec{display:none}
+.rev header,.rev #msg,.rev .row{display:none}.rev #play{width:min(100%,calc((100dvh - 340px)*.93))}
+.rev #rec{display:block;flex:1;align-self:stretch;overflow-y:auto;overscroll-behavior:contain;padding:0 10px 12px}.rev #rec>h2{display:none}
+.rev .nav{position:sticky;top:0;z-index:1;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--deep);padding:8px 0}#list{height:148px;margin-top:0}}
+@media(min-width:900px){.row{grid-template-columns:repeat(3,minmax(0,1fr))}#play{width:min(100%,max(330px,calc((100svh - 292px)*.93)))}main{grid-template-columns:minmax(0,1fr) 360px;padding-top:16px}#rec{margin-top:58px}#list{height:270px}}
 </style>
 <section id="rec"><h2>棋譜</h2>
-<div class="nav"><button id="b0">最初</button><button id="b1">戻る</button><button id="b2">進む</button><button id="b3">最後</button></div>
+<div class="nav"><button id="close">閉じる</button><button id="b0">最初</button><button id="b1">戻る</button><button id="b2">進む</button><button id="b3">最後</button></div>
 <div id="list"></div>
+<button id="ana">棋譜解析</button>
 <div class="two"><button id="from">ここから指す</button><button id="kif">KIFをコピー</button></div>
 <textarea id="kiftxt" aria-label="KIF棋譜" readonly hidden style="width:100%;height:120px;margin-top:8px;font-size:16px"></textarea>
 <div id="ares" hidden><h2 style="margin-top:20px">形勢の流れ</h2><div class="ends"><span id="top">先手優勢</span><span id="evn"></span></div><svg id="gr" viewBox="0 0 300 110" preserveAspectRatio="none" role="img" aria-label="形勢グラフ"></svg><div class="ends"><span id="bot">後手優勢</span></div><div id="bads"></div></div>
@@ -158,18 +170,19 @@ $('undo').onclick=()=>{stopAna();A=null;S.over=null;do{S.mv.pop();goto(S.mv.leng
 $('hint').onclick=async()=>{stopAna();busy=true;sel=null;draw();say('手を探しています…');const n=S.mv.length,k=wid+1,r=await ask(n,[1500,40,0,0,1]);if(k!==wid||!busy)return;busy=false;hintM=r.m;const t=names(n,r.pv.slice(0,3));ui();say('候補手：'+t.join(' '))};
 $('res').onclick=()=>{if(Date.now()>resArm){resArm=Date.now()+4000;say('投了しますか。もう一度「投了」を押すと終局します。');return}resArm=0;stopAna();S.over=`まで${S.mv.length}手で投了。あなたの負けです。`;save();ui();say(S.over)};
 $('ana').onclick=async()=>{if(A&&A.run){stopAna();ui();say(turn());if(!S.over)next();return}
- halt();const a=A={run:true,ev:[],bad:[]},N=S.mv.length,best=[];S.over||say('');say('棋譜を解析しています。この間も棋譜を見られます。');ui();
+ halt();const a=A={run:true,ev:[],bad:[]},N=S.mv.length,best=[];S.over||say('');say('棋譜を解析しています。この間も棋譜を見られます。');ui();if(document.body.classList.contains('rev'))$('rec').scrollTop=$('ares').offsetTop-$('rec').offsetTop-60;
  for(let n=0;n<=N;n++){const r=await ask(n,[300,40,0,0,1]);if(A!==a)return;const s=(n+P0())%2;a.ev.push(s?-r.s:r.s);best.push(r.pv);graph()}
  const cl=v=>Math.max(-1500,Math.min(1500,v)),c=[];for(let n=0;n<N;n++){const s=(n+P0())%2;if(s!==S.me)continue;const g=s?-1:1,d=g*(cl(a.ev[n])-cl(a.ev[n+1]));if(d>=250&&best[n][0]!==S.mv[n])c.push({n,d})}
  a.bad=c.sort((x,y)=>y.d-x.d).slice(0,3).sort((x,y)=>x.n-y.n);a.bad.forEach(b=>{b.t=names(b.n,[S.mv[b.n]])[0];b.pv=names(b.n,best[b.n].slice(0,3)).join(' ')});a.run=false;ui();say('解析が終わりました。グラフや疑問手を押すと、その局面に移ります。');if(!S.over){goto(N);if(read().s!==S.me)next()}};
 function view(n){cur=Math.max(0,Math.min(S.mv.length,n));sel=null;hintM=0;ui();if(!(A&&A.run))say(turn())}
+$('open').onclick=()=>{document.body.classList.add('rev');$('rec').scrollTop=0;list()};$('close').onclick=()=>{document.body.classList.remove('rev');view(1e9)};
 $('b0').onclick=()=>view(0);$('b1').onclick=()=>view(cur-1);$('b2').onclick=()=>{anim=true;view(cur+1)};$('b3').onclick=()=>view(1e9);
 $('list').onclick=$('bads').onclick=e=>{const b=e.target.closest('button');if(b)view(+b.dataset.n)};
 $('gr').onclick=e=>{const r=$('gr').getBoundingClientRect();view(Math.round((e.clientX-r.left)/r.width*S.mv.length))};
-$('from').onclick=()=>{halt();S.mv.length=cur;S.over=null;A=null;sel=null;hintM=0;save();next()};
+$('from').onclick=()=>{document.body.classList.remove('rev');halt();S.mv.length=cur;S.over=null;A=null;sel=null;hintM=0;save();next()};
 function kif(){const h=P0(),a=h?['下手','上手']:['先手','後手'],who=s=>s===S.me?'あなた':'コンピュータ '+LV[S.lv][0].replace(/（.*/,'');
  let o=`手合割：${S.hc}\n${a[0]}：${who(0)}\n${a[1]}：${who(1)}\n手数----指手---------消費時間--\n`;goto(0);S.mv.forEach((m,i)=>{o+=`${i+1} ${name(m,read(),S.mv[i-1])}   ( 0:00/00:00:00)\n`;E.play(m)});if(S.over)o+=`${S.mv.length+1} ${/投了/.test(S.over)?'投了':/千日手/.test(S.over)?'千日手':'詰み'}\n`;return o}
-$('kif').onclick=async()=>{const t=kif();try{await navigator.clipboard.writeText(t);say('KIF形式でコピーしました。他の将棋アプリに貼り付けられます。')}catch{$('kiftxt').hidden=false;$('kiftxt').value=t;$('kiftxt').select();say('自動でコピーできなかったため、棋譜を下に表示しました。')}};
+$('kif').onclick=async()=>{const t=kif();try{await navigator.clipboard.writeText(t);$('kif').textContent='コピーしました';setTimeout(()=>$('kif').textContent='KIFをコピー',2000);say('KIF形式でコピーしました。他の将棋アプリに貼り付けられます。')}catch{$('kiftxt').hidden=false;$('kiftxt').value=t;$('kiftxt').select();say('自動でコピーできなかったため、棋譜を下に表示しました。')}};
 $('snd').onclick=()=>{sound=!sound;$('snd').textContent='駒音 '+(sound?'入':'切');$('snd').setAttribute('aria-pressed',sound)};
 $('new').onclick=()=>{$('lv').value=S.lv;$('sd').value=S.sd;$('st').value=S.st;$('hc').value=S.hc;$('dlg').showModal()};$('no').onclick=()=>$('dlg').close();
 $('ok').onclick=()=>{$('dlg').close();halt();W.terminate();spawn();begin({lv:+$('lv').value,sd:+$('sd').value,st:+$('st').value,hc:$('hc').value})};
@@ -179,5 +192,5 @@ async function boot(d){try{const w=await WebAssembly.instantiate(bytes,env);E=w.
  if(s&&Array.isArray(s.mv)&&LV[s.lv]&&HC[s.hc]){S=s;cur=S.mv.length;next()}else begin({lv:2,sd:0,st:0,hc:'平手'})}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));if(hot?.ready)hot.ready(boot);else boot(hot?.data);
 }
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator){if(navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 </script></body></html>

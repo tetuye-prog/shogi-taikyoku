@@ -31,9 +31,9 @@ static const int SLIDE[16][5]={{0},{0},{-11},{0},{0},{0},{-12,-10,10,12},{-11,-1
 static u8 smask[32],lmask[32]; // bit i: piece attacks along D8[i] one step / sliding
 static u8 row[143],col[143]; static int sqs[81];
 static int WO[143][143],WT[143][143]; static u8 DI[143][143];
-static int tmpl[5][16][143]; static int style[2],tscale; static u32 seed=1; static int noise;
+static int tmpl[6][16][143]; static int style[2],tscale; static u32 seed=1; static int noise;
 static u64 rs=88172645463325252ULL; static u64 rnd(){rs^=rs<<13;rs^=rs>>7;rs^=rs<<17;return rs;}
-static int inited; int posbuf[128]; int outbuf[MAXM+8];
+static int inited; int posbuf[128]; int stybuf[16*81]; int outbuf[MAXM+8];
 static int SQ(int file,int rank){return (rank+1)*11+(9-file)+1;}
 static void T(int s,int t,int file,int rank,int v){tmpl[s][t][SQ(file,rank)]=v;}
 static void init(){ if(inited)return; inited=1;
@@ -205,6 +205,9 @@ static int lg2(int x){int r=0;while(x>1){x>>=1;r++;}return r;}
 // ---- API
 EX(buf) int* buf(){return posbuf;}
 EX(out) int* out(){return outbuf;}
+EX(sty) int* sty(){return stybuf;}
+// style 5: opening shape supplied by the page (Sente's view), gain in percent
+EX(setsty) void setsty(int gain){init();for(int t=0;t<16;t++)for(int i=0;i<81;i++)tmpl[5][t][sqs[i]]=stybuf[t*81+i]*gain/100;}
 // posbuf: 81 pieces, 8 hand Sente, 8 hand Gote, side
 EX(setpos) void setpos(){init();gp=0;for(int i=0;i<143;i++)bd[i]=WALL;u64 h=0;mat=0;ks[0]=ks[1]=0;
  for(int i=0;i<81;i++){int p=posbuf[i],s=sqs[i];bd[s]=p;if(p){h^=zp[p][s];mat+=(CO(p)?-1:1)*(TY(p)==K?0:VAL[TY(p)]);if(TY(p)==K)ks[CO(p)]=s;}}
@@ -222,8 +225,8 @@ static int autost(int c){for(int i=0;i<81;i++){int s=sqs[i];if(bd[s]==(R|c<<4)){
 // out: [0]=move [1]=score [2]=depth [3]=knodes [4]=pv length [5..]=pv
 EX(think) int think(int ms,int maxd,int nz,int sty,int mate){init();
  for(int i=1;i<64;i++)for(int j=1;j<64;j++)red[i][j]=(lg2(i*i*i*i)*lg2(j*j*j*j)+20)/38;
- double t0=now();nodes=0;nlim=0;stop=0;rbest=0;rootgp=gp;noise=nz;style[0]=autost(0);style[1]=autost(1);if(sty)style[stm]=sty;
- tscale=gp<30?64:gp>70?0:(70-gp)*64/40;
+ double t0=now();nodes=0;nlim=0;stop=0;rbest=0;rootgp=gp;noise=nz;style[0]=autost(0);style[1]=autost(1);if(sty>0)style[stm]=sty;
+ tscale=gp<30?64:gp>70?0:(70-gp)*64/40; if(sty==5)tscale=gp<40?64:gp>80?0:(80-gp)*64/40; if(sty<0)tscale=0; // -1: endgame start, no opening shapes
  int l[MAXM],n=legal(l);outbuf[0]=0;outbuf[1]=-MATE;outbuf[2]=outbuf[3]=outbuf[4]=0;if(!n)return 0;
  if(mate){tend=t0+ms*0.15;mnodes=0;mlim=400000;mgen=rnd();int m=mm(1,PI,PI,0);if(m){outbuf[0]=m;outbuf[1]=MATE-99;outbuf[4]=1;outbuf[5]=m;return m;}stop=0;}
  tend=t0+ms;for(int i=0;i<MAXPLY;i++)kill[i][0]=kill[i][1]=0;

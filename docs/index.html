@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><title>将棋対局</title>
-<meta name="claude:search" content="将棋（shogi, Japanese chess）をコンピュータと対局するページ。6段階の強さ、相手の戦型、駒落ちを選び、待った・ヒント・棋譜解析・KIFコピーが使える。漆色の背景に木の盤と筆文字の駒。A playable shogi board game with a built-in engine and game review.">
+<meta name="claude:search" content="将棋（shogi, Japanese chess）をコンピュータと対局するページ。6段階の強さ、駒落ちを選び（相手の戦型は毎回ランダム）、終盤の寄せ合いから始める練習もできる。待った・ヒント・棋譜解析・KIFコピーが使える。漆色の背景に木の盤と筆文字の駒。A playable shogi board game with a built-in engine and game review.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#4b1613">
 <link rel="manifest" href="manifest.webmanifest">
@@ -80,12 +80,17 @@ main{height:100%;padding-block:8px max(8px,env(safe-area-inset-bottom));display:
 <p class="note">対局はこのブラウザに自動保存されます。千日手は判定しますが、持将棋（入玉宣言）には対応していません。</p>
 </section></main>
 <dialog id="dlg"><h2>新しい対局</h2>
-<label for="lv">強さ</label><select id="lv"></select>
-<label for="sd">あなたの手番</label><select id="sd"><option value="0">先手（駒落ちは下手）</option><option value="1">後手（駒落ちは上手）</option><option value="2">振り駒</option></select>
-<label for="st">相手の戦型</label><select id="st"><option value="0">おまかせ</option><option value="1">居飛車</option><option value="2">四間飛車</option><option value="3">三間飛車</option><option value="4">中飛車</option></select>
+<label for="md">モード</label><select id="md"><option value="0">通常対局</option><option value="1">終盤の寄せ合い</option></select>
+<label for="lv">相手の強さ</label><select id="lv"></select>
+<div id="m0"><label for="sd">あなたの手番</label><select id="sd"><option value="0">先手（駒落ちは下手）</option><option value="1">後手（駒落ちは上手）</option><option value="2">振り駒</option></select>
 <label for="hc">手合割</label><select id="hc"><option>平手</option><option>香落ち</option><option>角落ち</option><option>飛車落ち</option><option>二枚落ち</option><option>四枚落ち</option></select>
+<p class="note">相手の戦型は、毎回コンピューターがランダムに選びます。</p></div>
+<div id="m1" hidden><label for="ln">あなたの詰み手数</label><select id="ln"><option value="0">おまかせ</option><option value="5">5手</option><option value="7">7手</option><option value="9">9手</option></select>
+<p class="note">お互いの玉に5〜9手の詰みがある局面から、あなたの手番で始まります。詰ませば勝ち、逃すと相手に詰まされます。</p></div>
 <div class="two"><button id="no">閉じる</button><button id="ok" class="go">対局開始</button></div></dialog>
 <script src="engine.js"></script>
+<script src="strategies.js"></script>
+<script src="endgames.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),KEY='shogi-v1';
@@ -97,16 +102,16 @@ const ZF='１２３４５６７８９',KR='一二三四五六七八九',HC={'平
 const MATE=30000,bytes=Uint8Array.from(atob(ENGINE_B64),c=>c.charCodeAt(0)),env={env:{now:()=>performance.now()}};
 let E,B,O,S,cur=0,sel=null,legal=[],P,busy=false,hintM=0,A=null,anim=true,sound=true,resArm=0;
 const cell=s=>((s/11|0)-2)*9+s%11-1,to=m=>cell(m&255),drop=m=>(m>>8&255)>=200?(m>>8&255)-200:0,fr=m=>cell(m>>8&255),pro=m=>m>>16&1;
-function start0(h){const b=Array(98).fill(0),k=[2,3,4,5,8,5,4,3,2];k.forEach((t,i)=>{b[i]=t|16;b[18+i]=17;b[54+i]=1;b[72+i]=t});b[10]=23;b[16]=22;b[64]=6;b[70]=7;HC[h].forEach(i=>b[i]=0);if(HC[h].length)b[97]=1;return b}
+function start0(h){if(S.sp)return[...S.sp].map(c=>parseInt(c,32)).reduce((b,v,i)=>(b[i<81?i:i<88?i+1:i+2]=v,b),Array(98).fill(0));const b=Array(98).fill(0),k=[2,3,4,5,8,5,4,3,2];k.forEach((t,i)=>{b[i]=t|16;b[18+i]=17;b[54+i]=1;b[72+i]=t});b[10]=23;b[16]=22;b[64]=6;b[70]=7;HC[h].forEach(i=>b[i]=0);if(HC[h].length)b[97]=1;return b}
 function goto(n){B.set(start0(S.hc));E.setpos();for(let i=0;i<n;i++)E.play(S.mv[i])}
 function read(){E.getpos();return{b:[...B.slice(0,81)],h:[[...B.slice(81,89)],[...B.slice(89,97)]],s:B[97]}}
 function lmoves(){const n=E.moves();return[...O.slice(0,n)]}
 // ---- engine worker
-const WS=`let e,b,o,r=new Promise(f=>self.boot=f);onmessage=async v=>{const d=v.data;if(d.bytes){const w=await WebAssembly.instantiate(d.bytes,{env:{now:()=>performance.now()}});e=w.instance.exports;b=new Int32Array(e.memory.buffer,e.buf(),128);o=new Int32Array(e.memory.buffer,e.out(),608);e.clear(d.seed);boot();return}
-await r;b.set(d.pos);e.setpos();d.mv.forEach(m=>e.play(m));e.think(...d.a);postMessage({id:d.id,m:o[0],s:o[1],d:o[2],pv:[...o.slice(5,5+o[4])]})}`;
+const WS=`let e,b,o,y,r=new Promise(f=>self.boot=f);onmessage=async v=>{const d=v.data;if(d.bytes){const w=await WebAssembly.instantiate(d.bytes,{env:{now:()=>performance.now()}});e=w.instance.exports;b=new Int32Array(e.memory.buffer,e.buf(),128);o=new Int32Array(e.memory.buffer,e.out(),608);y=new Int32Array(e.memory.buffer,e.sty(),1296);e.clear(d.seed);boot();return}
+await r;b.set(d.pos);e.setpos();d.mv.forEach(m=>e.play(m));if(d.shape){y.set(d.shape);e.setsty(200)}e.think(...d.a);postMessage({id:d.id,m:o[0],s:o[1],d:o[2],pv:[...o.slice(5,5+o[4])]})}`;
 const wurl=URL.createObjectURL(new Blob([WS],{type:'text/javascript'}));let W,wid=0,wait=null;
 function spawn(){W=new Worker(wurl);W.onmessage=v=>{if(wait&&v.data.id===wid){const f=wait;wait=null;f(v.data)}};W.onerror=()=>{busy=false;say('思考エンジンを起動できませんでした。ページを開き直してください。')};W.postMessage({bytes,seed:Math.random()*1e9|0})}
-function ask(n,a){return new Promise(f=>{wait=f;W.postMessage({id:++wid,pos:start0(S.hc),mv:S.mv.slice(0,n),a})})}
+function ask(n,a,shape){if(S.sp)a[3]=-1;return new Promise(f=>{wait=f;W.postMessage({id:++wid,pos:start0(S.hc),mv:S.mv.slice(0,n),a,shape})})}
 function halt(){if(wait){wait=null;W.terminate();spawn()}busy=false}
 // ---- notation
 const mark=s=>s?'△':'▲';
@@ -138,10 +143,11 @@ function draw(){
  $('bd').innerHTML=h;
  for(const pos of[0,1]){const c=pos?1-f:f,el=$('h'+pos);el.innerHTML=`<b>${mark(c)}${c===S.me?'あなた':'相手'}${c===S.me?'':'<br>'+LV[S.lv][0].replace(/（.*/,'')}</b>`+[7,6,5,4,3,2,1].filter(t=>P.h[c][t]).map(t=>`<button data-t="${t}" ${c===f&&live?'':'disabled style="opacity:1"'} class="${c===f&&sel===100+t?'on':''}" aria-label="持ち駒 ${NM[t]} ${P.h[c][t]}枚">${icon(t)}${P.h[c][t]>1?`<i>${P.h[c][t]}</i>`:''}</button>`).join('')}
  $('undo').disabled=S.mv.length<(P0()===f?2:1)+0||cur<S.mv.length;$('hint').disabled=!live;$('res').disabled=!!S.over||cur<S.mv.length;$('ana').disabled=S.mv.length<2;
+ const eo=!!S.sp&&!!S.over&&cur===S.mv.length;$('hint').textContent=eo?'もう一度':'ヒント';$('res').textContent=eo?'次の局面':'投了';if(eo)$('hint').disabled=$('res').disabled=false;
  $('ana').textContent=A&&A.run?'解析を中止':'棋譜解析';$('b0').disabled=$('b1').disabled=!cur;$('b2').disabled=$('b3').disabled=cur>=S.mv.length;$('from').disabled=cur>=S.mv.length&&!S.over||!legal.length||!!(A&&A.run);
  anim=false}
-const P0=()=>HC[S.hc].length?1:0;
-function list(){const bad=new Set(A?A.bad.map(b=>b.n):[]);if(list.k!==S.mv.join()+S.hc){list.k=S.mv.join()+S.hc;list.t=names(0,S.mv);list.d=''}
+const P0=()=>!S.sp&&HC[S.hc].length?1:0;
+function list(){const bad=new Set(A?A.bad.map(b=>b.n):[]);if(list.k!==S.mv.join()+S.hc+S.sp){list.k=S.mv.join()+S.hc+S.sp;list.t=names(0,S.mv);list.d=''}
  const k=list.k+[...bad]+'';if(list.d!==k){list.d=k;$('list').innerHTML=list.t.map((t,i)=>`<button data-n="${i+1}" class="${bad.has(i)?'bad':''}">${i+1} ${t}</button>`).join('')||'<p style="grid-column:1/-1;margin:8px 0">まだ指し手がありません。</p>'}
  $('list').querySelectorAll('button').forEach(b=>{const on=+b.dataset.n===cur;b.classList.toggle('on',on);if(on)$('list').scrollTop=b.offsetTop-$('list').offsetTop-90})}
 function graph(){const o=!!A;$('ares').hidden=!o;if(!o)return;const n=Math.max(1,S.mv.length),y=v=>55-Math.max(-1,Math.min(1,v/1800))*52,x=i=>i/n*300;
@@ -149,13 +155,14 @@ function graph(){const o=!!A;$('ares').hidden=!o;if(!o)return;const n=Math.max(1
  const v=A.ev[cur];$('evn').textContent=v==null?'':Math.abs(v)>25000?`${cur}手目 ${v>0?'先手':'後手'}に詰みあり`:`${cur}手目 評価値 ${v>0?'+':''}${v}`;
  $('bads').innerHTML=A.run?`<p>解析中… ${A.ev.length}／${S.mv.length+1}</p>`:A.bad.length?A.bad.map(b=>`<button data-n="${b.n}"><b>${b.n+1}手目 ${b.t}</b><br>こう指したかった：${b.pv}</button>`).join(''):'<p>大きな疑問手は見つかりませんでした。</p>'}
 function ui(){draw();list();graph()}
+function aim(){return typeof S.sty==='string'&&S.sty?` 相手のねらいは「${S.sty}」でした。`:''}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
-function turn(){goto(cur);const s=read().s,chk=E.check();return S.over||(cur<S.mv.length?`${cur}手目の局面を見ています。`:s===S.me?(chk?'王手です。':'')+`あなたの番です（${mark(s)}）。`:'相手が考えています…')}
+function turn(){goto(cur);const s=read().s,chk=E.check();if(S.sp&&!S.mv.length)return`お互いの玉が危険です。あなたには${S.sn[0]}手詰、手番が渡ると相手に${S.sn[1]}手詰があります。`;return (S.over&&cur===S.mv.length?S.over+aim():'')||(cur<S.mv.length?`${cur}手目の局面を見ています。`:s===S.me?(chk?'王手です。':'')+`あなたの番です（${mark(s)}）。`:'相手が考えています…')}
 // ---- game flow
 function judge(){goto(S.mv.length);const s=read().s,w=x=>x===S.me?'あなたの勝ちです。':'あなたの負けです。';if(!lmoves().length)return`まで${S.mv.length}手で詰み。${w(1-s)}`;const r=E.repeat();return r===1?'千日手で引き分けです。':r===2?`連続王手の千日手。${w(1-s)}`:r===3?`連続王手の千日手。${w(s)}`:null}
 function push(m){S.mv.push(m);cur=S.mv.length;sel=null;hintM=0;A=null;anim=true;S.over=judge();click();save()}
 async function next(){goto(S.mv.length);const s=read().s;if(S.over||s===S.me){busy=false;ui();say(turn());return}
- busy=true;ui();say(turn());const l=LV[S.lv],t=Date.now(),g=S,k=wid+1,r=await ask(S.mv.length,[l[1],l[2],l[3],S.sty,l[4]]);await new Promise(f=>setTimeout(f,Math.max(0,450-Date.now()+t)));
+ busy=true;ui();say(turn());const st=STRATEGIES.find(x=>x.name===S.sty),l=LV[S.lv],t=Date.now(),g=S,k=wid+1,r=await ask(S.mv.length,[l[1],l[2],l[3],st?5:+S.sty||0,l[4]],st?.t);await new Promise(f=>setTimeout(f,Math.max(0,450-Date.now()+t)));
  if(g!==S||k!==wid||!busy)return;busy=false;push(r.m);ui();say(turn())}
 function me(m){push(m);next()}
 function pick(ms){if(ms.length===1)return me(ms[0]);const p=P.b[fr(ms[0])]&15;$('pro').innerHTML=`<button data-m="${ms.find(pro)}">${icon(p+8)}成る</button><button data-m="${ms.find(m=>!pro(m))}">${icon(p)}成らない</button>`;$('pro').className='on';$('pro').firstChild.focus()}
@@ -167,8 +174,9 @@ $('h0').onclick=e=>{const b=e.target.closest('button');if(!b||!can())return;cons
 $('pro').onclick=e=>{const b=e.target.closest('button');$('pro').className='';if(b)me(+b.dataset.m);else{sel=null;draw()}};
 function stopAna(){if(A&&A.run)A=null;halt()}
 $('undo').onclick=()=>{stopAna();A=null;S.over=null;do{S.mv.pop();goto(S.mv.length)}while(S.mv.length&&read().s!==S.me);cur=S.mv.length;sel=null;hintM=0;save();next()};
-$('hint').onclick=async()=>{stopAna();busy=true;sel=null;draw();say('手を探しています…');const n=S.mv.length,k=wid+1,r=await ask(n,[1500,40,0,0,1]);if(k!==wid||!busy)return;busy=false;hintM=r.m;const t=names(n,r.pv.slice(0,3));ui();say('候補手：'+t.join(' '))};
-$('res').onclick=()=>{if(Date.now()>resArm){resArm=Date.now()+4000;say('投了しますか。もう一度「投了」を押すと終局します。');return}resArm=0;stopAna();S.over=`まで${S.mv.length}手で投了。あなたの負けです。`;save();ui();say(S.over)};
+const eov=()=>S.sp&&S.over&&cur===S.mv.length;
+$('hint').onclick=async()=>{if(eov()){halt();S.mv=[];S.over=null;cur=0;sel=null;hintM=0;A=null;save();next();return}stopAna();busy=true;sel=null;draw();say('手を探しています…');const n=S.mv.length,k=wid+1,r=await ask(n,[1500,40,0,0,1]);if(k!==wid||!busy)return;busy=false;hintM=r.m;const t=names(n,r.pv.slice(0,3));ui();say('候補手：'+t.join(' '))};
+$('res').onclick=()=>{if(eov()){halt();begin({md:1,lv:S.lv,sd:S.sd,hc:S.hc,ln:S.ln});return}if(Date.now()>resArm){resArm=Date.now()+4000;say('投了しますか。もう一度「投了」を押すと終局します。');return}resArm=0;stopAna();S.over=`まで${S.mv.length}手で投了。あなたの負けです。`;save();ui();say(S.over+aim())};
 $('ana').onclick=async()=>{if(A&&A.run){stopAna();ui();say(turn());if(!S.over)next();return}
  halt();const a=A={run:true,ev:[],bad:[]},N=S.mv.length,best=[];S.over||say('');say('棋譜を解析しています。この間も棋譜を見られます。');ui();if(document.body.classList.contains('rev'))$('rec').scrollTop=$('ares').offsetTop-$('rec').offsetTop-60;
  for(let n=0;n<=N;n++){const r=await ask(n,[300,40,0,0,1]);if(A!==a)return;const s=(n+P0())%2;a.ev.push(s?-r.s:r.s);best.push(r.pv);graph()}
@@ -180,16 +188,27 @@ $('b0').onclick=()=>view(0);$('b1').onclick=()=>view(cur-1);$('b2').onclick=()=>
 $('list').onclick=$('bads').onclick=e=>{const b=e.target.closest('button');if(b)view(+b.dataset.n)};
 $('gr').onclick=e=>{const r=$('gr').getBoundingClientRect();view(Math.round((e.clientX-r.left)/r.width*S.mv.length))};
 $('from').onclick=()=>{document.body.classList.remove('rev');halt();S.mv.length=cur;S.over=null;A=null;sel=null;hintM=0;save();next()};
+function bod(){goto(0);const p=read(),n=k=>k<2?'':k<11?['','','二','三','四','五','六','七','八','九','十'][k]:'十'+['','一','二','三','四','五','六','七','八'][k-10],h=c=>[7,6,5,4,3,2,1].filter(t=>p.h[c][t]).map(t=>NM[t]+n(p.h[c][t])).join('　')||'なし',Z=[...CH];Z[12]='全';
+ return`後手の持駒：${h(1)}\n  ９ ８ ７ ６ ５ ４ ３ ２ １\n+---------------------------+\n`+[...Array(9)].map((_,y)=>'|'+p.b.slice(y*9,y*9+9).map(q=>q?(q>>4?'v':' ')+Z[q&15]:' ・').join('')+'|'+KR[y]).join('\n')+`\n+---------------------------+\n先手の持駒：${h(0)}\n`}
 function kif(){const h=P0(),a=h?['下手','上手']:['先手','後手'],who=s=>s===S.me?'あなた':'コンピュータ '+LV[S.lv][0].replace(/（.*/,'');
- let o=`手合割：${S.hc}\n${a[0]}：${who(0)}\n${a[1]}：${who(1)}\n手数----指手---------消費時間--\n`;goto(0);S.mv.forEach((m,i)=>{o+=`${i+1} ${name(m,read(),S.mv[i-1])}   ( 0:00/00:00:00)\n`;E.play(m)});if(S.over)o+=`${S.mv.length+1} ${/投了/.test(S.over)?'投了':/千日手/.test(S.over)?'千日手':'詰み'}\n`;return o}
+ let o=(S.sp?bod():`手合割：${S.hc}\n`)+`${a[0]}：${who(0)}\n${a[1]}：${who(1)}\n手数----指手---------消費時間--\n`;if(S.over&&aim())o=`*相手のねらい：${S.sty}\n`+o;goto(0);S.mv.forEach((m,i)=>{o+=`${i+1} ${name(m,read(),S.mv[i-1])}   ( 0:00/00:00:00)\n`;E.play(m)});if(S.over)o+=`${S.mv.length+1} ${/投了/.test(S.over)?'投了':/千日手/.test(S.over)?'千日手':'詰み'}\n`;return o}
 $('kif').onclick=async()=>{const t=kif();try{await navigator.clipboard.writeText(t);$('kif').textContent='コピーしました';setTimeout(()=>$('kif').textContent='KIFをコピー',2000);say('KIF形式でコピーしました。他の将棋アプリに貼り付けられます。')}catch{$('kiftxt').hidden=false;$('kiftxt').value=t;$('kiftxt').select();say('自動でコピーできなかったため、棋譜を下に表示しました。')}};
 $('snd').onclick=()=>{sound=!sound;$('snd').textContent='駒音 '+(sound?'入':'切');$('snd').setAttribute('aria-pressed',sound)};
-$('new').onclick=()=>{$('lv').value=S.lv;$('sd').value=S.sd;$('st').value=S.st;$('hc').value=S.hc;$('dlg').showModal()};$('no').onclick=()=>$('dlg').close();
-$('ok').onclick=()=>{$('dlg').close();halt();W.terminate();spawn();begin({lv:+$('lv').value,sd:+$('sd').value,st:+$('st').value,hc:$('hc').value})};
-function begin(c){S={...c,me:c.sd===2?Math.random()*2|0:c.sd,sty:c.st||1+Math.random()*4|0,mv:[],over:null};cur=0;sel=null;hintM=0;A=null;save();next()}
+$('new').onclick=()=>{$('lv').value=S.lv;$('sd').value=S.sd;$('hc').value=S.hc;$('md').value=S.md||0;$('ln').value=S.ln||0;mode();$('dlg').showModal()};$('no').onclick=()=>$('dlg').close();
+function mode(){const e=$('md').value==='1';$('m0').hidden=e;$('m1').hidden=!e}$('md').onchange=mode;
+$('ok').onclick=()=>{$('dlg').close();halt();W.terminate();spawn();begin({lv:+$('lv').value,sd:+$('sd').value,hc:$('hc').value,md:+$('md').value,ln:+$('ln').value})};
+// 一巡するまで同じものを選ばない抽選
+function deal(key,all){let b={};try{b=JSON.parse(localStorage.getItem('shogi-bag'))||{}}catch{}
+ let left=all.filter(x=>!(b[key]||[]).includes(x));if(!left.length){const l=b[key].at(-1);b[key]=[];left=all.filter(x=>x!==l||all.length<2)}
+ const x=left[Math.random()*left.length|0];(b[key]||=[]).push(x);try{localStorage.setItem('shogi-bag',JSON.stringify(b))}catch{}return x}
+function begin(c){S={...c,mv:[],over:null};
+ if(c.md){const x=deal('end'+(c.ln||0),ENDGAMES.filter(p=>!c.ln||+p[0]===c.ln)).split(' ');S.me=0;S.sn=[+x[0],+x[1]];S.sp=x[2];S.sty=''}
+ else{S.me=c.sd===2?Math.random()*2|0:c.sd;const uwate=S.me===0&&HC[c.hc].length,noR=uwate&&HC[c.hc].includes(10);
+  S.sty=noR?'力戦':deal('sty',STRATEGIES.filter(t=>!uwate||!(t.not.includes(c.hc)||c.hc==='角落ち'&&t.key.some(k=>k[0]===6))).map(t=>t.name))}
+ cur=0;sel=null;hintM=0;A=null;save();next()}
 async function boot(d){try{const w=await WebAssembly.instantiate(bytes,env);E=w.instance.exports;B=new Int32Array(E.memory.buffer,E.buf(),128);O=new Int32Array(E.memory.buffer,E.out(),608);spawn()}catch(x){say('このブラウザでは思考エンジンを起動できませんでした。');return}
  let s=d&&d.S;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
- if(s&&Array.isArray(s.mv)&&LV[s.lv]&&HC[s.hc]){S=s;cur=S.mv.length;next()}else begin({lv:2,sd:0,st:0,hc:'平手'})}
+ if(s&&Array.isArray(s.mv)&&LV[s.lv]&&HC[s.hc]){S=s;cur=S.mv.length;next()}else begin({lv:2,sd:0,hc:'平手'})}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));if(hot?.ready)hot.ready(boot);else boot(hot?.data);
 }
 if('serviceWorker' in navigator){if(navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}

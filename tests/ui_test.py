@@ -169,6 +169,22 @@ async def main():
   await g.tap('#res');await g.tap('#res');q2=await LOG();assert q2['n']==q['n']+1 and q2['r']<q['r'] and q2['run']==0 and q2['lv']['1'][1]==1,q2;await shot('lose');assert not await g.is_visible('#win');print(await g.inner_text('#fin'));await g.tap('#f1')
   # いちばん多い表示：長い戦型名と昇段でも、まとめが1画面に収まる
   await setlog({**q2,'r':1435,'k':9,'best':9,'n':50});await win_clock("S.lv=5;S.sty='四間飛車・美濃囲い'");await cheer('dan');await shot('dan');t=await g.inner_text('#fin');assert '昇段しました' in t and '初段' in t,t;await dfit('fin');await g.tap('#f1')
+  # ---- おまかせと、間の強さ
+  assert await g.evaluate("[...document.querySelector('#lv').options].map(o=>o.value).join()")=='a,0,6,1,7,2,8,3,9,4,10,5'
+  opt=lambda:g.evaluate("document.querySelector('#lv').options[0].text")
+  await setlog({'r':340,'k':0,'n':20});await g.tap('#new');assert '1 入門' in await opt();await g.tap('#no')
+  await setlog({'r':900,'k':5,'n':20});await start('0','a');s=await S();assert s['lv']==7 and s['au']==1 and '初級＋' in await g.inner_text('#h1'),s
+  await g.tap('#new');assert await g.input_value('#lv')=='a' and '初級＋' in await opt();await g.screenshot(path='/tmp/a_dlg.png')
+  await g.select_option('#hc','二枚落ち');t=await opt();assert '4 上級' in t,t;await g.select_option('#sd','2');assert '段級位に合わせる' in await opt();await g.tap('#no')
+  await g.tap('[data-i="56"]');await g.tap('[data-i="47"]');await g.wait_for_timeout(1800);assert len((await S())['mv'])==2
+  # 勝って点が上がると、まとめで知らせ、「もう一局」で次の強さになる
+  await start('2','a');await setlog({'r':1000,'k':6,'n':20});await win_clock('S.lv=7;S.au=1',new=False);await cheer('au');await g.wait_for_selector('#fin[open]');await shot('au');t=await g.inner_text('#fin');print(t);assert '次の相手は「3 中級」に上がります' in t;await dfit('fin')
+  await g.tap('#f2');await g.wait_for_timeout(300);s=await S();assert s['lv']==2 and s['au']==1 and s['mv']==[],s;await g.screenshot(path='/tmp/a_clk.png');await fixed('おまかせ')
+  await start('2','7');await g.wait_for_timeout(300);await g.screenshot(path='/tmp/a_plus.png');assert await g.evaluate("[...document.querySelectorAll('.clk')].every(e=>e.scrollWidth<=e.clientWidth)")
+  await g.tap('#rk');t=await g.inner_text('#sta');assert '初級＋' in t and '入門＋' not in t;await dfit('sta');await g.screenshot(path='/tmp/a_sta.png');await g.tap('#stx')
+  # 自分で強さを選ぶと、おまかせは外れる。終盤の寄せ合いでもおまかせが使える
+  await start('0','6');s=await S();assert s['lv']==6 and not s['au']
+  await setlog({'r':1500,'k':10,'n':20});await g.tap('#new');await g.select_option('#md','1');await g.select_option('#lv','a');await g.tap('#ok');await g.wait_for_timeout(300);s=await S();assert s['md']==1 and s['lv']==9,s
   # 壊れた記録でも開ける
   await g.evaluate("localStorage.setItem('shogi-log','{oops')");await g.reload();await g.wait_for_timeout(500);await g.tap('#rk');assert '10級' in await g.inner_text('#sta');await g.tap('#stx')
   await start('0')

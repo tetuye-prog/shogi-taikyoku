@@ -17,4 +17,9 @@ let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 for(const t of[500,1100,1700]){L=R.fix();let s=0;const lv=R.LVR.indexOf(R.LVR.reduce((a,b)=>Math.abs(b-t)<Math.abs(a-t)?b:a));for(let i=0;i<400;i++){R.add(L,g({lv,w:rnd()<1/(1+10**((R.LVR[lv]-t)/400))?0:1}));if(i>=100)s+=L.r}s/=300;console.log('実力',t,R.RANKS[R.rank(t)],'→ 平均',Math.round(s),R.RANKS[R.rank(s)]);assert(Math.abs(s-t)<80)}
 L=R.fix();const h=[];for(let i=0;i<10;i++){R.add(L,g());h.push(R.RANKS[L.k])}console.log('中級に10連勝',h.join(' '));
 L=R.fix();const h2=[];for(let i=0;i<10;i++){R.add(L,g({lv:0}));h2.push(R.RANKS[L.k])}console.log('入門に10連勝',h2.join(' '));
+// おまかせ：点が上がるほど強い相手になり、駒落ちの分も見る。ずっとおまかせで指しても実力に落ち着く
+const ord=[0,6,1,7,2,8,3,9,4,10,5];assert(R.LVR.length===11&&ord.every((v,i)=>!i||R.LVR[v]>R.LVR[ord[i-1]]));
+let pre=0;for(let r=340;r<2300;r+=5){const k=ord.indexOf(R.pick(r,'平手',0));assert(k===pre||k===pre+1);pre=k}assert(pre===10&&R.pick(340,'平手',0)===0);
+assert(R.LVR[R.pick(900,'二枚落ち',0)]>R.LVR[R.pick(900,'平手',0)]&&R.LVR[R.pick(900,'二枚落ち',1)]<R.LVR[R.pick(900,'平手',0)]);
+for(const t of[500,900,1300,1800]){L=R.fix();let s=0;for(let i=0;i<400;i++){const lv=R.pick(L.r,'平手',0);R.add(L,g({lv,w:rnd()<1/(1+10**((R.LVR[lv]-t)/400))?0:1}));if(i>=100)s+=L.r}s/=300;console.log('おまかせ 実力',t,'→ 平均',Math.round(s));assert(Math.abs(s-t)<80)}
 console.log('OK');

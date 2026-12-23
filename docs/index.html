@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><title>将棋対局</title>
-<meta name="claude:search" content="将棋（shogi, Japanese chess）をコンピュータと対局するページ。6段階の強さ、駒落ちを選び（相手の戦型は毎回ランダム）、終盤の寄せ合いから始める練習もできる。待った・ヒント・棋譜解析・KIFコピー、成績とアプリ独自の段級位が使える。漆色の背景に木の盤と筆文字の駒。A playable shogi board game with a built-in engine and game review.">
+<meta name="claude:search" content="将棋（shogi, Japanese chess）をコンピュータと対局するページ。11段階の強さ（段級位に合わせるおまかせあり）、駒落ちを選び（相手の戦型は毎回ランダム）、終盤の寄せ合いから始める練習もできる。待った・ヒント・棋譜解析・KIFコピー、成績とアプリ独自の段級位が使える。漆色の背景に木の盤と筆文字の駒。A playable shogi board game with a built-in engine and game review.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#4b1613">
 <link rel="manifest" href="manifest.webmanifest">
@@ -110,7 +110,7 @@ main{height:100%;padding-block:8px max(8px,env(safe-area-inset-bottom));display:
 <div id="m0"><label for="sd">あなたの手番</label><select id="sd"><option value="0">先手（駒落ちは下手）</option><option value="1">後手（駒落ちは上手）</option><option value="2">振り駒</option></select>
 <div class="pair"><div><label for="hc">手合割</label><select id="hc"><option>平手</option><option>香落ち</option><option>角落ち</option><option>飛車落ち</option><option>二枚落ち</option><option>四枚落ち</option></select></div><div><label for="tm">持ち時間</label><select id="tm"><option value="0">なし</option><option value="1">10分切れ負け</option><option value="2">3分切れ負け</option><option value="3">1手10秒</option></select></div></div>
 <p class="note" id="tmn" hidden>時間がなくなると負けです。時計を押すと一時停止でき、画面を閉じると自動で止まります。</p>
-<p class="note">相手の戦型は、毎回コンピューターがランダムに選びます。</p></div>
+<p class="note">「おまかせ」は、あなたの段級位に近い強さになります。相手の戦型は毎回ランダムです。</p></div>
 <div id="m1" hidden><label for="ln">あなたの詰み手数</label><select id="ln"><option value="0">おまかせ</option><option value="5">5手</option><option value="7">7手</option><option value="9">9手</option></select>
 <p class="note">お互いの玉に5〜9手の詰みがある局面から、あなたの手番で始まります。詰ませば勝ち、逃すと相手に詰まされます。</p></div>
 <div class="two"><button id="no">閉じる</button><button id="ok" class="go">対局開始</button></div></dialog>
@@ -128,8 +128,11 @@ main{height:100%;padding-block:8px max(8px,env(safe-area-inset-bottom));display:
 {
 const $=i=>document.getElementById(i),KEY='shogi-v1';
 // [name, ms, depth, eval noise, mate solver]
-const LV=[['1 入門',500,1,500,0],['2 初級',500,2,220,0],['3 中級',800,4,90,1],['4 上級',1500,6,25,1],['5 強豪（1手 約1.5秒）',1500,40,6,1],['6 最強（1手 約6秒）',6000,40,6,1]];
-LV.forEach((l,i)=>$('lv').add(new Option(l[0],i)));
+const LV=[['1 入門',500,1,500,0],['2 初級',500,2,220,0],['3 中級',800,4,90,1],['4 上級',1500,6,25,1],['5 強豪（1手 約1.5秒）',1500,40,6,1],['6 最強（1手 約6秒）',6000,40,6,1],
+ // 間の強さ。成績と保存は番号（並び順ではない）で残るので、増やすときは後ろに足す
+ ['入門＋（1と2の間）',500,2,400,0],['初級＋（2と3の間）',500,3,150,1],['中級＋（3と4の間）',1000,5,50,1],['上級＋（4と5の間）',1500,8,14,1],['強豪＋（1手 約3秒）',3000,40,6,1]];
+const ORD=[0,6,1,7,2,8,3,9,4,10,5]; // 弱い順
+$('lv').add(new Option('おまかせ','a'));ORD.forEach(i=>$('lv').add(new Option(LV[i][0],i)));
 const CH=['','歩','香','桂','銀','金','角','飛','玉','と','杏','圭','全','','馬','龍'],NM=['','歩','香','桂','銀','金','角','飛','玉','と','成香','成桂','成銀','','馬','龍'];
 const ZF='１２３４５６７８９',KR='一二三四五六七八九',HC={'平手':[],'香落ち':[8],'角落ち':[16],'飛車落ち':[10],'二枚落ち':[10,16],'四枚落ち':[10,16,0,8]};
 const MATE=30000,bytes=Uint8Array.from(atob(ENGINE_B64),c=>c.charCodeAt(0)),env={env:{now:()=>performance.now()}};
@@ -248,7 +251,7 @@ $('hint').onclick=async()=>{if(eov()){halt();S.mv=[];S.over=null;cur=0;sel=null;
    const q=await ask(n,i%2?[250,9,0,-1,0]:[900,40,0,-1,1],null,{add:L});if(!live())return;if(!(i%2)&&q.s<29000)break;L.push(q.m)}}
  const t=EXPLAIN({line:mate&&line.end?line.map(v=>v.replace(/\(.*\)/,'')):null,p0,p1,m:r.m,to,from:fr,drop,pro,moves:movesAt,name:(m,p)=>mark(p===p0&&threat&&m===threat.m&&!(second&&m===second.m)?1-p0.s:p0.s)+name(m,p,0).replace(/\(.*\)/,''),check0,check1,only,gain,score:r.s,second,threat,brink,ply:n});
  tip(head,t.join(''),line.length>1?(line.end?`詰みまでの一例（${line.length}手）：`:'予想される進行：')+line.join(' '):'')};
-$('res').onclick=()=>{if(eov()){halt();begin({md:1,lv:S.lv,sd:S.sd,hc:S.hc,ln:S.ln,tm:S.tm|0});return}if(Date.now()>resArm){resArm=Date.now()+4000;say('投了しますか。もう一度「投了」を押すと終局します。');return}resArm=0;tick();if(S.over)return;stopAna();S.over=`まで${S.mv.length}手で投了。あなたの負けです。`;record();save();ui();say(S.over+aim())};
+$('res').onclick=()=>{if(eov()){halt();begin({md:1,lv:S.lv,au:S.au,sd:S.sd,hc:S.hc,ln:S.ln,tm:S.tm|0});return}if(Date.now()>resArm){resArm=Date.now()+4000;say('投了しますか。もう一度「投了」を押すと終局します。');return}resArm=0;tick();if(S.over)return;stopAna();S.over=`まで${S.mv.length}手で投了。あなたの負けです。`;record();save();ui();say(S.over+aim())};
 $('ana').onclick=async()=>{if(A&&A.run){stopAna();ui();say(turn());if(!S.over)next();return}
  if(!S.over){S.ast=1;save()}halt();const a=A={run:true,ev:[],bad:[]},N=S.mv.length,best=[];S.over||say('');say('棋譜を解析しています。この間も棋譜を見られます。');ui();if(document.body.classList.contains('rev'))$('rec').scrollTop=$('ares').offsetTop-$('rec').offsetTop-60;
  for(let n=0;n<=N;n++){const r=await ask(n,[300,40,0,0,1]);if(A!==a)return;const s=(n+P0())%2;a.ev.push(s?-r.s:r.s);best.push(r.pv);graph()}
@@ -288,14 +291,16 @@ $('win').onclick=()=>$('win').close();$('win').onclose=()=>{clearTimeout(winT);$
 function fanfare(){if(!SET.snd)return;try{const C=click.c||=new AudioContext();C.resume();const n=(ty,f0,f1,at,d,v)=>{const o=C.createOscillator(),g=C.createGain(),t=C.currentTime+at;o.type=ty;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(C.destination);o.start(t);o.stop(t+d+.05)};
  n('sine',150,48,.3,.5,.6);n('sine',150,48,1.42,.5,.5);[[.5,440],[.65,523],[.8,587],[.95,784],[1.12,659],[1.42,880]].forEach(([t,f],i)=>{const d=i===5?1.3:.3;n('triangle',f,f,t,d,.2);n('triangle',f*1.5,f*1.5,t,d,.07)})}catch{}}
 function finish(w,x){const N=RECORD.RANKS,up=x.k1>x.k0,dn=x.k1<x.k0,v=Math.round(x.r1)-Math.round(x.r0);$('fin').className=up?'up':'';
- $('fint').innerHTML=`<h2>${['あなたの勝ち','あなたの負け','引き分け'][w]}</h2><p>${S.over.replace(/あなたの(勝ち|負け)です。/,'')}${aim()}</p>`+(up?`<span class="got">${x.k1>9?'昇段':'昇級'}しました</span>`:'')+`<div class="big">${N[x.k1]}</div>`+(x.ast?'<p class="note">ヒント・待ったなどを使った対局は、段級位の計算に入れません。</p>':`<p>${v>=0?'+':'−'}${Math.abs(v)}点${dn?`（${N[x.k0]}から下がりました）`:''}</p>`+meter(x.r1,x.k1));
+ $('fint').innerHTML=`<h2>${['あなたの勝ち','あなたの負け','引き分け'][w]}</h2><p>${S.over.replace(/あなたの(勝ち|負け)です。/,'')}${aim()}</p>`+(up?`<span class="got">${x.k1>9?'昇段':'昇級'}しました</span>`:'')+`<div class="big">${N[x.k1]}</div>`+(x.ast?'<p class="note">ヒント・待ったなどを使った対局は、段級位の計算に入れません。</p>':`<p>${v>=0?'+':'−'}${Math.abs(v)}点${dn?`（${N[x.k0]}から下がりました）`:''}</p>`+meter(x.r1,x.k1)+after());
  $('fin').showModal();$('fin').scrollTop=0;if(up)chime()}
-$('f1').onclick=()=>$('fin').close();$('f2').onclick=()=>{$('fin').close();fresh({lv:S.lv,sd:S.sd,hc:S.hc,md:0,ln:S.ln,tm:S.tm|0})};$('f3').onclick=()=>{$('fin').close();stats()};
+// おまかせで次の相手の強さが変わるときの一言
+function after(){if(!S.au||S.sd===2&&HC[S.hc].length)return'';const n=omakase(S.hc,S.me),d=RECORD.LVR[n]-RECORD.LVR[S.lv];return d?`<p>次の相手は「${lname(n)}」に${d>0?'上がります':'下がります'}</p>`:''}
+$('f1').onclick=()=>$('fin').close();$('f2').onclick=()=>{$('fin').close();fresh({lv:S.lv,au:S.au,sd:S.sd,hc:S.hc,md:0,ln:S.ln,tm:S.tm|0})};$('f3').onclick=()=>{$('fin').close();stats()};
 function stats(){const L=RECORD.load(),N=RECORD.RANKS,sum=Object.values(L.lv).reduce((a,v)=>a.map((x,i)=>x+v[i]),[0,0,0]),all=sum[0]+sum[1]+sum[2],pc=v=>v[0]+v[1]?Math.round(v[0]/(v[0]+v[1])*100)+'%':'−';
  const row=(n,v,e='')=>`<tr><td>${n}</td>${e}<td>${v[0]}</td><td>${v[1]}</td><td>${v[2]}</td><td>${pc(v)}</td></tr>`,hd=(a,e='')=>`<tr><th>${a}</th>${e}<th>勝</th><th>負</th><th>分</th><th>勝率</th></tr>`,sty=Object.entries(L.sty).sort((a,b)=>b[1][0]+b[1][1]+b[1][2]-a[1][0]-a[1][1]-a[1][2]);
  $('sta').innerHTML=`<div class="top"><h2>成績</h2><button id="stx">閉じる</button></div><div class="big">${N[L.k]}</div>${meter(L.r,L.k)}<p class="note">このアプリだけの目安です。公式の段級位ではありません。${L.best>L.k?`これまでの最高は${N[L.best]}です。`:''}</p>`
  +(all?`<h3>通算 ${all}局</h3><p>${sum[0]}勝 ${sum[1]}敗${sum[2]?` ${sum[2]}分`:''}（勝率 ${pc(sum)}）</p><p>${L.run>1?`${L.run}連勝中・`:''}最高 ${L.top}連勝</p><p>最近 ${L.g.filter(g=>!g.ast).slice(-10).map(g=>'○●△'[g.w]||'').join('')}</p>`:'<p style="margin-top:12px">まだ記録がありません。1局指し終えると、ここに残ります。</p>')
- +`<h3>相手の強さ別</h3><table>${hd('相手','<th>目安</th>')}${LV.map((l,i)=>row(lname(i),L.lv[i]||[0,0,0],`<td>${N[RECORD.rank(RECORD.LVR[i])]}</td>`)).join('')}</table>`
+ +`<h3>相手の強さ別</h3><table>${hd('相手','<th>目安</th>')}${ORD.filter(i=>i<6||L.lv[i]).map(i=>row(lname(i),L.lv[i]||[0,0,0],`<td>${N[RECORD.rank(RECORD.LVR[i])]}</td>`)).join('')}</table>`
  +(sty.length?`<details><summary>相手の戦型別</summary><table>${hd('戦型')}${sty.map(([n,v])=>row(n.replace(/[<&]/g,''),v)).join('')}</table></details>`:'')
  +(Object.keys(L.end).length?`<h3>終盤の寄せ合い</h3><table>${hd('詰み手数')}${[5,7,9].filter(k=>L.end[k]).map(k=>row(k+'手',L.end[k])).join('')}</table><p class="note">ヒントなどを使わなかった、最初の1回だけを数えます。</p>`:'')
  +(L.as.some(v=>v)?`<p class="note">ほかに、ヒント・待ったなどを使った対局が ${L.as[0]}勝 ${L.as[1]}敗${L.as[2]?` ${L.as[2]}分`:''}あります。</p>`:'')
@@ -308,9 +313,12 @@ function news(a){$('nwt').innerHTML=a.map(n=>`<h3>${n.d}</h3><ul>${n.t.map(t=>`<
 const seen=()=>{try{localStorage.setItem('shogi-news',NEWS[0].v)}catch{}};$('nx').onclick=()=>$('nws').close();$('nws').onclose=seen;
 // 初めて使う人には出さない。この仕組みより前から使っている人は、版5まで見たものとする
 function newsBoot(old){let v=null;try{v=localStorage.getItem('shogi-news')}catch{return}if(v==null&&!old){seen();return}const a=NEWS.filter(n=>n.v>(v==null?5:+v||0));if(a.length)news(a)}
-$('new').onclick=()=>{pause();$('tm').value=S.tm|0;$('lv').value=S.lv;$('sd').value=S.sd;$('hc').value=S.hc;$('md').value=S.md||0;$('ln').value=S.ln||0;mode();$('dlg').showModal()};$('no').onclick=()=>$('dlg').close();
-function mode(){const e=$('md').value==='1';$('m0').hidden=e;$('m1').hidden=!e;$('tmn').hidden=$('tm').value==='0'}$('md').onchange=$('tm').onchange=mode;
-$('ok').onclick=()=>{$('dlg').close();fresh({lv:+$('lv').value,sd:+$('sd').value,hc:$('hc').value,md:+$('md').value,ln:+$('ln').value,tm:+$('tm').value})};
+$('new').onclick=()=>{pause();$('tm').value=S.tm|0;$('lv').value=S.au?'a':S.lv;$('sd').value=S.sd;$('hc').value=S.hc;$('md').value=S.md||0;$('ln').value=S.ln||0;mode();$('dlg').showModal()};$('no').onclick=()=>$('dlg').close();
+const omakase=(hc,me)=>RECORD.pick(RECORD.load().r,hc,me);
+function mode(){const e=$('md').value==='1';$('m0').hidden=e;$('m1').hidden=!e;$('tmn').hidden=$('tm').value==='0';
+ const hc=e?'平手':$('hc').value,sd=+$('sd').value;$('lv').options[0].text=`おまかせ（${sd===2&&HC[hc].length?'段級位に合わせる':'いまは '+lname(omakase(hc,sd%2))}）`}
+$('md').onchange=$('tm').onchange=$('hc').onchange=$('sd').onchange=mode;
+$('ok').onclick=()=>{$('dlg').close();const a=$('lv').value==='a';fresh({lv:a?0:+$('lv').value,au:a?1:0,sd:+$('sd').value,hc:$('hc').value,md:+$('md').value,ln:+$('ln').value,tm:+$('tm').value})};
 // 一巡するまで同じものを選ばない抽選
 function deal(key,all){let b={};try{b=JSON.parse(localStorage.getItem('shogi-bag'))||{}}catch{}
  let left=all.filter(x=>!(b[key]||[]).includes(x));if(!left.length){const l=b[key].at(-1);b[key]=[];left=all.filter(x=>x!==l||all.length<2)}
@@ -320,6 +328,7 @@ function begin(c){untip();S={...c,mv:[],over:null,tu:[],el:0,ast:0,done:0};pause
  if(c.md){const x=deal('end'+(c.ln||0),ENDGAMES.filter(p=>!c.ln||+p[0]===c.ln)).split(' ');S.me=0;S.sn=[+x[0],+x[1]];S.sp=x[2];S.sty=''}
  else{S.me=c.sd===2?Math.random()*2|0:c.sd;const uwate=S.me===0&&HC[c.hc].length,noR=uwate&&HC[c.hc].includes(10);
   S.sty=noR?'力戦':deal('sty',STRATEGIES.filter(t=>!uwate||!(t.not.includes(c.hc)||c.hc==='角落ち'&&t.key.some(k=>k[0]===6))).map(t=>t.name))}
+ if(S.au)S.lv=omakase(S.md?'平手':S.hc,S.me);
  cur=0;sel=null;hintM=0;A=null;save();next()}
 async function boot(d){try{const w=await WebAssembly.instantiate(bytes,env);E=w.instance.exports;B=new Int32Array(E.memory.buffer,E.buf(),128);O=new Int32Array(E.memory.buffer,E.out(),608);spawn()}catch(x){say('このブラウザでは思考エンジンを起動できませんでした。');return}
  let old=false;try{old=!!localStorage.getItem(KEY)}catch{}let s=d&&d.S;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}

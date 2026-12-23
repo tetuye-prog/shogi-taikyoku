@@ -2,7 +2,7 @@
 {
 const KEY='shogi-log',RANKS=['10級','9級','8級','7級','6級','5級','4級','3級','2級','1級','初段','二段','三段','四段','五段','六段','七段'];
 const LOW=340,STEP=110,FALL=60; // 10級の下限、1つ上がるのに要る点、下限をこれだけ割ると1つ下がる
-const LVR=[400,750,1100,1400,1700,1950],HCR={'香落ち':80,'角落ち':250,'飛車落ち':300,'二枚落ち':500,'四枚落ち':700}; // 相手の点の目安
+const LVR=[400,750,1100,1400,1700,1950,575,925,1250,1550,1825],HCR={'香落ち':80,'角落ち':250,'飛車落ち':300,'二枚落ち':500,'四枚落ち':700}; // 相手の点の目安。6〜10 は間の強さ（入門＋〜強豪＋）
 const floor=k=>LOW+STEP*k,rank=r=>Math.max(0,Math.min(RANKS.length-1,Math.floor((r-LOW)/STEP)));
 const num=(v,d=0)=>Number.isFinite(v)?v:d,tri=o=>{const r={};for(const k in o&&typeof o==='object'?o:{})if(Array.isArray(o[k]))r[k]=[0,1,2].map(i=>num(o[k][i]));return r};
 // どんな中身でも、読めるところだけ拾って正しい形にする
@@ -13,6 +13,8 @@ function store(L){try{localStorage.setItem(KEY,JSON.stringify(L))}catch{}}
 const inc=(o,k,w)=>(o[k]||=[0,0,0])[w]++;
 // 相手の点：駒落ちの下手（me=0）なら低く、上手なら高く見る
 const foe=g=>LVR[g.lv]+(HCR[g.hc]||0)*(g.me?1:-1);
+// おまかせ：点がいちばん近い相手を選ぶ（駒落ちの分も見る。同じ近さなら弱い方）
+const pick=(r,hc,me)=>LVR.map((v,lv)=>[Math.abs(foe({lv,hc,me})-r),v,lv]).sort((a,b)=>a[0]-b[0]||a[1]-b[1])[0][2];
 // 1局を加える。g={w:0勝 1負 2分, lv, hc, me, sty, tm, ply, md, ln, ast, d}
 function add(L,g){
  if(g.md){if(!g.ast)inc(L.end,g.ln,g.w);return null}
@@ -26,5 +28,5 @@ function add(L,g){
  x.k1=L.k;x.r1=L.r;return x}
 // いまの段級位の中での進み具合
 function prog(r,k){const last=k===RANKS.length-1;return{pct:last?100:Math.max(0,Math.min(99,Math.floor((r-floor(k))/STEP*100))),left:last?0:Math.max(1,Math.ceil(floor(k+1)-r)),next:RANKS[k+1]||null}}
-self.RECORD={RANKS,LVR,rank,fix,load,store,add,prog,foe};
+self.RECORD={RANKS,LVR,rank,fix,load,store,add,prog,foe,pick};
 }

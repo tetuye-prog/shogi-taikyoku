@@ -227,6 +227,32 @@ async def main():
   await g.tap('#shs');await g.tap('#zx');await g.reload();await g.wait_for_timeout(500);n=(await ZU())['四間飛車'][0];await start('0','0');await g.tap('[data-i="70"]');await g.tap('[data-i="66"]');await g.wait_for_timeout(300);assert not await g.is_visible('#shp') and (await ZU())['四間飛車'][0]==n+1
   await g.tap('#rk');await g.tap('#zkb');await g.tap('#shs');assert '入' in await g.inner_text('#shs');await g.tap('#zx')
   await g.evaluate("localStorage.setItem('shogi-zukan','{oops')");await g.tap('#rk');await g.tap('#zkb');assert '0／' in await g.inner_text('#zuk');await g.tap('#zx');print('図鑑 OK')
+  # ---- ヒントモード：自分の番のたびに、候補・理由・進行がいつも出る
+  async def coached(tag,wait=9000):
+   await g.wait_for_function("document.querySelector('#hw')&&!/調べて/.test(document.querySelector('#hw').textContent)",timeout=wait)
+   t=await g.inner_text('#hp');assert '①' in t and 'undefined' not in t and 'NaN' not in t,t;await g.screenshot(path=f'/tmp/h_{tag}.png');return t
+  async def hfit(tag):
+   for w,h in((360,640),(360,740),(412,800),(360,700)):
+    await g.set_viewport_size({'width':w,'height':h});await g.wait_for_timeout(100)
+    if h==640:await g.screenshot(path=f'/tmp/h_{tag}640.png')
+    q=await g.evaluate("(()=>{const a=document.getElementById('info').getBoundingClientRect(),l=document.getElementById('hl').getBoundingClientRect();return[l.bottom<=a.bottom+.5,document.getElementById('bd').getBoundingClientRect().width,[...document.querySelectorAll('#hp button,header button')].every(e=>e.scrollWidth<=e.clientWidth)]})()")
+    print('ヒントモード',tag,w,h,await g.evaluate(FIX),q);assert await g.evaluate(FIX) and q[0] and q[2]
+  await start('0','0');await g.tap('#hmb');assert '段級位には入りません' in await msg();print(await coached('a'));assert '②' in await g.inner_text('#hp') and (await S())['ast']==1;await hfit('a')
+  await g.tap('#hp [data-c="1"]');await g.wait_for_timeout(5000);print(await coached('b'));await g.tap('#hint');t=await g.inner_text('#tip');print(t);assert '②' in t and '①' in t;await g.screenshot(path='/tmp/h_tip.png');await g.tap('#tipx')
+  # 調べている途中でも指せる。相手の番には消え、次の自分の番にまた出る。待ったでも出し直す
+  await g.tap('[data-i="56"]');await g.tap('[data-i="47"]');await g.wait_for_timeout(150);assert not await g.is_visible('#hp');await g.wait_for_timeout(1600);assert len((await S())['mv'])==2 and await g.is_visible('#hp')
+  await g.tap('[data-i="61"]');await g.tap('[data-i="52"]');await g.wait_for_timeout(1700);assert len((await S())['mv'])==4;await coached('c')
+  await g.tap('#undo');await g.wait_for_timeout(100);assert len((await S())['mv'])==2;await coached('d')
+  # 過去の局面では出さず、戻ると出る。開き直しても入のまま
+  await g.tap('#open');await g.tap('#b1');assert not await g.is_visible('#hp');await g.tap('#close');await g.wait_for_timeout(300);assert await g.is_visible('#hp')
+  await g.reload();await g.wait_for_timeout(500);await coached('e');assert '入' in await g.inner_text('#hmb')
+  # 持ち時間つき：一時停止で消え、再開で出る
+  await start('3','0');await coached('clk');await hfit('clk');await g.tap('#h0 .clk');assert not await g.is_visible('#hp');await g.tap('#go');await coached('clk2')
+  # 終盤の寄せ合い：詰みの手順が出る
+  await g.tap('#new');await g.select_option('#md','1');await g.select_option('#ln','5');await g.tap('#ok');t=await coached('end',20000);print(t);assert '勝ち' in t and '詰みまで' in t;await hfit('end')
+  # 後手番
+  await g.tap('#new');await g.select_option('#md','0');await g.select_option('#sd','1');await g.tap('#ok');await g.wait_for_timeout(1500);await coached('gote')
+  await g.tap('#hmb');assert not await g.is_visible('#hp') and await g.inner_text('#hint')=='ヒント';await g.wait_for_timeout(300);assert await g.evaluate(FIX);print('ヒントモード OK')
   await start('0')
   await fixed('時計なし')
   print('エラー',er);assert not er;await b.close()

@@ -33,6 +33,9 @@ header{display:flex;align-items:center;gap:8px;padding:2px 4px 8px}h1{font-size:
 .mv{animation:mv .18s ease-out}@keyframes mv{from{transform:translate(var(--dx),var(--dy))}}
 #pro{position:absolute;inset:0;display:none;place-content:center;grid-auto-flow:column;gap:14px;background:#1e0807b0;border-radius:4px}
 #pro.on{display:grid}#pro button{background:var(--wood);color:#2a1206;width:104px;height:140px;font-weight:700;padding:4px}#pro svg{width:88px;height:92px;display:block;margin:auto}
+/* 囲い・戦法の完成の知らせ。盤の操作はじゃましない */
+#shp{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);pointer-events:none;text-align:center;padding:8px 8px 12px;background:linear-gradient(90deg,#2c0c0a00,#2c0c0aeb 14% 86%,#2c0c0a00);animation:band .22s ease-out}#shp[hidden]{display:none}#shp.me{background:linear-gradient(90deg,#8f170a00,#8f170af0 14% 86%,#8f170a00)}
+#shp small{display:block;font-size:14px;font-weight:700;color:#ffe9b0}#shp b{display:block;font:400 clamp(28px,9.5vw,44px)/1.25 var(--koma);color:#fff;white-space:nowrap}@keyframes band{from{opacity:0;transform:translateY(-50%) scaleY(.2)}}
 #msg{min-height:48px;padding:10px 4px 6px;margin:0;font-weight:700}
 #tip{background:var(--deep);border:2px solid #4aa3b5;border-radius:10px;padding:8px 12px 10px;margin-bottom:8px;font-size:15px;line-height:1.6}#tip b{font-size:17px}#tip p{margin:4px 0 0}#tipx{float:right;min-height:40px;margin:-2px -6px 2px 8px;font-size:14px}
 .dai .clk{width:74px;flex:none;text-align:left;font:700 13px/1.2 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;min-height:0;white-space:nowrap}.clk span{display:block;width:66px;margin-top:2px;border-radius:5px;font-size:18px;line-height:24px;text-align:center;font-variant-numeric:tabular-nums}
@@ -43,7 +46,7 @@ header{display:flex;align-items:center;gap:8px;padding:2px 4px 8px}h1{font-size:
 <main><section id="play">
 <header><h1>将棋対局</h1><button id="rk" aria-label="成績と段級位">成績<br><b id="rkn">10級</b></button><button id="snd" aria-pressed="true">駒音<br>入</button><button id="new" class="go">新しい対局</button></header>
 <div class="dai" id="h1"></div>
-<div id="wrap"><svg id="bd" viewBox="0 0 960 1030" role="group" aria-label="将棋盤"></svg><div id="pro" role="dialog" aria-label="成りますか"></div><div id="paus" hidden><b>一時停止中</b><p>時計は止まっています。</p><button id="go" class="go">再開する</button></div></div>
+<div id="wrap"><svg id="bd" viewBox="0 0 960 1030" role="group" aria-label="将棋盤"></svg><div id="pro" role="dialog" aria-label="成りますか"></div><div id="shp" role="status" hidden></div><div id="paus" hidden><b>一時停止中</b><p>時計は止まっています。</p><button id="go" class="go">再開する</button></div></div>
 <div class="dai" id="h0"></div>
 <p id="msg" role="status">準備しています…</p>
 <div id="tip" role="region" aria-label="ヒントの理由" hidden><button id="tipx">閉じる</button><b id="tiph"></b><p id="tipt"></p><p id="tipl" class="note"></p></div>
@@ -74,11 +77,14 @@ label{display:block;margin:12px 0 4px;font-size:14px;color:var(--dim)}dialog sel
 @media (prefers-reduced-motion:reduce){.fall{display:none}}
 /* 成績・終局のまとめ */
 #nws ul{margin:4px 0 0;padding-left:1.2em;font-size:15px}#nws li{margin:6px 0}#nws h3{font-size:13px;font-weight:500;color:var(--dim);margin:16px 0 0}#nws #nx{width:100%;margin-top:16px}
-#sta,#fin,#nws{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}#sta h2{margin:0}#sta h3{font-size:15px;margin:18px 0 4px}
+#sta,#fin,#nws,#zuk{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}#sta h2{margin:0}#sta h3{font-size:15px;margin:18px 0 4px}
 .top{position:sticky;top:-20px;display:flex;align-items:center;justify-content:space-between;background:var(--deep);margin:-20px -20px 8px;padding:14px 20px 8px;z-index:1}.top button{background:var(--bg)}
 .big{font:400 40px/1.2 var(--koma);color:#ffd98a}.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--red);border-radius:6px}
 #sta table{width:100%;border-collapse:collapse;font-size:14px}#sta td,#sta th{padding:6px 2px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}#sta td:first-child,#sta th:first-child{text-align:left;white-space:normal}#sta th{font-size:12px;color:var(--dim);font-weight:500}
 #sta summary{min-height:44px;line-height:44px;cursor:pointer;font-weight:700;font-size:15px}#sta p{margin:4px 0;font-size:15px}#sta .note{font-size:13px}#sta .set{width:100%;background:var(--bg);margin-top:16px}
+#zuk{min-height:min(560px,calc(100dvh - 24px))}#zuk h2{margin:0}#zuk h3{font-size:15px;margin:16px 0 6px;display:flex;justify-content:space-between}#zuk h3 span{font-weight:500;color:var(--dim)}#zuk p{margin:8px 0;font-size:15px}#zuk .note{font-size:13px}#zuk .set{width:100%;background:var(--bg);margin-top:16px}
+.zg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.zg button{background:none;padding:6px 8px;text-align:left;min-height:56px;font-size:15px;line-height:1.3;color:var(--dim)}.zg button.got{background:var(--bg);color:var(--ink);border-color:#c98f4a;font-weight:700}.zg small{display:block;font-size:12px;font-weight:500;margin-top:2px;color:var(--dim)}.zg .got small{color:#ffd98a}
+#zuk svg{display:block;width:100%;border-radius:4px}#zd .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}#zd .three button{padding:0 4px}#zd .three button:not(.go){background:var(--bg)}
 #fin{text-align:center}#fin p{margin:8px 0;font-size:15px}#fin .note{font-size:13px}#fin .bar{text-align:left}#fin .two{margin-top:16px}#fin #f3{width:100%;margin-top:8px;background:none}
 .up .big{font-size:60px;animation:stamp .5s cubic-bezier(.2,1.6,.4,1) both}.up .bar i{animation:fill .8s .3s ease-out both}@keyframes stamp{from{transform:scale(2.6);opacity:0}}@keyframes fill{from{width:0}}
 #fin .got{display:inline-block;background:var(--red);color:#fff;font-weight:700;border-radius:8px;padding:2px 14px}
@@ -115,6 +121,7 @@ main{height:100%;padding-block:8px max(8px,env(safe-area-inset-bottom));display:
 <p class="note">お互いの玉に5〜9手の詰みがある局面から、あなたの手番で始まります。詰ませば勝ち、逃すと相手に詰まされます。</p></div>
 <div class="two"><button id="no">閉じる</button><button id="ok" class="go">対局開始</button></div></dialog>
 <dialog id="sta" aria-label="成績"></dialog>
+<dialog id="zuk" aria-label="囲い・戦法の図鑑"></dialog>
 <dialog id="win" aria-label="あなたの勝ち"><div id="ray"></div><div id="wf"></div><div id="wk" aria-hidden="true"></div><div id="wt">あなたの勝ち！</div><p id="ws"></p><p id="wn">画面を押すと進みます</p></dialog>
 <dialog id="nws" aria-label="更新のお知らせ"><h2>新しくなったところ</h2><div id="nwt"></div><button id="nx" class="go">閉じる</button></dialog>
 <dialog id="fin" aria-label="対局の結果"><div id="fint"></div><div class="two"><button id="f1">盤を見る</button><button id="f2" class="go">もう一局</button></div><button id="f3">成績を見る</button></dialog>
@@ -123,6 +130,7 @@ main{height:100%;padding-block:8px max(8px,env(safe-area-inset-bottom));display:
 <script src="explain.js"></script>
 <script src="endgames.js"></script>
 <script src="record.js"></script>
+<script src="shapes.js"></script>
 <script src="news.js"></script>
 <script>
 {
@@ -137,8 +145,8 @@ const CH=['','歩','香','桂','銀','金','角','飛','玉','と','杏','圭','
 const ZF='１２３４５６７８９',KR='一二三四五六七八九',HC={'平手':[],'香落ち':[8],'角落ち':[16],'飛車落ち':[10],'二枚落ち':[10,16],'四枚落ち':[10,16,0,8]};
 const MATE=30000,bytes=Uint8Array.from(atob(ENGINE_B64),c=>c.charCodeAt(0)),env={env:{now:()=>performance.now()}};
 let tipm=0,E,B,O,S,cur=0,sel=null,legal=[],P,busy=false,hintM=0,A=null,anim=true,resArm=0;
-// 設定（駒音、終局のまとめと昇級の演出）
-const SET={snd:1,fx:1};try{Object.assign(SET,JSON.parse(localStorage.getItem('shogi-set')))}catch{}
+// 設定（駒音、終局のまとめと昇級の演出、囲い・戦法の完成の知らせ）
+const SET={snd:1,fx:1,shp:1};try{Object.assign(SET,JSON.parse(localStorage.getItem('shogi-set')))}catch{}
 const keep=()=>{try{localStorage.setItem('shogi-set',JSON.stringify(SET))}catch{}};
 // 持ち時間 [名前, ミリ秒, 1手ごとか]。使った時間は S.tu（1手ごと）と S.el（いまの手）に残し、残り時間はそこから計算する
 const TM=[null,['10分切れ負け',6e5,0],['3分切れ負け',18e4,0],['1手10秒',1e4,1]];
@@ -216,9 +224,37 @@ setInterval(()=>{if(S)tick()},200);
 addEventListener('visibilitychange',()=>{if(document.hidden&&S){tick();pause()}});addEventListener('pagehide',()=>{if(S){tick();pause()}});
 $('go').onclick=()=>{paused=false;tickAt=performance.now();next()};
 $('h1').onclick=e=>{if(e.target.closest('.clk')){tick();pause()}};
+// ---- 囲い・戦法。S.sh=[[名前, 0自分/1相手, 手数]…] は1局に1回ずつ。待ったで戻しても消さないので、二重に数えない
+const day=()=>{const d=new Date();return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(v=>String(v).padStart(2,0)).join('-')};
+let shq=[],shT=0;
+function shape(){if(S.sp)return;goto(S.mv.length);const p=read(),c=1-p.s,L=SHAPES.L,H=S.sh||=[],now=[];
+ for(const i of SHAPES.find(p,c,S.mv.length)){const s=L[i],w=s.both||c===S.me?0:1;if(H.some(h=>h[0]===s.n&&h[1]===w))continue;H.push([s.n,w,S.mv.length]);now.push({s,w,first:SHAPES.add(i,w,day())})}
+ if(!SET.shp||S.over)return;for(const k of[0,1]){const a=now.filter(x=>x.s.k===k),x=a.at(-1);if(x)shq.push({...x,first:a.some(v=>v.first)})}if(!shT)shape1()}
+function shape1(){const x=shq.shift(),el=$('shp');if(!x){el.hidden=true;shT=0;return}
+ el.className=x.w?'':'me';el.innerHTML=`<small>${x.w?'相手の':''}${x.s.k?'戦法':'囲い'}${x.first?'　図鑑に初めて入りました':''}</small><b>${x.s.n}</b>`;el.hidden=true;el.offsetWidth;el.hidden=false;if(!x.w)ding();shT=setTimeout(shape1,x.w?1300:1700)}
+function shape0(){shq=[];clearTimeout(shT);shT=0;$('shp').hidden=true}
+function ding(){if(!SET.snd)return;try{const C=click.c||=new AudioContext();C.resume();[[0,392],[.09,587]].forEach(([a,f])=>{const o=C.createOscillator(),g=C.createGain(),t=C.currentTime+.08+a;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.55);o.connect(g).connect(C.destination);o.start(t);o.stop(t+.6)})}catch{}}
+// 終局のまとめに出す、自分の囲いと戦法（いちばん発展した形を1つずつ）
+function mine(){const a=(S.sh||[]).filter(h=>!h[1]).map(h=>SHAPES.L.find(s=>s.n===h[0])).filter(Boolean),t=[1,0].map(k=>SHAPES.L.filter(s=>s.k===k&&a.includes(s)).at(-1)).filter(Boolean).map(s=>s.n);return t.length?`<p>あなたの形：${t.join('・')}</p>`:''}
+// ---- 図鑑
+function zukan(at){const Z=SHAPES.load(),sec=k=>{const a=SHAPES.L.filter(s=>s.k===k),n=a.filter(s=>Z[s.n]?.[0]).length;return`<h3>${k?'戦法':'囲い'}<span>${n}／${a.length}</span></h3><div class="zg">${a.map(s=>{const z=Z[s.n]||[0,0];return`<button data-z="${SHAPES.L.indexOf(s)}" class="${z[0]?'got':''}">${s.n}<small>${z[0]?`${z[0]}回`:z[1]?'相手が指した形':'まだ'}</small></button>`}).join('')}</div>`};
+ $('zuk').innerHTML=`<div class="top"><h2>囲い・戦法の図鑑</h2><button id="zx">閉じる</button></div><p>対局で自分が組むと集まります。押すと、形と組み方が見られます。</p>${sec(0)}${sec(1)}<button class="set" id="shs" aria-pressed="${!!SET.shp}">完成したときの知らせ：${SET.shp?'入':'切'}</button><p class="note">相手の形も知らせます。知らせを切っても、図鑑には集まります。記録はこの端末の中だけに保存されます。</p>`;
+ if(!$('zuk').open)$('zuk').showModal();$('zuk').scrollTop=at||0}
+let zs=null,zk=0,zy=0;
+function zpage(){const s=zs,z=SHAPES.load()[s.n]||[0,0,''],p=SHAPES.board(s,zk),end=zk===s.d.length,key=end?SHAPES.keys(s):[],y0=s.alt?0:4,H=(9-y0)*108+16;
+ let h=`<rect width="916" height="${H}" fill="#e9bd6b"/>`;const box=(i,c)=>{if((i/9|0)>=y0)h+=`<rect x="${8+i%9*100}" y="${8+((i/9|0)-y0)*108}" width="100" height="108" fill="${c}"/>`};
+ (end?key:p.last).forEach(i=>box(i,end?'#fff3c4':'#e8502f70'));for(let i=0;i<=9;i++)h+=`<path d="M${8+i*100} 8V${H-8}${i>=y0?`M8 ${8+(i-y0)*108}H908`:''}" stroke="#3a1d0a" stroke-width="2.5"/>`;
+ p.b.forEach((q,i)=>{if(q&&(i/9|0)>=y0)h+=koma(q,58+i%9*100,62+((i/9|0)-y0)*108,!(q>>4))});
+ const v=s.d[zk-1],J='歩香桂銀金角飛玉',nm=v&&(/^[A-Z]/.test(v)?ZF[v[1]-1]+KR[v[2]-1]+J['PLNSGBRK'.indexOf(v[0])]+'打':ZF[v[2]-1]+KR[v[3]-1]+NM[SHAPES.board(s,zk-1).b[(v[1]-1)*9+9-v[0]]&15]+(v[4]?'成':'')),hd=c=>[7,6,5,4,3,2,1].filter(t=>p.h[c][t]).map(t=>NM[t]+(p.h[c][t]>1?p.h[c][t]:'')).join(' ')||'なし';
+ $('zuk').innerHTML=`<div class="top"><h2>${s.n}</h2><button id="zb">一覧へ</button></div><div id="zd"><svg viewBox="0 0 916 ${H}" role="img" aria-label="${s.n}の図">${h}</svg><p>${end?'<b>完成した形</b>':zk?`<b>${zk}手目 ${s.alt?mark(p.by):''}${nm}</b>`:'<b>始まりの形</b>'}${s.alt?`<br><span class="note">持ち駒 ▲${hd(0)}　△${hd(1)}</span>`:''}</p>
+<div class="three"><button id="z0" ${zk?'':'disabled'}>最初から</button><button id="z1" ${zk?'':'disabled'}>戻る</button><button id="z2" class="${end?'':'go'}" ${end?'disabled':''}>次の手</button></div><p>${s.t}</p><p class="note">組み方の一例（全${s.d.length}手）です。${s.alt?'':'自分の手だけを並べています。'}実戦では相手の動きに合わせて順番を変えます。</p><p class="note">${z[0]?`自分で${z[0]}回${z[2]?`（初めては${z[2].replace(/-0?/,'年').replace(/-0?/,'月')}日）`:''}`:'自分ではまだ組んでいません'}${s.both||!z[1]?'':`・相手が${z[1]}回`}</p></div>`}
+$('zuk').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=k=>{zk=k;const y=$('zuk').scrollTop;zpage();$('zuk').scrollTop=y};
+ if(b.id==='zx')$('zuk').close();else if(b.id==='zb')zukan(zy);else if(b.id==='z0')f(0);else if(b.id==='z1')f(zk-1);else if(b.id==='z2')f(zk+1);
+ else if(b.id==='shs'){SET.shp=SET.shp?0:1;keep();if(!SET.shp)shape0();b.textContent='完成したときの知らせ：'+(SET.shp?'入':'切');b.setAttribute('aria-pressed',!!SET.shp)}
+ else if(b.dataset.z){zy=$('zuk').scrollTop;zs=SHAPES.L[b.dataset.z];zk=zs.d.length;zpage();$('zuk').scrollTop=0}};
 // ---- game flow
 function judge(){goto(S.mv.length);const s=read().s,w=x=>x===S.me?'あなたの勝ちです。':'あなたの負けです。';if(!lmoves().length)return`まで${S.mv.length}手で詰み。${w(1-s)}`;const r=E.repeat();return r===1?'千日手で引き分けです。':r===2?`連続王手の千日手。${w(1-s)}`:r===3?`連続王手の千日手。${w(s)}`:null}
-function push(m){if(T()){(S.tu||=[])[S.mv.length]=Math.round(S.el||0);S.el=0}S.mv.push(m);cur=S.mv.length;sel=null;hintM=0;A=null;anim=true;S.over=judge();if(S.over){untip();record()}click();save()}
+function push(m){if(T()){(S.tu||=[])[S.mv.length]=Math.round(S.el||0);S.el=0}S.mv.push(m);cur=S.mv.length;sel=null;hintM=0;A=null;anim=true;S.over=judge();if(S.over){untip();record()}click();shape();save()}
 async function next(){goto(S.mv.length);const s=read().s;if(S.over||paused||s===S.me){busy=false;ui();say(turn());return}
  const tc=T();if(tc&&wait)halt();busy=true;ui();say(turn());const left=tc?rem(s):1e9,st=STRATEGIES.find(x=>x.name===S.sty),l=LV[S.lv],t=Date.now(),g=S,k=wid+1,r=await ask(S.mv.length,[tc&&!tc[2]?Math.max(50,Math.min(l[1],left/30|0)):l[1],l[2],l[3],st?5:+S.sty||0,l[4]],st?.t);await new Promise(f=>setTimeout(f,Math.max(0,Math.min(450,left/30)-Date.now()+t)));
  if(g!==S||k!==wid||!busy)return;tick();if(!busy)return;busy=false;push(r.m);if(S.over)untip();ui();say(turn())}
@@ -279,7 +315,7 @@ function record(){if(!S.over)return;const w=/勝ちです/.test(S.over)?0:/負�
  const ok=()=>g===S&&S.over&&cur===S.mv.length&&!document.querySelector('dialog[open]')&&!document.body.classList.contains('rev'),sum=()=>{if(x&&ok())finish(w,x)};setTimeout(()=>{if(ok())w?sum():cheer(sum)},w?1200:650)}
 function tally(w){
  if(w===1&&S.mv.length<10&&/投了|時間切れ/.test(S.over)&&!S.sp)return null;
- const d=new Date(),L=RECORD.load(),x=RECORD.add(L,{w,lv:S.lv,hc:S.hc,me:S.me,sty:typeof S.sty==='string'?S.sty:'',tm:S.tm|0,ply:S.mv.length,md:S.sp?1:0,ln:S.sn&&S.sn[0],ast:S.ast,d:[d.getFullYear(),d.getMonth()+1,d.getDate()].map(v=>String(v).padStart(2,0)).join('-')});
+ const L=RECORD.load(),x=RECORD.add(L,{w,lv:S.lv,hc:S.hc,me:S.me,sty:typeof S.sty==='string'?S.sty:'',tm:S.tm|0,ply:S.mv.length,md:S.sp?1:0,ln:S.sn&&S.sn[0],ast:S.ast,d:day()});
  RECORD.store(L);badge();return x}
 let winT=0,winF=null;
 function cheer(f){const k=(t,c)=>`<svg viewBox="-46 -54 92 108"><path d="M0-49L29-38L41 47H-41L-29-38Z" fill="#7a4a17" transform="translate(3 5)"/><path d="M0-49L29-38L41 47H-41L-29-38Z" fill="${c}"/><path d="M0-49L29-38L41 47H34L24-34L0-43Z" fill="#e3b660"/><text y="32" font-size="66" fill="#c3200f">${t}</text></svg>`;
@@ -291,14 +327,14 @@ $('win').onclick=()=>$('win').close();$('win').onclose=()=>{clearTimeout(winT);$
 function fanfare(){if(!SET.snd)return;try{const C=click.c||=new AudioContext();C.resume();const n=(ty,f0,f1,at,d,v)=>{const o=C.createOscillator(),g=C.createGain(),t=C.currentTime+at;o.type=ty;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(C.destination);o.start(t);o.stop(t+d+.05)};
  n('sine',150,48,.3,.5,.6);n('sine',150,48,1.42,.5,.5);[[.5,440],[.65,523],[.8,587],[.95,784],[1.12,659],[1.42,880]].forEach(([t,f],i)=>{const d=i===5?1.3:.3;n('triangle',f,f,t,d,.2);n('triangle',f*1.5,f*1.5,t,d,.07)})}catch{}}
 function finish(w,x){const N=RECORD.RANKS,up=x.k1>x.k0,dn=x.k1<x.k0,v=Math.round(x.r1)-Math.round(x.r0);$('fin').className=up?'up':'';
- $('fint').innerHTML=`<h2>${['あなたの勝ち','あなたの負け','引き分け'][w]}</h2><p>${S.over.replace(/あなたの(勝ち|負け)です。/,'')}${aim()}</p>`+(up?`<span class="got">${x.k1>9?'昇段':'昇級'}しました</span>`:'')+`<div class="big">${N[x.k1]}</div>`+(x.ast?'<p class="note">ヒント・待ったなどを使った対局は、段級位の計算に入れません。</p>':`<p>${v>=0?'+':'−'}${Math.abs(v)}点${dn?`（${N[x.k0]}から下がりました）`:''}</p>`+meter(x.r1,x.k1)+after());
+ $('fint').innerHTML=`<h2>${['あなたの勝ち','あなたの負け','引き分け'][w]}</h2><p>${S.over.replace(/あなたの(勝ち|負け)です。/,'')}${aim()}</p>${mine()}`+(up?`<span class="got">${x.k1>9?'昇段':'昇級'}しました</span>`:'')+`<div class="big">${N[x.k1]}</div>`+(x.ast?'<p class="note">ヒント・待ったなどを使った対局は、段級位の計算に入れません。</p>':`<p>${v>=0?'+':'−'}${Math.abs(v)}点${dn?`（${N[x.k0]}から下がりました）`:''}</p>`+meter(x.r1,x.k1)+after());
  $('fin').showModal();$('fin').scrollTop=0;if(up)chime()}
 // おまかせで次の相手の強さが変わるときの一言
 function after(){if(!S.au||S.sd===2&&HC[S.hc].length)return'';const n=omakase(S.hc,S.me),d=RECORD.LVR[n]-RECORD.LVR[S.lv];return d?`<p>次の相手は「${lname(n)}」に${d>0?'上がります':'下がります'}</p>`:''}
 $('f1').onclick=()=>$('fin').close();$('f2').onclick=()=>{$('fin').close();fresh({lv:S.lv,au:S.au,sd:S.sd,hc:S.hc,md:0,ln:S.ln,tm:S.tm|0})};$('f3').onclick=()=>{$('fin').close();stats()};
 function stats(){const L=RECORD.load(),N=RECORD.RANKS,sum=Object.values(L.lv).reduce((a,v)=>a.map((x,i)=>x+v[i]),[0,0,0]),all=sum[0]+sum[1]+sum[2],pc=v=>v[0]+v[1]?Math.round(v[0]/(v[0]+v[1])*100)+'%':'−';
  const row=(n,v,e='')=>`<tr><td>${n}</td>${e}<td>${v[0]}</td><td>${v[1]}</td><td>${v[2]}</td><td>${pc(v)}</td></tr>`,hd=(a,e='')=>`<tr><th>${a}</th>${e}<th>勝</th><th>負</th><th>分</th><th>勝率</th></tr>`,sty=Object.entries(L.sty).sort((a,b)=>b[1][0]+b[1][1]+b[1][2]-a[1][0]-a[1][1]-a[1][2]);
- $('sta').innerHTML=`<div class="top"><h2>成績</h2><button id="stx">閉じる</button></div><div class="big">${N[L.k]}</div>${meter(L.r,L.k)}<p class="note">このアプリだけの目安です。公式の段級位ではありません。${L.best>L.k?`これまでの最高は${N[L.best]}です。`:''}</p>`
+ $('sta').innerHTML=`<div class="top"><h2>成績</h2><button id="stx">閉じる</button></div><div class="big">${N[L.k]}</div>${meter(L.r,L.k)}<p class="note">このアプリだけの目安です。公式の段級位ではありません。${L.best>L.k?`これまでの最高は${N[L.best]}です。`:''}</p><button class="set" id="zkb">囲い・戦法の図鑑（${Object.values(SHAPES.load()).filter(z=>z[0]).length}／${SHAPES.L.length}）</button>`
  +(all?`<h3>通算 ${all}局</h3><p>${sum[0]}勝 ${sum[1]}敗${sum[2]?` ${sum[2]}分`:''}（勝率 ${pc(sum)}）</p><p>${L.run>1?`${L.run}連勝中・`:''}最高 ${L.top}連勝</p><p>最近 ${L.g.filter(g=>!g.ast).slice(-10).map(g=>'○●△'[g.w]||'').join('')}</p>`:'<p style="margin-top:12px">まだ記録がありません。1局指し終えると、ここに残ります。</p>')
  +`<h3>相手の強さ別</h3><table>${hd('相手','<th>目安</th>')}${ORD.filter(i=>i<6||L.lv[i]).map(i=>row(lname(i),L.lv[i]||[0,0,0],`<td>${N[RECORD.rank(RECORD.LVR[i])]}</td>`)).join('')}</table>`
  +(sty.length?`<details><summary>相手の戦型別</summary><table>${hd('戦型')}${sty.map(([n,v])=>row(n.replace(/[<&]/g,''),v)).join('')}</table></details>`:'')
@@ -306,7 +342,7 @@ function stats(){const L=RECORD.load(),N=RECORD.RANKS,sum=Object.values(L.lv).re
  +(L.as.some(v=>v)?`<p class="note">ほかに、ヒント・待ったなどを使った対局が ${L.as[0]}勝 ${L.as[1]}敗${L.as[2]?` ${L.as[2]}分`:''}あります。</p>`:'')
  +`<button class="set" id="fx" aria-pressed="${!!SET.fx}">勝利・昇級の演出と終局のまとめ：${SET.fx?'入':'切'}</button><p class="note">強い相手に勝つほど点が多く増え、負けると減ります。ヒント・待った・途中からの指し直し・対局中の解析を使った対局は段級位に入れません。10手未満での投了と時間切れ負け、途中でやめた対局は記録しません。成績はこの端末の中だけに保存されます。</p><button class="set" id="nwb">更新のお知らせを見る</button>`;
  if(!$('sta').open){$('sta').showModal();$('sta').scrollTop=0}}
-$('sta').onclick=e=>{if(e.target.id==='stx')$('sta').close();if(e.target.id==='nwb'){$('sta').close();news(NEWS)}if(e.target.id==='fx'){SET.fx=SET.fx?0:1;keep();e.target.textContent='勝利・昇級の演出と終局のまとめ：'+(SET.fx?'入':'切');e.target.setAttribute('aria-pressed',!!SET.fx)}};
+$('sta').onclick=e=>{if(e.target.id==='stx')$('sta').close();if(e.target.id==='zkb'){$('sta').close();zukan()}if(e.target.id==='nwb'){$('sta').close();news(NEWS)}if(e.target.id==='fx'){SET.fx=SET.fx?0:1;keep();e.target.textContent='勝利・昇級の演出と終局のまとめ：'+(SET.fx?'入':'切');e.target.setAttribute('aria-pressed',!!SET.fx)}};
 $('rk').onclick=()=>{tick();pause();stats()};badge();
 // ---- 更新のお知らせ。どこまで見たかは shogi-news に残す（閉じたときに「見た」とする）
 function news(a){$('nwt').innerHTML=a.map(n=>`<h3>${n.d}</h3><ul>${n.t.map(t=>`<li>${t}</li>`).join('')}</ul>`).join('');$('nws').showModal();$('nws').scrollTop=0}
@@ -324,7 +360,7 @@ function deal(key,all){let b={};try{b=JSON.parse(localStorage.getItem('shogi-bag
  let left=all.filter(x=>!(b[key]||[]).includes(x));if(!left.length){const l=b[key].at(-1);b[key]=[];left=all.filter(x=>x!==l||all.length<2)}
  const x=left[Math.random()*left.length|0];(b[key]||=[]).push(x);try{localStorage.setItem('shogi-bag',JSON.stringify(b))}catch{}return x}
 function fresh(c){halt();W.terminate();spawn();begin(c)}
-function begin(c){untip();S={...c,mv:[],over:null,tu:[],el:0,ast:0,done:0};paused=false;tickAt=performance.now();
+function begin(c){untip();shape0();S={...c,mv:[],over:null,tu:[],el:0,ast:0,done:0,sh:[]};paused=false;tickAt=performance.now();
  if(c.md){const x=deal('end'+(c.ln||0),ENDGAMES.filter(p=>!c.ln||+p[0]===c.ln)).split(' ');S.me=0;S.sn=[+x[0],+x[1]];S.sp=x[2];S.sty=''}
  else{S.me=c.sd===2?Math.random()*2|0:c.sd;const uwate=S.me===0&&HC[c.hc].length,noR=uwate&&HC[c.hc].includes(10);
   S.sty=noR?'力戦':deal('sty',STRATEGIES.filter(t=>!uwate||!(t.not.includes(c.hc)||c.hc==='角落ち'&&t.key.some(k=>k[0]===6))).map(t=>t.name))}

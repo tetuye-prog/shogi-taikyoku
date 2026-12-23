@@ -187,6 +187,46 @@ async def main():
   await setlog({'r':1500,'k':10,'n':20});await g.tap('#new');await g.select_option('#md','1');await g.select_option('#lv','a');await g.tap('#ok');await g.wait_for_timeout(300);s=await S();assert s['md']==1 and s['lv']==9,s
   # 壊れた記録でも開ける
   await g.evaluate("localStorage.setItem('shogi-log','{oops')");await g.reload();await g.wait_for_timeout(500);await g.tap('#rk');assert '10級' in await g.inner_text('#sta');await g.tap('#stx')
+  # ---- 囲い・戦法の知らせと図鑑。古い保存（sh なし）に続けて指しても働く
+  ZU=lambda:g.evaluate("JSON.parse(localStorage.getItem('shogi-zukan')||'{}')")
+  I=lambda v:(int(v[1])-1)*9+9-int(v[0]);Q=lambda c:(c//9+2)*11+c%9+1
+  def seq2(own): # 自分の手のあいだに、相手の金の往復をはさむ
+   o=[]
+   for j,m in enumerate(own.split()):o+=[Q(I(m[:2]))<<8|Q(I(m[2:]))]+[Q(80-I(x[:2]))<<8|Q(80-I(x[2:])) for x in('4849' if j%2 else '4948',)]
+   return o
+  await g.evaluate("localStorage.removeItem('shogi-zukan')");await start('0','0')
+  await g.tap('[data-i="70"]');await g.tap('[data-i="66"]');await g.wait_for_timeout(350);assert await g.is_visible('#shp') and '四間飛車' in await g.inner_text('#shp') and '初めて' in await g.inner_text('#shp')
+  await g.screenshot(path='/tmp/s_sen.png')
+  for w,h in((360,640),(412,800),(360,700)):
+   await g.set_viewport_size({'width':w,'height':h});await g.wait_for_timeout(60);assert await g.evaluate(FIX) and await g.evaluate("(()=>{const e=document.getElementById('shp');return e.scrollWidth<=e.clientWidth})()")
+  await g.wait_for_timeout(3500);assert not await g.is_visible('#shp') and (await ZU())['四間飛車'][:2]==[1,0]
+  # 待ったをして同じ形を組み直しても、1局に1回しか数えない
+  await g.tap('#undo');await g.wait_for_timeout(200);await g.tap('[data-i="70"]');await g.tap('[data-i="66"]');await g.wait_for_timeout(300);assert not await g.is_visible('#shp');await g.wait_for_timeout(1500);assert (await ZU())['四間飛車'][0]==1
+  await load(f"S.mv={seq2('2868 5948 4838 3828')};delete S.sh;S.ast=0")
+  await g.tap(f'[data-i="{I("39")}"]');await g.tap(f'[data-i="{I("38")}"]');await g.wait_for_timeout(300);t=await g.inner_text('#shp');assert '片美濃囲い' in t or '四間飛車' in t,t
+  await g.wait_for_timeout(1700);await g.screenshot(path='/tmp/s_kak.png');await g.wait_for_timeout(2500);z=await ZU();assert z['片美濃囲い'][0]==1,z
+  # 相手の形も知らせて数える。いちばん長い名前でもはみ出さない
+  await load(f"S.mv={seq2('2868 7776 6766 5948 4838 3828 3938 6958 4746 7978 7867 6756')};S.sh=[]")
+  await g.tap(f'[data-i="{I("56")}"]');await g.tap(f'[data-i="{I("47")}"]')
+  for _ in range(40):
+   if 'ダイヤモンド美濃' in await g.inner_text('#shp'):break
+   await g.wait_for_timeout(100)
+  assert await g.evaluate("(()=>{const e=document.querySelector('#shp b'),r=document.createRange();r.selectNodeContents(e);const q=r.getBoundingClientRect();return q.left>=0&&q.right<=innerWidth&&e.textContent==='ダイヤモンド美濃'})()");await g.wait_for_timeout(400);await g.screenshot(path='/tmp/s_dia.png');await g.wait_for_timeout(2500)
+  # 終局のまとめ
+  await win_clock("S.sh=[['ダイヤモンド美濃',0,20],['ゴキゲン中飛車',0,9]]");await cheer('shape');await shot('shape');assert 'あなたの形：ゴキゲン中飛車・ダイヤモンド美濃' in await g.inner_text('#fin');await dfit('fin');await g.tap('#f1')
+  # 図鑑：一覧、組み方の手順、知らせの入・切
+  await g.tap('#rk');await g.screenshot(path='/tmp/s_sta.png');await g.tap('#zkb');assert not await g.is_visible('#sta') and await g.locator('.zg button').count()==await g.evaluate('SHAPES.L.length');await dfit('zuk');await g.screenshot(path='/tmp/s_zuk.png')
+  for i in range(await g.evaluate('SHAPES.L.length')):
+   await g.evaluate("i=>document.querySelector(`[data-z='${i}']`).click()",i);assert '完成した形' in await g.inner_text('#zuk')
+   if i in(4,28,35,37,40):await g.screenshot(path=f'/tmp/s_z{i}.png');await dfit('zuk')
+   await g.tap('#z0');assert '始まりの形' in await g.inner_text('#zuk')
+   for k in range(await g.evaluate('i=>SHAPES.L[i].d.length',i)):
+    await g.tap('#z2');t=await g.inner_text('#zuk');assert 'undefined' not in t and 'NaN' not in t,t
+    if i==37 and k==9:print(t);await g.screenshot(path='/tmp/s_step.png')
+   assert '完成した形' in await g.inner_text('#zuk') and await g.is_disabled('#z2');await g.tap('#z1');await g.tap('#zb')
+  await g.tap('#shs');await g.tap('#zx');await g.reload();await g.wait_for_timeout(500);n=(await ZU())['四間飛車'][0];await start('0','0');await g.tap('[data-i="70"]');await g.tap('[data-i="66"]');await g.wait_for_timeout(300);assert not await g.is_visible('#shp') and (await ZU())['四間飛車'][0]==n+1
+  await g.tap('#rk');await g.tap('#zkb');await g.tap('#shs');assert '入' in await g.inner_text('#shs');await g.tap('#zx')
+  await g.evaluate("localStorage.setItem('shogi-zukan','{oops')");await g.tap('#rk');await g.tap('#zkb');assert '0／' in await g.inner_text('#zuk');await g.tap('#zx');print('図鑑 OK')
   await start('0')
   await fixed('時計なし')
   print('エラー',er);assert not er;await b.close()

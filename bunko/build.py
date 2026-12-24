@@ -7,8 +7,11 @@ def r(a,b):
     global s;assert s.count(a)==1,('差しこむ場所が見つからない。読書アプリの作りが変わったので、この道具を直す',a,s.count(a));s=s.replace(a,b)
 r('<link rel="stylesheet" href="https://fonts','<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#20336b"><meta name="robots" content="noindex"><link rel="icon" href="icon-192.png">\n<link rel="stylesheet" href="https://fonts')
 r('<h2 id="lt"></h2>','<button id="of" hidden></button><h2 id="lt"></h2>')
-r('#mo{display:block','#of{width:100%;min-height:50px;border-radius:10px;padding:8px 14px;margin:0 0 6px;background:var(--kon2);color:#fff;font-weight:700;text-align:left;line-height:1.5}#mo{display:block')
-r("draw();const m0=","""// 圏外で読む：全部の本を端末に保存する。毎晩ふえる分は、つながっている時に開くと自動で足す
+r('<button id="ct" hidden>','<button id="hm" hidden>ホーム画面に追加する</button><button id="ct" hidden>')
+r('#mo{display:block','#hm{width:100%;min-height:50px;border-radius:10px;padding:8px 14px;margin:12px 0 0;background:#ffc93c;color:var(--ink);font-weight:700}#of{width:100%;min-height:50px;border-radius:10px;padding:8px 14px;margin:0 0 6px;background:var(--kon2);color:#fff;font-weight:700;text-align:left;line-height:1.5}#mo{display:block')
+r("draw();const m0=","""// ホーム画面に追加：ブラウザが追加できると知らせてきたときだけボタンを出す（追加済みや、アプリの中の簡易表示では出ない）
+{let ev;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;$('hm').hidden=false});addEventListener('appinstalled',()=>$('hm').hidden=true);$('hm').onclick=async()=>{if(!ev)return;const e=ev;ev=null;$('hm').hidden=true;e.prompt();await e.userChoice}}
+// 圏外で読む：全部の本を端末に保存する。毎晩ふえる分は、つながっている時に開くと自動で足す
 if('serviceWorker'in navigator&&'caches'in self){const CN='bunko-1',F=[...new Set(BK.map(b=>typeof b[6]==='string'?b[6]+'.json':`b/${String(b[6]).padStart(3,'0')}.json`))],e=$('of');let run=0;
  const left=async()=>{const c=await caches.open(CN),h=new Set((await c.keys()).map(q=>q.url));return F.filter(f=>!h.has(new URL(f,location).href))};
  const tell=n=>{e.textContent=n?`圏外でも読めるように保存する（のこり${n}／${F.length}。全部で約60MB、Wi-Fiがおすすめ）`:'✓ 全部の本を保存しました。圏外でも読めます';e.disabled=!n};

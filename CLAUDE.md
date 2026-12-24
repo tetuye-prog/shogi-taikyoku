@@ -14,6 +14,7 @@
 - ヒントモード（`shogi-set` の `hm`、index.html の `coach()`）。自分の番ごとに候補2つを調べ、`HM` に入れて盤の矢印（`marks`）と下の欄（`panel`）に出す。相手の読みの記憶に影響しないよう専用の Worker（`hask`）を使う。理由の文は通常のヒントと同じ `reason()`。使うと `S.ast=1`
 - 設定（駒音 `snd`、勝利（`cheer()`）・昇級の演出と終局のまとめ `fx`）は `shogi-set` に保存
 - `docs/shapes.js` 囲い・戦法41種の判定と図鑑の中身（条件・組み方・説明）。記録は `shogi-zukan`、対局ごとの済みは `S.sh`（1局に1回。待ったでも消さない）、知らせの入・切は `shogi-set` の `shp`
+- `docs/games.js` 過去の対局の保存（画面なし）。保存は `shogi-games`（200局まで。`f:1` は消さない）。終局時に `record()` が `stash()` で残し、`S.gid` に番号が入る。10手以上でやめた対局は `quit()` が w=3 で残す。見ている間は、指しかけの対局を `HOLD` によけて過去の1局を `S` に入れる（`replay()`／`unview()`）。`HOLD` があるときは `save()` が何もしない
 - `docs/news.js` 更新のお知らせ。更新後に初めて開いたとき、まだ見ていない分をポップアップで出す（持ち主の希望）。**`docs/` を変えて公開するたびに、先頭に今回の変更点を必ず足す**（`v` は `CACHE` の番号と同じにする。違うと ui_test.py が止まる）。見た番号は `shogi-news` に保存
 - `docs/sw.js` オフライン用。`docs/` を変えたら `CACHE` の番号を必ず上げる
 - 持ち時間（index.html の `TM`、`S.tm`）。使った時間を `S.tu`（1手ごと）と `S.el`（いまの手）に残し、残り時間は毎回そこから計算する。待った・途中からの再開は `rewind()` で時計も戻す。画面が隠れる・開き直す・端末が眠ると自動で一時停止。相手は残り時間の30分の1までしか考えない
@@ -41,7 +42,7 @@
 ## 変更したら
 1. `tests/engine_test.c` の perft が正解と一致すること
 2. `python3 tests/ui_test.py` でエラーがなく、画面が固定されていること
-3. 成績・段級位を変えたら `node tests/record.mjs`
+3. 成績・段級位を変えたら `node tests/record.mjs`、過去の対局の保存を変えたら `node tests/games.mjs`
 4. 囲い・戦法（shapes.js）を変えたら `node tests/shapes.mjs`（組み方が合法で、最後の手でちょうど完成することを検算）
 5. 戦型を変えたら `node tests/strategies.mjs shape` と `win`
 6. `CHANGELOG.md` に日付と変更点を利用者向けの言葉で書き、`docs/news.js` の先頭にも短くまとめて足す

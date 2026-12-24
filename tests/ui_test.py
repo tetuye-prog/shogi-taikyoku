@@ -253,6 +253,54 @@ async def main():
   # 後手番
   await g.tap('#new');await g.select_option('#md','0');await g.select_option('#sd','1');await g.tap('#ok');await g.wait_for_timeout(1500);await coached('gote')
   await g.tap('#hmb');assert not await g.is_visible('#hp') and await g.inner_text('#hint')=='ヒント';await g.wait_for_timeout(300);assert await g.evaluate(FIX);print('ヒントモード OK')
+  # ---- 過去の対局：自動で残り、見直し・解析・残す・指し直し・削除ができる。指しかけの対局は変わらない
+  GM=lambda:g.evaluate("GAMES.load()");cnt=lambda:g.locator('#gms .gm').count();rows=lambda:g.locator('#list button').count()
+  async def opn():
+   await g.tap('#rk');await g.tap('#gmb');assert await g.is_visible('#gms') and not await g.is_visible('#sta')
+  assert all(len(x['mv'])>=1 and x['over'] for x in await GM());assert not any(x['w']==1 and len(x['mv'])<10 and '詰み' not in x['over'] for x in await GM())
+  await setlog({'r':340,'k':0,'n':0});await start('0','0');await g.evaluate("localStorage.removeItem('shogi-games')");await opn();assert 'まだ対局がありません' in await g.inner_text('#gms');await dfit('gms');await g.tap('#gx')
+  # 投了・時間切れ勝ち・10手以上でやめた対局が残り、すぐやめた対局は残らない
+  await rook();await g.tap('#res');await g.tap('#res');await g.wait_for_selector('#fin[open]');await g.tap('#f1');a=await GM();assert len(a)==1 and a[0]['w']==1 and len(a[0]['mv'])==10 and a[0]['d'] and a[0]['id']==(await S())['gid'],a
+  # 終わった対局を解析すると、結果も一緒に残る
+  await g.tap('#open');await g.tap('#ana');await g.wait_for_function("GAMES.load()[0].an",timeout=20000);await g.tap('#close')
+  await win_clock();await cheer('gm');await g.wait_for_selector('#fin[open]');await g.tap('#f1');assert [x['w'] for x in await GM()]==[0,1]
+  await start('0','1');await rook();await start('2','2');assert [x['w'] for x in await GM()]==[3,0,1];await start('2','2');assert len(await GM())==3
+  # 持ち時間つきの対局の途中で、過去の対局を見る
+  await g.tap('[data-i="56"]');await g.tap('[data-i="47"]');await g.wait_for_timeout(1800);live=await S();assert len(live['mv'])==2
+  await opn();assert await cnt()==3;await dfit('gms');await g.screenshot(path='/tmp/g_list.png')
+  await g.tap('#gmf [data-f="1"]');assert await cnt()==1;await g.tap('#gmf [data-f="3"]');assert await cnt()==0 and 'あてはまる' in await g.inner_text('#gms');await g.tap('#gmf [data-f="0"]')
+  await g.locator('.gm').nth(2).tap();assert not await g.is_visible('#gms') and await rows()==10 and await g.is_visible('#vw') and not await g.is_visible('#paus') and await g.is_visible('#ares');await g.screenshot(path='/tmp/g_view.png')
+  for w,h in((360,640),(412,800),(360,700)):
+   await g.set_viewport_size({'width':w,'height':h});await g.wait_for_timeout(80);assert await g.evaluate("scrollY===0&&document.documentElement.scrollWidth<=innerWidth&&document.getElementById('rec').getBoundingClientRect().bottom<=innerHeight&&document.getElementById('rec').scrollWidth<=document.getElementById('rec').clientWidth"),(w,h)
+   if h==640:await g.screenshot(path='/tmp/g_view640.png')
+  for k in range(10):await g.tap('#b2')
+  assert await g.is_disabled('#b2') and await g.is_enabled('#b1')
+  await g.tap('#vf');assert (await GM())[2]['f']==1;await g.evaluate("document.getElementById('rec').scrollTop=170");await g.screenshot(path='/tmp/g_view2.png');await g.tap('#kif');await g.wait_for_timeout(200);k=await g.input_value('#kiftxt');assert '投了' in k and '10 ' in k,k
+  await g.evaluate("document.getElementById('rec').scrollTop=0")
+  q=await S();assert q['mv']==live['mv'] and q['tu']==live['tu'] and not q['over'],q
+  await g.tap('#close');assert await g.is_visible('#gms') and '★' in await g.inner_text('#gms');await g.tap('#gx');assert await g.is_visible('#paus');await g.tap('#go');await g.wait_for_timeout(300);assert (await S())['mv']==live['mv'] and await rows()==2;await fixed('見直したあと')
+  # 解析し直す。途中で閉じても、前の結果は残る
+  await opn();await g.locator('.gm').nth(2).tap();assert '解析し直す' in await g.inner_text('#ana');await g.tap('#ana');await g.wait_for_timeout(700);await g.tap('#close');assert (await GM())[2]['an'];await g.locator('.gm').nth(0).tap();assert not await g.is_visible('#ares') and '途中' in await g.inner_text('#vw')
+  await g.tap('#ana');await g.wait_for_function("GAMES.load()[0].an",timeout=20000);await g.wait_for_timeout(200);await g.tap('#close')
+  # 見ている途中で開き直しても、指しかけの対局に戻る
+  await g.locator('.gm').nth(1).tap();await g.reload();await g.wait_for_timeout(700);assert (await S())['mv']==live['mv'] and await rows()==2 and not await g.is_visible('#vw')
+  # 途中の局面から指す：指しかけがあるので2回押し。元の対局は変わらず、段級位にも入らない
+  await opn();await g.locator('.gm').nth(2).tap()
+  for k in range(4):await g.tap('#b2')
+  await g.tap('#from');assert (await S())['mv']==live['mv'] and '今の対局をやめる'==await g.inner_text('#from') and await g.evaluate("document.getElementById('from').offsetHeight")<=46;await g.screenshot(path='/tmp/g_from.png');await g.tap('#from');await g.wait_for_timeout(300);s=await S();assert s['ast']==1 and s['done']==1 and s['mv']==a[0]['mv'][:4] and not s['over'],s;assert not await g.is_visible('#vw') and await g.inner_text('#from')=='ここから指す' and len(await GM())==3
+  await g.tap('[data-i="60"]');await g.tap('[data-i="51"]');await g.wait_for_timeout(1500);assert len((await S())['mv'])==6 and len((await GM())[2]['mv'])==10;await fixed('指し直し')
+  # 見ている途中に「成績」「新しい対局」を押しても、指しかけに戻ってから開く（広い画面）
+  await opn();await g.locator('.gm').nth(1).tap();await g.set_viewport_size({'width':1100,'height':800});await g.wait_for_timeout(100);assert await g.is_visible('#close') and await g.is_disabled('#undo') and await g.is_disabled('#res') and await g.is_disabled('#hint');await g.screenshot(path='/tmp/g_wide.png');await g.tap('#new');assert not await g.is_visible('#vw') and await rows()==6;await g.tap('#no');assert not await g.is_visible('#close');await g.set_viewport_size({'width':360,'height':700})
+  # 消す：2回押しで、その1局だけ
+  await opn();await g.locator('.gm').nth(1).tap();await g.tap('#vd');assert len(await GM())==3 and '本当に' in await g.inner_text('#vd');await g.tap('#vd');assert await g.is_visible('#gms') and await cnt()==2 and [x['w'] for x in await GM()]==[3,1];await g.tap('#gx');assert len((await S())['mv'])==6
+  # ヒントモード中に見ても、候補は出ず、戻ると出る
+  await g.tap('#hmb');await g.wait_for_timeout(200);await opn();await g.locator('.gm').nth(1).tap();assert not await g.is_visible('#hp');await g.wait_for_timeout(1500);assert not await g.is_visible('#hp');await g.tap('#close');await g.tap('#gx');await g.wait_for_timeout(1500);assert await g.is_visible('#hp');await g.tap('#hmb')
+  # 更新前に終わっていた1局も、成績の日付で一覧に入る。二度は入らない
+  await setlog({'r':340,'k':0,'n':1,'g':[{'d':'2026-01-02','w':1,'lv':0,'ply':10,'sty':'棒銀'}]});await load(f"S.mv={a[0]['mv']};S.tu=[];S.sty='棒銀';S.lv=0;S.over='まで10手で投了。あなたの負けです。';S.done=1;delete S.gid");await g.wait_for_timeout(300);z=await GM();assert len(z)==3 and z[0]['d']=='2026-01-02' and z[0]['w']==1,z[0];await g.reload();await g.wait_for_timeout(500);assert len(await GM())==3
+  # 終盤の寄せ合いは残らない。200局入っていても開ける。壊れた保存でも開ける
+  await g.tap('#new');await g.select_option('#md','1');await g.tap('#ok');await g.wait_for_timeout(200);assert len(await GM())==3
+  await g.evaluate("(()=>{const x=GAMES.load()[0];localStorage.setItem('shogi-games',JSON.stringify(Array.from({length:200},(_,i)=>({...x,id:i+1,sty:'四間飛車・美濃囲い',hc:'二枚落ち',f:i%2}))))})()");await opn();assert await cnt()==200;await dfit('gms');await g.evaluate("document.getElementById('gms').scrollTop=3000");await g.wait_for_timeout(100);await g.screenshot(path='/tmp/g_200.png');await g.locator('.gm').nth(50).tap();await g.screenshot(path='/tmp/g_long.png');await g.tap('#close');assert await g.evaluate("document.getElementById('gms').scrollTop")>2000;await g.tap('#gx')
+  await g.evaluate("localStorage.setItem('shogi-games','{oops')");await opn();assert await cnt()==0;await g.tap('#gx');print('過去の対局 OK')
   await start('0')
   await fixed('時計なし')
   print('エラー',er);assert not er;await b.close()

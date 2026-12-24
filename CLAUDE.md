@@ -11,7 +11,7 @@
 - `docs/explain.js` ヒントの理由の文章。合法手・駒の損得・読みの結果で確かめられたことだけを書く（推測で断定しない）
 - `docs/endgames.js` 終盤モードの局面。`tests/make_endgames.c` で作り `tests/pack_endgames.sh` でまとめ、`tests/check_endgames.mjs` で検算する。直接編集しない
 - `docs/record.js` 成績と段級位の計算（画面なし）。保存は `shogi-log`。記録は終局時に index.html の `record()` が1局1回だけ行う（`S.done`）。ヒント・待った・途中からの指し直し・対局中の解析で `S.ast=1` になり、段級位に入れない。`LVR`（相手の強さの点）は独自の目安で、`LV` を変えたら見直す。「おまかせ」（`S.au=1`）は始めるときに `RECORD.pick` が点のいちばん近い相手を選び、`S.lv` に実際の強さを入れる
-- ヒントモード（`shogi-set` の `hm`、index.html の `coach()`）。自分の番ごとに候補2つを調べ、`HM` に入れて盤の矢印（`marks`）と下の欄（`panel`）に出す。相手の読みの記憶に影響しないよう専用の Worker（`hask`）を使う。理由の文は通常のヒントと同じ `reason()`。使うと `S.ast=1`
+- ヒントモード（`shogi-set` の `hm`、index.html の `coach()`）。自分の番ごとに候補2つを調べ、`HM` に入れて盤の矢印（`marks`）と下の欄（`panel`）に出す。相手の読みの記憶に影響しないよう専用の Worker（`hask`）を使う。理由の文は通常のヒントと同じ `reason()`。持ち主の希望で、ヒントは対局中つねに出しておく（2026-12-25）。指したあとは直前のヒントを `LH` に残し、`cand()` がどちらを出すか決める。使うと `S.ast=1`
 - 設定（駒音 `snd`、勝利（`cheer()`）・昇級の演出と終局のまとめ `fx`）は `shogi-set` に保存
 - `docs/shapes.js` 囲い・戦法41種の判定と図鑑の中身（条件・組み方・説明）。記録は `shogi-zukan`、対局ごとの済みは `S.sh`（1局に1回。待ったでも消さない）、知らせの入・切は `shogi-set` の `shp`
 - `docs/games.js` 過去の対局の保存（画面なし）。保存は `shogi-games`（200局まで。`f:1` は消さない）。終局時に `record()` が `stash()` で残し、`S.gid` に番号が入る。10手以上でやめた対局は `quit()` が w=3 で残す。見ている間は、指しかけの対局を `HOLD` によけて過去の1局を `S` に入れる（`replay()`／`unview()`）。`HOLD` があるときは `save()` が何もしない

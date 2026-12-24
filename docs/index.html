@@ -190,7 +190,7 @@ function draw(){
  goto(cur);P=read();legal=lmoves();const chk=E.check(),f=S.me,live=cur===S.mv.length&&!S.over&&!paused&&!busy&&P.s===f,last=S.mv[cur-1];
  const xy=i=>{const j=f?80-i:i;return[30+(j%9)*100+50,30+(j/9|0)*108+54]};
  const tg=new Set(sel==null?[]:legal.filter(m=>sel>=100?drop(m)===sel-100:!drop(m)&&fr(m)===sel).map(to));
- if(HM&&(HM.g!==S||HM.k!==S.mv.join()||S.over||paused))cstop();const hs=HM&&cur===S.mv.length?HM.c:[];
+ if(HM&&(HM.g!==S||HM.k!==S.mv.join())||S.over)cstop();const cd=cand(),hs=cd?cd.c:[];
  let h='<defs><linearGradient id="g" x1="0" x2="1" y2=".25"><stop stop-color="#f2cd80"/><stop offset="1" stop-color="#dfab54"/></linearGradient></defs><rect width="960" height="1030" fill="url(#g)"/>';
  for(let i=0;i<7;i++)h+=`<path d="M0 ${70+i*150}C300 ${30+i*150} 600 ${120+i*150} 960 ${60+i*150}" fill="none" stroke="#b97a2c" stroke-opacity=".22" stroke-width="${3+i%3*2}"/>`;
  const box=(i,c)=>{const[x,y]=xy(i);h+=`<rect x="${x-50}" y="${y-54}" width="100" height="108" fill="${c}"/>`};
@@ -201,7 +201,7 @@ function draw(){
  for(const x of[330,630])for(const y of[354,678])h+=`<circle cx="${x}" cy="${y}" r="7" fill="#3a1d0a"/>`;
  for(let i=0;i<9;i++)h+=`<text x="${80+i*100}" y="24" font-size="24" fill="#3a1d0a">${f?ZF[i]:ZF[8-i]}</text><text x="945" y="${92+i*108}" font-size="24" fill="#3a1d0a">${f?KR[8-i]:KR[i]}</text>`;
  P.b.forEach((p,i)=>{if(!p)return;const[x,y]=xy(i);let e='';if(anim&&last&&to(last)===i&&!drop(last)){const[a,b]=xy(fr(last));e=`class="mv" style="--dx:${a-x}px;--dy:${b-y}px"`}h+=koma(p,x,y,(p>>4)===f,e)});
- if(hs.length)h+=`<g pointer-events="none" opacity="${sel==null?1:.4}">${marks(hs,xy)}</g>`;
+ if(hs.length)h+=`<g pointer-events="none" opacity="${sel==null?1:.7}">${marks(cd,xy)}</g>`;
  for(let i=0;i<81;i++){const[x,y]=xy(i);if(tg.has(i))h+=`<circle cx="${x}" cy="${y}" r="${P.b[i]?44:17}" fill="${P.b[i]?'none':'#b5230f'}" stroke="#b5230f" stroke-width="7" opacity=".85"/>`;
   h+=`<rect class="c" data-i="${i}" x="${x-50}" y="${y-54}" width="100" height="108" fill="transparent"/>`}
  $('bd').innerHTML=h;
@@ -273,7 +273,7 @@ function push(m){if(T()){(S.tu||=[])[S.mv.length]=Math.round(S.el||0);S.el=0}S.m
 async function next(){goto(S.mv.length);const s=read().s;if(S.over||paused||s===S.me){busy=false;ui();say(turn());coach();return}
  const tc=T();if(tc&&wait)halt();busy=true;ui();say(turn());const left=tc?rem(s):1e9,st=STRATEGIES.find(x=>x.name===S.sty),l=LV[S.lv],t=Date.now(),g=S,k=wid+1,r=await ask(S.mv.length,[tc&&!tc[2]?Math.max(50,Math.min(l[1],left/30|0)):l[1],l[2],l[3],st?5:+S.sty||0,l[4]],st?.t);await new Promise(f=>setTimeout(f,Math.max(0,Math.min(450,left/30)-Date.now()+t)));
  if(g!==S||k!==wid||!busy)return;tick();if(!busy)return;busy=false;push(r.m);if(S.over)untip();ui();say(turn());coach()}
-function me(m){tick();if(!can())return;if(m!==tipm)untip();else tipm=-1;push(m);next()}
+function me(m){tick();if(!can())return;if(m!==tipm)untip();else tipm=-1;if(HM&&HM.c.length){LH=HM;LH.m=m;LH.n=S.mv.length;LH.nm=bare(names(LH.n,[m])[0]);LH.tap=0;HM=null}push(m);next()}
 function pick(ms){if(ms.length===1)return me(ms[0]);const p=P.b[fr(ms[0])]&15;$('pro').innerHTML=`<button data-m="${ms.find(pro)}">${icon(p+8)}成る</button><button data-m="${ms.find(m=>!pro(m))}">${icon(p)}成らない</button>`;$('pro').className='on';$('pro').firstChild.focus()}
 const can=()=>cur===S.mv.length&&!S.over&&!paused&&!busy&&P.s===S.me;
 $('bd').onclick=e=>{const d=e.target.dataset.i;if(d==null)return;const i=+d;if(!can()){if(cur<S.mv.length)say('過去の局面です。「最後」で戻るか「ここから指す」を押してください。');return}
@@ -307,31 +307,39 @@ $('hint').onclick=async()=>{if(eov()){halt();S.mv=[];S.over=null;cur=0;sel=null;
  S.ast=1;save();stopAna();untip();busy=true;sel=null;draw();say('手を探しています…');const n=S.mv.length,k=wid+1,r=await ask(n,[T()?800:1500,40,0,0,1]);if(k!==wid||!busy)return;busy=false;hintM=tipm=r.m;
  const g=S,live=()=>g===S&&S.mv.length===n&&tipm===r.m,head='ヒント：'+names(n,[r.m])[0];ui();say(turn());tip(head,'理由を調べています…');
  const x=await reason(n,r,ask,live);if(x)tip(head,x.t.join(''),x.flow)};
-// ---- ヒントモード。自分の番になるたびに候補を2つ調べ、盤の矢印と下の欄に出し続ける。相手の思考に影響しないよう、専用の係（別の Worker）を使う
+// ---- ヒントモード。自分の番になるたびに候補を2つ調べ、盤の矢印と下の欄に出し続ける。
+// 指したあとも消さない。次の候補が出るまでは、直前のヒント（LH）と自分の手の照らし合わせを出しておく。相手の思考に影響しないよう、専用の係（別の Worker）を使う
 // HM={g,k 局面の目印, c:[{m,s,pv,nm,line,why,flow}], sel}
-let HM=null,HW=null,hw=null,hid=0;
-function cstop(){HM=null;if(hw){hw=null;HW.terminate();HW=null}}
+let HM=null,LH=null,HW=null,hw=null,hid=0;
+// いま出しておくヒント。LH には指した手 m、その手数 n、名前 nm が入る
+function cand(){if(!SET.hm||S.over||cur!==S.mv.length)return null;if(HM&&HM.c.length)return HM;const d=LH&&LH.g===S?S.mv.length-LH.n:0;return(d===1||d===2)&&S.mv[LH.n]===LH.m?LH:null}
+function cstop(){HM=LH=null;hstop()}
+function hstop(){if(hw){hw=null;HW.terminate();HW=null}}
 function hask(n,a,shape,x){if(S.sp)a[3]=-1;if(!HW){HW=new Worker(wurl);HW.onmessage=v=>{if(hw&&v.data.id===hid){const f=hw;hw=null;f(v.data)}};HW.postMessage({bytes,seed:Math.random()*1e9|0})}
  return new Promise(f=>{hw=f;HW.postMessage({id:++hid,pos:start0(S.hc),mv:[...S.mv.slice(0,n),...(x&&x.add||[])],a,shape,x})})}
-async function coach(){if(!SET.hm||S.over||paused||busy||cur!==S.mv.length||P.s!==S.me||HM)return;
- const n=S.mv.length,h=HM={g:S,k:S.mv.join(),c:[],sel:0},live=()=>h===HM;if(!S.ast){S.ast=1;save()}panel();
+async function coach(){if(!SET.hm||S.over||busy||cur!==S.mv.length||P.s!==S.me||HM)return;
+ const n=S.mv.length,h=HM={g:S,k:S.mv.join(),c:[],sel:0},live=()=>h===HM||h===LH;hstop();if(!S.ast){S.ast=1;save()}panel();
  const one=r=>({m:r.m,s:r.s,pv:r.pv[0]===r.m?r.pv:[r.m],nm:bare(names(n,[r.m])[0])}),show=()=>{draw();if(!$('tip').hidden)detail()};
- const put=q=>{q.line=names(n,q.pv.slice(0,5)).map(bare);h.c.push(q);show()};
- const only=legal.length===1,r=await hask(n,[T()?800:1000,40,0,0,1]);if(!live())return;const a=one(r);put(a);let b=null;
- if(!only&&a.s<29000){const q=await hask(n,[600,40,0,0,0],null,{skip:r.m});if(!live())return;b=one(q);b.s=Math.min(b.s,a.s);put(b)}
+ const put=(q,i)=>{q.line=names(n,q.pv.slice(0,5)).map(bare);h.c[i]=q;show()};
+ const only=legal.length===1,r0=await hask(n,[200,40,0,0,1]);if(!live())return;put(one(r0),0); // まず手早く1つ出し、そのあと読み直す
+ const r=await hask(n,[T()?800:1000,40,0,0,1]);if(!live())return;const a=one(r);put(a,0);let b=null;
+ if(!only&&a.s<29000){const q=await hask(n,[600,40,0,0,0],null,{skip:r.m});if(!live())return;b=one(q);b.s=Math.min(b.s,a.s);put(b,1)}
  const fill=(q,x)=>{q.why=x.t;q.flow=x.flow;q.line=x.line.map(bare);q.end=x.line.end;show()};
  const x=await reason(n,a,hask,live,{second:b&&{m:b.m,score:b.s}});if(!x)return;fill(a,x);
  if(b){const y=await reason(n,b,hask,live,{second:null,threat:x.threat});if(!y)return;const d=a.s-b.s;y.t.push(b.s<-29000&&a.s>-29000?'この手だと、自分の玉が詰まされます。':d<60?'①とほぼ同じくらい良い手です。':d<300?'①より少しだけ損な手です。':'①よりはっきり損な手です。');fill(b,y)}}
 const how=s=>s>29000?'勝ち':s<-29000?'負け筋':Math.abs(s)<200?'互角':Math.abs(s)<600?(s>0?'少し有利':'少し不利'):Math.abs(s)<1500?(s>0?'優勢':'苦しめ'):s>0?'勝ちが近い':'かなり苦しい';
-function panel(){const e=$('hp'),h=HM&&cur===S.mv.length?HM:null;e.hidden=!SET.hm||!h;if(e.hidden)return;const q=h.c[h.sel];
- e.innerHTML=q?`<div class="cs">${h.c.map((c,i)=>`<button data-c="${i}" class="${i===h.sel?'on':''}" aria-pressed="${i===h.sel}">${'①②'[i]} ${c.nm}<small>${how(c.s)}</small></button>`).join('')}</div><p id="hw">${q.why?q.why.join(''):'理由を調べています…'}</p><p id="hl">${q.line.length>1?`${q.end?'詰みまで':'このあと'}：${q.line.slice(1).join(' ')}`:''}</p>`:'<p>おすすめの手を探しています…</p>'}
-function detail(){const q=HM&&HM.c[HM.sel];if(!q)return;const y=$('tip').hidden?0:$('tip').scrollTop;tip(`${'①②'[HM.sel]} ${q.nm}（${how(q.s)}）`,q.why?q.why.join(''):'理由を調べています…',`${q.flow||''}　盤の青い矢印がおすすめの手、赤い点線は相手の次の予想です。`);$('tip').scrollTop=y}
-$('hp').onclick=e=>{const b=e.target.closest('button');if(!HM)return;if(b&&+b.dataset.c!==HM.sel){HM.sel=+b.dataset.c;draw()}else detail()};
+const csel=h=>{if(h!==LH||h.tap)return h.c[h.sel]?h.sel:0;return Math.max(0,h.c.findIndex(c=>c.m===h.m))};
+const did=h=>{const i=h.c.findIndex(c=>c.m===h.m);return i<0?`${h.nm}と指しました。おすすめの①は${h.c[0].nm}でした。`:`${h.nm}は${'①②'[i]}のおすすめどおりです。`};
+function panel(){const e=$('hp'),on=SET.hm&&!S.over&&cur===S.mv.length,h=cand();e.hidden=!on||!h&&!HM;if(e.hidden)return;if(!h){e.innerHTML='<p>おすすめの手を探しています…</p>';return}const v=csel(h),q=h.c[v],past=h===LH;
+ e.innerHTML=`<div class="cs">${h.c.map((c,i)=>`<button data-c="${i}" class="${i===v?'on':''}" aria-pressed="${i===v}">${'①②'[i]} ${c.nm}<small>${how(c.s)}</small></button>`).join('')}</div><p id="hw">${past?did(h):''}${q.why?q.why.join(''):past&&HM?'':'理由を調べています…'}</p><p id="hl">${q.line.length>1?`${q.end?'詰みまで':past?'読み筋':'このあと'}：${q.line.slice(1).join(' ')}`:''}</p>`}
+function detail(){const h=cand();if(!h)return;const v=csel(h),q=h.c[v],past=h===LH,y=$('tip').hidden?0:$('tip').scrollTop;tip(`${'①②'[v]} ${q.nm}（${how(q.s)}）`,(past?did(h):'')+(q.why?q.why.join(''):past&&HM?'':'理由を調べています…'),`${q.flow||''}${past?'　これは、いま指した手のときのヒントです。':'　盤の青い矢印がおすすめの手、赤い点線は相手の次の予想です。'}`);$('tip').scrollTop=y}
+$('hp').onclick=e=>{const b=e.target.closest('button'),h=cand();if(!h)return;if(b&&+b.dataset.c!==csel(h)){h.sel=+b.dataset.c;h.tap=1;draw()}else detail()};
 // 盤の矢印。選んでいる候補は濃く、もう一方は薄く。打つ手は半透明の駒で示す
-function marks(c,xy){const v=HM.sel,ar=(m,col,w,dash)=>{const[x2,y2]=xy(to(m));if(drop(m))return'';const[x1,y1]=xy(fr(m)),l=Math.hypot(x2-x1,y2-y1),u=(x2-x1)/l,z=(y2-y1)/l,hx=x2-u*8,hy=y2-z*8,bx=hx-u*w*2.6,by=hy-z*w*2.6;return`<path d="M${x1} ${y1}L${bx} ${by}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" ${dash?'stroke-dasharray="16 20"':''}/><path d="M${hx} ${hy}L${bx-z*w*1.5} ${by+u*w*1.5}L${bx+z*w*1.5} ${by-u*w*1.5}Z" fill="${col}"/>`};
+function marks(h,xy){const c=h.c,v=csel(h),ar=(m,col,w,dash)=>{const[x2,y2]=xy(to(m));if(drop(m))return'';const[x1,y1]=xy(fr(m)),l=Math.hypot(x2-x1,y2-y1),u=(x2-x1)/l,z=(y2-y1)/l,hx=x2-u*8,hy=y2-z*8,bx=hx-u*w*2.6,by=hy-z*w*2.6;return`<path d="M${x1} ${y1}L${bx} ${by}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" ${dash?'stroke-dasharray="16 20"':''}/><path d="M${hx} ${hy}L${bx-z*w*1.5} ${by+u*w*1.5}L${bx+z*w*1.5} ${by-u*w*1.5}Z" fill="${col}"/>`};
  const one=(q,i)=>{const[x,y]=xy(to(q.m)),d=drop(q.m),on=i===v;return`<g opacity="${on?.95:.5}">${d?`<g opacity=".6">${koma(d,x,y,1)}</g><rect x="${x-46}" y="${y-50}" width="92" height="100" rx="8" fill="none" stroke="#0f6f86" stroke-width="7"/>`:ar(q.m,'#0f6f86',on?17:12)}<circle cx="${x+30}" cy="${y-34}" r="21" fill="#0f6f86" stroke="#fff" stroke-width="3"/><text x="${x+30}" y="${y-23}" font-size="31" fill="#fff" style="font-family:sans-serif;font-weight:700">${i+1}</text></g>`};
- const q=c[v],p=q&&q.pv[1];let h='';if(p){const[x,y]=xy(to(p)),d=drop(p);h=d?`<g opacity=".5">${koma(d,x,y,0)}</g><rect x="${x-46}" y="${y-50}" width="92" height="100" rx="8" fill="none" stroke="#c3200f" stroke-width="6" stroke-dasharray="14 12"/>`:ar(p,'#c3200f',9,1)}
- return h+c.map((q,i)=>i===v?'':one(q,i)).join('')+(q?one(q,v):'')}
+ const past=h===LH,q=past?S.mv.length===h.n+1&&c.find(x=>x.m===h.m):c[v],p=q&&q.pv[1];let o='';if(p){const[x,y]=xy(to(p)),d=drop(p);o=d?`<g opacity=".5">${koma(d,x,y,0)}</g><rect x="${x-46}" y="${y-50}" width="92" height="100" rx="8" fill="none" stroke="#c3200f" stroke-width="6" stroke-dasharray="14 12"/>`:ar(p,'#c3200f',9,1)}
+ if(past)return o; // 指したあとは、相手の次の予想だけを残す
+ return o+c.map((q,i)=>i===v?'':one(q,i)).join('')+(q?one(q,v):'')}
 $('hmb').onclick=()=>{SET.hm=SET.hm?0:1;keep();hmb();untip();hintM=0;cstop();if(SET.hm&&busy&&P.s===S.me)halt();ui();
  if(SET.hm){const f=!S.ast&&!S.over&&!S.sp;coach();say(f?'ヒントモード中（段級位には入りません）':turn())}else say(turn())};
 function hmb(){$('hmb').innerHTML='ヒントモード<br>'+(SET.hm?'入':'切');$('hmb').setAttribute('aria-pressed',!!SET.hm)}hmb();

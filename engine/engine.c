@@ -58,7 +58,7 @@ static inline int attacked(int s,int by){int c=by<<4;
   if(p&&p<WALL){if((p&16)==c&&((smask[p]|lmask[p])>>(7-d)&1))return 1;continue;}
   if(p)continue; do{t+=o;p=bd[t];}while(!p); if(p<WALL&&(p&16)==c&&(lmask[p]>>(7-d)&1))return 1;}
  int g=by?-1:1; return bd[s+23*g]==(N|c)||bd[s+21*g]==(N|c);}
-static inline int inchk(int c){return attacked(ks[c],c^1);}
+static inline int inchk(int c){return ks[c]&&attacked(ks[c],c^1);} // 詰将棋では攻める側の玉がない（ks=0）
 static void hadd(int c,int t,int n){st[gp].h^=zh[c][t][hand[c][t]];hand[c][t]+=n;st[gp].h^=zh[c][t][hand[c][t]];}
 static void mk(int m){int to=TO(m),f=FR(m),c=stm,g=c?-1:1;St*o=&st[gp],*n=&st[++gp];n->h=o->h^zs;n->m=m;n->mat=mat;n->cap=0;
  if(f>=200){int t=f-200;hadd(c,t,-1);bd[to]=t|c<<4;n->h^=zp[bd[to]][to];}

@@ -10,6 +10,7 @@
 - `docs/strategies.js` コンピューターの戦型25種（目標の駒配置と点数）。一巡するまで同じ戦型を選ばない
 - `docs/explain.js` ヒントの理由の文章。合法手・駒の損得・読みの結果で確かめられたことだけを書く（推測で断定しない）
 - `docs/endgames.js` 終盤モードの局面。`tests/make_endgames.c` で作り `tests/pack_endgames.sh` でまとめ、`tests/check_endgames.mjs` で検算する。直接編集しない
+- `docs/tsume.js` 詰将棋の早解きの問題（493問）と記録（保存は `shogi-tsume`）。`tests/make_tsume.c` で作り、`tests/check_tsume.mjs` で検算し、`tests/pack_tsume.py` で似た問題を除いてまとめる。直接編集しない。画面は index.html の `tsume()` 以下で、専用の窓 `tsm` と変数 `Q` だけを使い、対局の `S` には触らない。攻め方の玉がない局面なので、エンジンの `inchk` は玉がなければ 0 を返す
 - `docs/record.js` 成績と段級位の計算（画面なし）。保存は `shogi-log`。記録は終局時に index.html の `record()` が1局1回だけ行う（`S.done`）。ヒント・待った・途中からの指し直し・対局中の解析で `S.ast=1` になり、段級位に入れない。`LVR`（相手の強さの点）は独自の目安で、`LV` を変えたら見直す。「おまかせ」（`S.au=1`）は始めるときに `RECORD.pick` が点のいちばん近い相手を選び、`S.lv` に実際の強さを入れる
 - ヒントモード（`shogi-set` の `hm`、index.html の `coach()`）。自分の番ごとに候補2つを調べ、`HM` に入れて盤の矢印（`marks`）と下の欄（`panel`）に出す。相手の読みの記憶に影響しないよう専用の Worker（`hask`）を使う。理由の文は通常のヒントと同じ `reason()`。持ち主の希望で、ヒントは対局中つねに出しておく（2026-12-25）。指したあとは直前のヒントを `LH` に残し、`cand()` がどちらを出すか決める。使うと `S.ast=1`
 - 設定（駒音 `snd`、勝利（`cheer()`）・昇級の演出と終局のまとめ `fx`）は `shogi-set` に保存
@@ -43,7 +44,7 @@
 1. `tests/engine_test.c` の perft が正解と一致すること
 2. `python3 tests/ui_test.py` でエラーがなく、画面が固定されていること
 3. 成績・段級位を変えたら `node tests/record.mjs`、過去の対局の保存を変えたら `node tests/games.mjs`
-4. 囲い・戦法（shapes.js）を変えたら `node tests/shapes.mjs`（組み方が合法で、最後の手でちょうど完成することを検算）
+4. 詰将棋を変えたら `node tests/check_tsume.mjs`。囲い・戦法（shapes.js）を変えたら `node tests/shapes.mjs`（組み方が合法で、最後の手でちょうど完成することを検算）
 5. 戦型を変えたら `node tests/strategies.mjs shape` と `win`
 6. `CHANGELOG.md` に日付と変更点を利用者向けの言葉で書き、`docs/news.js` の先頭にも短くまとめて足す
 7. 強さを変えたら自己対局で前の版と比べること

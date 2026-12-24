@@ -303,6 +303,69 @@ async def main():
   await g.tap('#new');await g.select_option('#md','1');await g.tap('#ok');await g.wait_for_timeout(200);assert len(await GM())==3
   await g.evaluate("(()=>{const x=GAMES.load()[0];localStorage.setItem('shogi-games',JSON.stringify(Array.from({length:200},(_,i)=>({...x,id:i+1,sty:'四間飛車・美濃囲い',hc:'二枚落ち',f:i%2}))))})()");await opn();assert await cnt()==200;await dfit('gms');await g.evaluate("document.getElementById('gms').scrollTop=3000");await g.wait_for_timeout(100);await g.screenshot(path='/tmp/g_200.png');await g.locator('.gm').nth(50).tap();await g.screenshot(path='/tmp/g_long.png');await g.tap('#close');assert await g.evaluate("document.getElementById('gms').scrollTop")>2000;await g.tap('#gx')
   await g.evaluate("localStorage.setItem('shogi-games','{oops')");await opn();assert await cnt()==0;await g.tap('#gx');print('過去の対局 OK')
+  # ---- 詰将棋の早解き：全問を練習の画面で解ける。早解きは時間・3回のまちがい・途中でやめるで終わり、記録が残る。指しかけの対局は変わらない
+  await start('0','0');await g.tap('[data-i="56"]');await g.tap('[data-i="47"]');await g.wait_for_timeout(1500);live=await S()
+  TS=lambda:g.evaluate("JSON.parse(localStorage.getItem('shogi-tsume')||'null')")
+  async def topen():
+   await g.tap('#new');await g.select_option('#md','2');assert not await g.is_visible('#lv') and await g.inner_text('#ok')=='進む';await g.screenshot(path='/tmp/t_dlg.png');await g.tap('#ok');assert await g.is_visible('#tsi') and not await g.is_visible('#dlg')
+  async def tfit(tag):
+   for w,h in((360,640),(412,800),(360,700)):
+    await g.set_viewport_size({'width':w,'height':h});await g.wait_for_timeout(80)
+    q=await g.evaluate("(()=>{const d=document.getElementById('tsm'),r=d.getBoundingClientRect(),t=document.getElementById('tr').getBoundingClientRect(),m=document.getElementById('tm2'),p=!document.getElementById('tsp').hidden;return[d.scrollWidth<=d.clientWidth,r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight,!p||d.scrollHeight<=d.clientHeight&&t.bottom<=innerHeight&&m.scrollHeight<=m.clientHeight,[...d.querySelectorAll('button')].every(b=>b.scrollWidth<=b.clientWidth),document.getElementById('tb').getBoundingClientRect().width|0]})()")
+    if h==640:await g.screenshot(path=f'/tmp/t_{tag}640.png')
+    print('詰将棋',tag,w,h,q);assert all(q[:4])
+  # いま出ている問題を、盤と持ち駒から探す（画面の内側の変数には触らない）
+  FIND='''()=>{const n=+document.getElementById('tq').textContent[0],b=JSON.parse(localStorage.getItem('shogi-bag'))['tsu'+n],i=b.at(-1);return[i,TSUME.parse(TSUME.L[i])]}'''
+  async def tmove(m,skip=False):
+   f=m>>8&255;c=lambda s:(s//11-2)*9+s%11-1
+   await g.tap(f'#th [data-t="{f-200}"]' if f>=200 else f'#tb [data-i="{c(f)}"]');await g.tap(f'#tb [data-i="{c(m&255)}"]')
+   if await g.is_visible('#tpro'):await g.tap('#tpro button:%s-child'%('first' if m>>16&1 else 'last'))
+  async def tsolve(z):
+   for k in range(0,z['n'],2):
+    await g.wait_for_function("document.querySelector('#tr [data-a=skip]')?.disabled===false||document.querySelector('#tr [data-a=ans]')?.disabled===false");await tmove(z['line'][k])
+  await topen();assert '自己最高' not in await g.inner_text('#tsi');await tfit('top');await g.screenshot(path='/tmp/t_top.png')
+  for n in(1,3,5,7):
+   await g.tap(f'#tsi [data-n="{n}"]');await tfit(f'n{n}')
+   for k in range(6):
+    i,z=await g.evaluate(FIND);assert z['n']==n
+    if k==1: # 王手でない手は戻され、正解以外の王手では進まない。答えも最後まで見られる
+     for _ in range(n):
+      if await g.is_disabled('#tr [data-a="ans"]'):break
+      await g.tap('#tr [data-a="ans"]');await g.wait_for_timeout(450);t=await g.inner_text('#tm2');assert '答えは▲' in t and 'undefined' not in t,t
+     assert 'これで詰み' in await g.inner_text('#tm2');await tfit(f'ans{n}');await g.tap('#tr [data-a="zero"]')
+    await tsolve(z);assert '詰みました' in await g.inner_text('#tm2'),(i,await g.inner_text('#tm2'))
+    if k==0:await g.screenshot(path=f'/tmp/t_end{n}.png')
+    await g.tap('#tr [data-a="next"]')
+   await g.tap('#te')
+  # 早解き：正解とまちがい
+  await g.tap('#t1');assert await g.inner_text('#tt') in('3:00','2:59');miss=[]
+  for k in range(7):
+   i,z=await g.evaluate(FIND);assert z['n']==(1 if k<4 else 3);await tsolve(z)
+   if k==5:await g.wait_for_timeout(60);await g.screenshot(path='/tmp/t_ok.png')
+   await g.wait_for_timeout(700);assert await g.inner_text('#tn')==f'{k+1}問'
+  await tfit('rush');await g.screenshot(path='/tmp/t_rush.png')
+  # 画面を隠すと止まり、盤も隠れる
+  await g.evaluate("Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange',{bubbles:true}));delete document.hidden");assert await g.is_visible('#tz');a=await g.inner_text('#tt');await g.wait_for_timeout(1500);assert await g.inner_text('#tt')==a;await g.tap('#tg');assert not await g.is_visible('#tz')
+  for k in range(3):
+   i,z=await g.evaluate(FIND);miss.append(i);await g.tap('#tr [data-a="skip"]');await g.wait_for_timeout(120);assert '正解は' in await g.inner_text('#tf')
+   if k==1:await g.screenshot(path='/tmp/t_no.png');await tfit('no')
+   await g.wait_for_timeout(1500)
+  t=await g.inner_text('#tsi');print(t);assert '3回まちがえました' in t and '7問' in t and '自己最高を更新' in t and '3問を見直す' in t;await tfit('res');await g.screenshot(path='/tmp/t_res.png');r=await TS();assert r['n']==1 and r['best']==7 and r['last']==[7] and r['d'],r
+  await g.tap('#t2')
+  for k,i in enumerate(miss):
+   z=await g.evaluate('i=>TSUME.parse(TSUME.L[i])',i);assert await g.inner_text('#tn')==f'{k+1}／3'
+   if k==0: # わざと違う手
+    m=await g.evaluate('''async i=>{const z=TSUME.parse(TSUME.L[i]),w=(await WebAssembly.instantiate(Uint8Array.from(atob(ENGINE_B64),c=>c.charCodeAt(0)),{env:{now:()=>performance.now()}})).instance.exports,b=new Int32Array(w.memory.buffer,w.buf(),128),o=new Int32Array(w.memory.buffer,w.out(),608);b.set(z.b);w.setpos();const l=[...o.slice(0,w.moves())],r=[0,0];for(const m of l){if((m&65535)===(z.line[0]&65535))continue;b.set(z.b);w.setpos();w.play(m);r[w.check()?1:0]=m}return r}''',i)
+    if m[0]:await tmove(m[0]);assert '王手になっていません' in await g.inner_text('#tm2')
+    if m[1]:await tmove(m[1]);assert '正解の手ではありません' in await g.inner_text('#tm2')
+   await tsolve(z);await g.wait_for_timeout(100);await g.tap('#tr [data-a="next"]')
+  assert await g.is_visible('#tsi') and '自己最高 7問' in await g.inner_text('#tsi')
+  # 時間切れと、途中でやめる
+  await g.tap('#t1');await g.evaluate("(()=>{let n=performance.now.bind(performance),x=0;performance.now=()=>n()+x;self.IV=setInterval(()=>x+=2500,100)})()");await g.wait_for_function("/時間になりました/.test(document.getElementById('tsi').textContent)",timeout=15000);await g.evaluate('clearInterval(IV)');r=await TS();assert r['n']==2 and r['best']==7 and r['last']==[7,0],r
+  await g.tap('#t1');i,z=await g.evaluate(FIND);await tsolve(z);await g.wait_for_timeout(700);await g.keyboard.press('Escape');assert 'ここまでの結果' in await g.inner_text('#tsi') and (await TS())['last']==[7,0,1]
+  await g.tap('#t9');assert not await g.is_visible('#tsm') and (await S())['mv']==live['mv'];await fixed('詰将棋のあと')
+  await g.tap('#rk');assert '詰将棋の早解き（最高 7問）' in await g.inner_text('#sta');await g.tap('#tsb');assert await g.is_visible('#tsi');await g.tap('#t9')
+  await g.evaluate("localStorage.setItem('shogi-tsume','{oops')");await topen();await g.tap('#t9');print('詰将棋の早解き OK')
   await start('0')
   await fixed('時計なし')
   print('エラー',er);assert not er;await b.close()

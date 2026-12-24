@@ -95,6 +95,16 @@ label{display:block;margin:12px 0 4px;font-size:14px;color:var(--dim)}dialog sel
 #vw{margin:4px 0 6px;font-size:14px;line-height:1.45}#vw[hidden],#vwb[hidden]{display:none}#vw b{color:#ffd98a}#vwb{margin-top:8px}.vw #close{display:block}.vw .nav{grid-template-columns:repeat(5,minmax(0,1fr))}.vw #vwn{display:block}#vwn{display:none}
 .up .big{font-size:60px;animation:stamp .5s cubic-bezier(.2,1.6,.4,1) both}.up .bar i{animation:fill .8s .3s ease-out both}@keyframes stamp{from{transform:scale(2.6);opacity:0}}@keyframes fill{from{width:0}}
 #fin .got{display:inline-block;background:var(--red);color:#fff;font-weight:700;border-radius:8px;padding:2px 14px}
+/* 詰将棋の早解き */
+#tsm{width:min(480px,100vw);max-width:none;height:100dvh;max-height:none;border-radius:0;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));overflow:hidden;background:var(--bg)}#tsm p{margin:0}
+#tsi{height:100%;overflow-y:auto;overscroll-behavior:contain;padding:6px 8px}#tsi h2{margin:0 0 12px}#tsi p{margin:8px 0;font-size:15px}#tsi .note{font-size:13px}#tsi h3{font-size:15px;margin:20px 0 6px}#tsi .wide{width:100%;margin-top:12px;min-height:52px}#tsi .four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#tsi .four button{padding:0 2px}
+#tsp{width:min(100%,calc((100dvh - 262px)*.93));min-width:264px;margin:0 auto;height:100%}#tsi[hidden],#tsp[hidden],#tz[hidden],#tf[hidden]{display:none}
+.th{display:flex;align-items:center;gap:10px;height:44px}.th b{font:400 26px/1 var(--koma);color:#ffe9b0;white-space:nowrap}.th span{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px;white-space:nowrap}#tt.low{color:#ffb9a3}#tl{color:#ffb9a3;font-size:15px!important}.th button{margin-left:auto;flex:none}
+#tw{position:relative;margin:8px 0}#tb{display:block;width:100%;height:auto;border-radius:4px;touch-action:none}#tb .c{cursor:pointer}
+#tpro{position:absolute;inset:0;display:none;place-content:center;grid-auto-flow:column;gap:14px;background:#1e0807b0;border-radius:4px}#tpro.on{display:grid}#tpro button{background:var(--wood);color:#2a1206;width:104px;height:140px;font-weight:700;padding:4px}#tpro svg{width:88px;height:92px;display:block;margin:auto}
+#tf{position:absolute;left:0;right:0;top:78%;transform:translateY(-50%);pointer-events:none;text-align:center;padding:8px;background:linear-gradient(90deg,#8f170a00,#8f170af0 14% 86%,#8f170a00);font:400 40px/1.3 var(--koma);color:#fff;animation:band .15s ease-out}#tf.no{background:linear-gradient(90deg,#2c0c0a00,#2c0c0af0 14% 86%,#2c0c0a00)}#tf small{display:block;font:700 15px/1.5 "Zen Kaku Gothic New","Hiragino Sans",sans-serif}
+#tz{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:var(--deep);border-radius:4px}#tz b{font:400 26px var(--koma)}#tz button{min-width:160px;min-height:52px}
+#tm2{height:48px;padding:3px 4px;margin:0;font-size:15px;line-height:21px;font-weight:700;overflow:hidden}#tr{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}#tr button{padding:0 4px}
 /* スマホ：1画面に固定。棋譜は盤の下に開き、その中だけがスクロールする */
 @media(max-width:899px) and (min-height:520px){
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}body{position:fixed;inset:0}
@@ -121,16 +131,20 @@ main{height:100%;padding-block:8px max(8px,env(safe-area-inset-bottom));display:
 <p class="note" id="vwn">「ここから指す」は、見ている局面から同じ相手と指します（段級位には入りません）。</p><p class="note">対局はこのブラウザに自動保存されます。千日手は判定しますが、持将棋（入玉宣言）には対応していません。</p>
 </section></main>
 <dialog id="dlg"><h2>新しい対局</h2>
-<label for="md">モード</label><select id="md"><option value="0">通常対局</option><option value="1">終盤の寄せ合い</option></select>
-<label for="lv">相手の強さ</label><select id="lv"></select>
+<label for="md">モード</label><select id="md"><option value="0">通常対局</option><option value="1">終盤の寄せ合い</option><option value="2">詰将棋の早解き</option></select>
+<div id="mlv"><label for="lv">相手の強さ</label><select id="lv"></select></div>
 <div id="m0"><label for="sd">あなたの手番</label><select id="sd"><option value="0">先手（駒落ちは下手）</option><option value="1">後手（駒落ちは上手）</option><option value="2">振り駒</option></select>
 <div class="pair"><div><label for="hc">手合割</label><select id="hc"><option>平手</option><option>香落ち</option><option>角落ち</option><option>飛車落ち</option><option>二枚落ち</option><option>四枚落ち</option></select></div><div><label for="tm">持ち時間</label><select id="tm"><option value="0">なし</option><option value="1">10分切れ負け</option><option value="2">3分切れ負け</option><option value="3">1手10秒</option></select></div></div>
 <p class="note" id="tmn" hidden>時間がなくなると負けです。時計を押すと一時停止でき、画面を閉じると自動で止まります。</p>
 <p class="note">「おまかせ」は、あなたの段級位に近い強さになります。相手の戦型は毎回ランダムです。</p></div>
 <div id="m1" hidden><label for="ln">あなたの詰み手数</label><select id="ln"><option value="0">おまかせ</option><option value="5">5手</option><option value="7">7手</option><option value="9">9手</option></select>
 <p class="note">お互いの玉に5〜9手の詰みがある局面から、あなたの手番で始まります。詰ませば勝ち、逃すと相手に詰まされます。</p></div>
+<div id="m2" hidden><p class="note" id="m2t"></p></div>
 <div class="two"><button id="no">閉じる</button><button id="ok" class="go">対局開始</button></div></dialog>
 <dialog id="sta" aria-label="成績"></dialog>
+<dialog id="tsm" aria-label="詰将棋の早解き"><div id="tsi"></div><div id="tsp" hidden><div class="th"><b id="tq"></b><span id="tt"></span><span id="tn"></span><span id="tl"></span><button id="te">やめる</button></div>
+<div id="tw"><svg id="tb" viewBox="0 0 960 1030" role="group" aria-label="詰将棋の盤"></svg><div id="tpro" role="dialog" aria-label="成りますか"></div><div id="tf" role="status" hidden></div><div id="tz" hidden><b>一時停止中</b><button id="tg" class="go">再開する</button></div></div>
+<div class="dai" id="th"></div><p id="tm2" role="status"></p><div id="tr"></div></div></dialog>
 <dialog id="zuk" aria-label="囲い・戦法の図鑑"></dialog>
 <dialog id="gms" aria-label="過去の対局"></dialog>
 <dialog id="win" aria-label="あなたの勝ち"><div id="ray"></div><div id="wf"></div><div id="wk" aria-hidden="true"></div><div id="wt">あなたの勝ち！</div><p id="ws"></p><p id="wn">画面を押すと進みます</p></dialog>
@@ -140,6 +154,7 @@ main{height:100%;padding-block:8px max(8px,env(safe-area-inset-bottom));display:
 <script src="strategies.js"></script>
 <script src="explain.js"></script>
 <script src="endgames.js"></script>
+<script src="tsume.js"></script>
 <script src="record.js"></script>
 <script src="shapes.js"></script>
 <script src="games.js"></script>
@@ -399,6 +414,64 @@ $('vd').onclick=()=>{if(!twice($('vd'),'本当に消す？'))return;const id=S.g
 // 過去の局面から指し始める。指しかけの対局があるときは2回押しで、10手以上ならその対局も一覧に残す
 function refrom(){const l=HOLD.S;if(!l.over&&l.mv.length&&!twice($('from'),'今の対局をやめる'))return;
  const g=S,n=cur;unview();halt();quit();untip();shape0();S={lv:g.lv,au:0,sd:g.sd,hc:g.hc,tm:g.tm,me:g.me,sty:g.sty,md:0,mv:g.mv.slice(0,n),over:null,tu:g.tu,el:0,ast:1,done:g.w===3?0:1,sh:g.sh.filter(h=>h[2]<=n)};rewind();A=null;tickAt=performance.now();cur=n;save();next()}
+// ---- 詰将棋の早解き。対局（S）には触らず、専用の窓 tsm の中だけで動く
+// Q={rush 早解きか, ids 出す問題（見直し）, i 何問目, id, z 問題, k 何手進んだか, sel, lock 演出中, ms 残り時間, ok 正解数, miss まちがえた問題, stop 一時停止, ans 答えを見たか}
+const TT=18e4,TB=()=>{const r=TSUME.load();return r.n?`自己最高は${r.best}問です。`:''};
+let Q=null,tat=0,tlm=[],tp=null,tmiss=[];
+const tids=n=>TSUME.L.reduce((a,t,i)=>(+t[0]===n&&a.push(i),a),[]);
+function tset(k=Q.k){B.set(Q.z.b);E.setpos();for(let i=0;i<k;i++)E.play(Q.z.line[i])}
+function tsume(res){Q=null;const r=TSUME.load();$('tsp').hidden=true;$('tsi').hidden=false;
+ $('tsi').innerHTML=(res?`<h2>${res.end}</h2><div class="big">${res.ok}問</div>${res.up?'<p><b>自己最高を更新しました</b></p>':`<p>自己最高は${r.best}問です。</p>`}<button class="wide go" id="t1">もう一度挑戦</button>${tmiss.length?`<button class="wide" id="t2">解けなかった${tmiss.length}問を見直す</button>`:''}`
+ :`<h2>詰将棋の早解き</h2><p>3分間で何問解けるかに挑戦します。最初は1手詰、解き進むと3手、5手、7手と長くなります。3回まちがえると終わりです。</p>${r.n?`<p>自己最高 <b>${r.best}問</b>${r.d?`（${r.d.replace(/-0?/,'年').replace(/-0?/,'月')}日）`:''}・挑戦 ${r.n}回</p><p class="note">最近：${r.last.join('・')}問</p>`:''}<button class="wide go" id="t1">3分で挑戦</button>`)
+ +`<h3>時間を計らずに練習</h3><div class="four">${[1,3,5,7].map(n=>`<button data-n="${n}">${n}手詰</button>`).join('')}</div><button class="wide" id="t9">閉じる</button><p class="note">王手の連続で玉を詰ませてください。相手の持ち駒は、盤とあなたの持ち駒にない残り全部です。問題は全${TSUME.L.length}問、このアプリのために作ったものです。段級位には関係しません。記録はこの端末の中だけに保存されます。</p>`;
+ if(!$('tsm').open)$('tsm').showModal();$('tsi').scrollTop=0}
+$('tsi').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='t9')$('tsm').close();else if(b.id==='t1'){tmiss=[];tgo({rush:1,ms:TT})}else if(b.id==='t2')tgo({ids:[...tmiss]});else tgo({n:+b.dataset.n})};
+function tgo(o){Q={i:-1,ok:0,miss:[],...o};tat=performance.now();$('tsi').hidden=true;$('tsp').hidden=false;$('tz').hidden=true;tnext()}
+function tnext(){Q.i++;if(Q.ids&&Q.i>=Q.ids.length){tsume();return}let n=Q.n||TSUME.step(Q.i);Q.id=Q.ids?Q.ids[Q.i]:+deal('tsu'+n,tids(n));Q.z=TSUME.parse(TSUME.L[Q.id]);Q.k=0;Q.sel=null;Q.lock=0;Q.ans=0;$('tf').hidden=true;$('tpro').className='';tsay(`${Q.z.n}手で詰ませてください。`);tdraw()}
+const tsay=t=>{$('tm2').textContent=t};
+function tclock(){if(!Q)return;const s=Math.ceil(Q.ms/1000);$('tt').textContent=Q.rush?(s/60|0)+':'+String(s%60).padStart(2,0):'';$('tt').className=Q.rush&&s<=20?'low':''}
+function tdraw(mv){tset();const p=tp=read(),last=Q.k?Q.z.line[Q.k-1]:0,my=!Q.lock&&!Q.stop&&p.s===0;tlm=my?lmoves():[];const end=Q.k>=Q.z.n;
+ const xy=i=>[80+i%9*100,84+(i/9|0)*108],tg=new Set(Q.sel==null?[]:tlm.filter(m=>Q.sel>=100?drop(m)===Q.sel-100:!drop(m)&&fr(m)===Q.sel).map(to));
+ let h='<rect width="960" height="1030" fill="#e9bd6b"/>';const box=(i,c)=>{const[x,y]=xy(i);h+=`<rect x="${x-50}" y="${y-54}" width="100" height="108" fill="${c}"/>`};
+ if(last){box(to(last),'#e8502f80');if(!drop(last))box(fr(last),'#e8502f38')}if(Q.sel!=null&&Q.sel<100)box(Q.sel,'#fff9');
+ for(let i=0;i<=9;i++)h+=`<path d="M${30+i*100} 30V1002M30 ${30+i*108}H930" stroke="#3a1d0a" stroke-width="${i%9?2.5:5}"/>`;
+ for(const x of[330,630])for(const y of[354,678])h+=`<circle cx="${x}" cy="${y}" r="7" fill="#3a1d0a"/>`;
+ for(let i=0;i<9;i++)h+=`<text x="${80+i*100}" y="24" font-size="24" fill="#3a1d0a">${ZF[8-i]}</text><text x="945" y="${92+i*108}" font-size="24" fill="#3a1d0a">${KR[i]}</text>`;
+ p.b.forEach((q,i)=>{if(!q)return;const[x,y]=xy(i);let e='';if(mv&&to(last)===i&&!drop(last)){const[a,b]=xy(fr(last));e=`class="mv" style="--dx:${a-x}px;--dy:${b-y}px"`}h+=koma(q,x,y,!(q>>4),e)});
+ for(let i=0;i<81;i++){const[x,y]=xy(i);if(tg.has(i))h+=`<circle cx="${x}" cy="${y}" r="${p.b[i]?44:17}" fill="${p.b[i]?'none':'#b5230f'}" stroke="#b5230f" stroke-width="7" opacity=".85"/>`;h+=`<rect class="c" data-i="${i}" x="${x-50}" y="${y-54}" width="100" height="108" fill="transparent"/>`}
+ $('tb').innerHTML=h;const hv=[7,6,5,4,3,2,1].filter(t=>p.h[0][t]);
+ $('th').innerHTML='<b>持ち駒</b>'+(hv.map(t=>`<button data-t="${t}" ${my?'':'disabled style="opacity:1"'} class="${Q.sel===100+t?'on':''}" aria-label="持ち駒 ${NM[t]} ${p.h[0][t]}枚">${icon(t)}${p.h[0][t]>1?`<i>${p.h[0][t]}</i>`:''}</button>`).join('')||'なし');
+ $('tq').textContent=Q.z.n+'手詰';$('tn').textContent=Q.rush?`${Q.ok}問`:Q.ids?`${Q.i+1}／${Q.ids.length}`:'';$('tl').textContent=Q.rush&&Q.miss.length?'×'.repeat(Q.miss.length):'';tclock();
+ $('tr').innerHTML=Q.rush?`<button data-a="skip" ${my?'':'disabled'}>わからない</button>`:`<button data-a="zero" ${Q.k&&!Q.lock?'':'disabled'}>最初から</button><button data-a="ans" ${end||Q.lock?'disabled':''}>答えを見る</button><button data-a="next" class="${end?'go':''}">${Q.ids&&Q.i+1>=Q.ids.length?'終わる':'次の問題'}</button>`}
+const tname=()=>{tset();const p=read();return'▲'+bare(name(Q.z.line[Q.k],p,0))};
+// 演出のあいだは時計を止める。別の問題に移ったり閉じたりしたら続きを行わない
+function tlater(ms,f){const q=Q,id=Q.id,i=Q.i;Q.lock=1;setTimeout(()=>{if(q===Q&&Q.id===id&&Q.i===i){Q.lock=0;f()}},ms)}
+function tflash(t,no,sub){const e=$('tf');e.className=no?'no':'';e.innerHTML=t+(sub?`<small>${sub}</small>`:'');e.hidden=false}
+function buzz(){if(!SET.snd)return;try{const C=click.c||=new AudioContext();C.resume();const o=C.createOscillator(),g=C.createGain(),t=C.currentTime;o.type='triangle';o.frequency.value=130;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.0001,t+.3);o.connect(g).connect(C.destination);o.start(t);o.stop(t+.32)}catch{}}
+function twrong(t){const a=tname();if(!Q.rush){buzz();Q.sel=null;tsay('正解の手ではありません。もう一度考えてみましょう。');tdraw();return}
+ buzz();Q.miss.push(Q.id);Q.sel=null;tflash(t,1,`正解は ${a}`);tlater(1300,()=>{if(Q.miss.length>=3)tend('3回まちがえました');else tnext()});tdraw()}
+// 詰みは盤の上で確かめる（最後の一手は、詰んでいれば成っても成らなくても正解）
+function tplay(m){tset();const last=Q.k===Q.z.n-1;E.play(m);if(!E.check()){Q.sel=null;tsay('王手になっていません。王手の連続で詰ませてください。');tdraw();return}
+ if(last?E.moves()!==0:m!==Q.z.line[Q.k]){twrong('不正解');return}if(last)Q.z.line[Q.k]=m;tstep()}
+function tstep(say){Q.k++;Q.sel=null;click();const end=Q.k===Q.z.n;
+ if(!end){tsay(say||'正解です。相手が指します…');tlater(320,()=>{Q.k++;click();tsay(`${say||''}あと${Q.z.n-Q.k}手です。`);tdraw(1)});tdraw(1);return}
+ if(Q.rush){Q.ok++;ding();tflash('正解');tlater(480,tnext)}else{ding();tsay(Q.ans?(say||'')+'これで詰みです。':'正解です。詰みました。')}tdraw(1)}
+function tend(t){const r=TSUME.add(Q.ok,day()),ok=Q.ok;tmiss=[...Q.miss];if(r.up&&SET.fx)chime();tsume({end:t,ok,up:r.up&&ok>0})}
+$('tb').onclick=e=>{const d=e.target.dataset.i;if(d==null||!Q||!tlm.length)return;const i=+d;if(Q.sel!=null){const ms=tlm.filter(m=>to(m)===i&&(Q.sel>=100?drop(m)===Q.sel-100:!drop(m)&&fr(m)===Q.sel));
+  if(ms.length===1)return tplay(ms[0]);if(ms.length){const p=tp.b[fr(ms[0])]&15;$('tpro').innerHTML=`<button data-m="${ms.find(pro)}">${icon(p+8)}成る</button><button data-m="${ms.find(m=>!pro(m))}">${icon(p)}成らない</button>`;$('tpro').className='on';$('tpro').firstChild.focus();return}}
+ Q.sel=tp.b[i]&&!(tp.b[i]>>4)&&Q.sel!==i?i:null;tdraw()};
+$('th').onclick=e=>{const b=e.target.closest('button');if(!b||!Q||!tlm.length)return;const t=100+ +b.dataset.t;Q.sel=Q.sel===t?null:t;tdraw()};
+$('tpro').onclick=e=>{const b=e.target.closest('button');$('tpro').className='';if(!Q)return;if(b)tplay(+b.dataset.m);else{Q.sel=null;tdraw()}};
+$('tr').onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a||!Q)return;if(a==='next')tnext();else if(Q.lock)return;else if(a==='skip')twrong('残念');else if(a==='zero'){Q.k=Q.ans=0;Q.sel=null;Q.z=TSUME.parse(TSUME.L[Q.id]);tsay(`${Q.z.n}手で詰ませてください。`);tdraw()}
+ else{Q.ans=1;tstep(`答えは${tname()}です。`)}};
+$('te').onclick=()=>{if(Q&&Q.rush)tend('ここまでの結果');else tsume()};
+$('tg').onclick=()=>{if(!Q)return;Q.stop=0;tat=performance.now();$('tz').hidden=true;tdraw()};
+function tpause(){if(!Q||!Q.rush||Q.stop)return;Q.stop=1;$('tpro').className='';Q.sel=null;$('tz').hidden=false;tdraw()}
+addEventListener('visibilitychange',()=>{if(document.hidden)tpause()});
+setInterval(()=>{const now=performance.now(),d=now-tat;tat=now;if(!Q||!Q.rush||Q.stop||Q.lock)return;if(d>3000){tpause();return}Q.ms=Math.max(0,Q.ms-d);if(!Q.ms){Q.miss.push(Q.id);tend('時間になりました');return}tclock()},100);
+// 戻る操作で閉じたとき。早解きの途中なら、そこまでを記録する
+$('tsm').onclose=()=>{const q=Q;Q=null;if(q&&q.rush&&q.ok)TSUME.add(q.ok,day())};
+$('tsm').addEventListener('cancel',e=>{if(Q){e.preventDefault();$('te').click()}});
 let winT=0,winF=null;
 function cheer(f){const k=(t,c)=>`<svg viewBox="-46 -54 92 108"><path d="M0-49L29-38L41 47H-41L-29-38Z" fill="#7a4a17" transform="translate(3 5)"/><path d="M0-49L29-38L41 47H-41L-29-38Z" fill="${c}"/><path d="M0-49L29-38L41 47H34L24-34L0-43Z" fill="#e3b660"/><text y="32" font-size="66" fill="#c3200f">${t}</text></svg>`;
  $('wk').innerHTML=k('勝','#fbdf9f');$('ws').textContent=S.over.replace(/あなたの勝ちです。/,'');
@@ -416,7 +489,7 @@ function after(){if(!S.au||S.sd===2&&HC[S.hc].length)return'';const n=omakase(S.
 $('f1').onclick=()=>$('fin').close();$('f2').onclick=()=>{$('fin').close();fresh({lv:S.lv,au:S.au,sd:S.sd,hc:S.hc,md:0,ln:S.ln,tm:S.tm|0})};$('f3').onclick=()=>{$('fin').close();stats()};
 function stats(){const L=RECORD.load(),N=RECORD.RANKS,sum=Object.values(L.lv).reduce((a,v)=>a.map((x,i)=>x+v[i]),[0,0,0]),all=sum[0]+sum[1]+sum[2],pc=v=>v[0]+v[1]?Math.round(v[0]/(v[0]+v[1])*100)+'%':'−';
  const row=(n,v,e='')=>`<tr><td>${n}</td>${e}<td>${v[0]}</td><td>${v[1]}</td><td>${v[2]}</td><td>${pc(v)}</td></tr>`,hd=(a,e='')=>`<tr><th>${a}</th>${e}<th>勝</th><th>負</th><th>分</th><th>勝率</th></tr>`,sty=Object.entries(L.sty).sort((a,b)=>b[1][0]+b[1][1]+b[1][2]-a[1][0]-a[1][1]-a[1][2]);
- $('sta').innerHTML=`<div class="top"><h2>成績</h2><button id="stx">閉じる</button></div><div class="big">${N[L.k]}</div>${meter(L.r,L.k)}<p class="note">このアプリだけの目安です。公式の段級位ではありません。${L.best>L.k?`これまでの最高は${N[L.best]}です。`:''}</p><button class="set" id="zkb">囲い・戦法の図鑑（${Object.values(SHAPES.load()).filter(z=>z[0]).length}／${SHAPES.L.length}）</button><button class="set" id="gmb">過去の対局（${GAMES.load().length}局）</button>`
+ $('sta').innerHTML=`<div class="top"><h2>成績</h2><button id="stx">閉じる</button></div><div class="big">${N[L.k]}</div>${meter(L.r,L.k)}<p class="note">このアプリだけの目安です。公式の段級位ではありません。${L.best>L.k?`これまでの最高は${N[L.best]}です。`:''}</p><button class="set" id="zkb">囲い・戦法の図鑑（${Object.values(SHAPES.load()).filter(z=>z[0]).length}／${SHAPES.L.length}）</button><button class="set" id="gmb">過去の対局（${GAMES.load().length}局）</button><button class="set" id="tsb">詰将棋の早解き${TSUME.load().n?`（最高 ${TSUME.load().best}問）`:''}</button>`
  +(all?`<h3>通算 ${all}局</h3><p>${sum[0]}勝 ${sum[1]}敗${sum[2]?` ${sum[2]}分`:''}（勝率 ${pc(sum)}）</p><p>${L.run>1?`${L.run}連勝中・`:''}最高 ${L.top}連勝</p><p>最近 ${L.g.filter(g=>!g.ast).slice(-10).map(g=>'○●△'[g.w]||'').join('')}</p>`:'<p style="margin-top:12px">まだ記録がありません。1局指し終えると、ここに残ります。</p>')
  +`<h3>相手の強さ別</h3><table>${hd('相手','<th>目安</th>')}${ORD.filter(i=>i<6||L.lv[i]).map(i=>row(lname(i),L.lv[i]||[0,0,0],`<td>${N[RECORD.rank(RECORD.LVR[i])]}</td>`)).join('')}</table>`
  +(sty.length?`<details><summary>相手の戦型別</summary><table>${hd('戦型')}${sty.map(([n,v])=>row(n.replace(/[<&]/g,''),v)).join('')}</table></details>`:'')
@@ -424,7 +497,7 @@ function stats(){const L=RECORD.load(),N=RECORD.RANKS,sum=Object.values(L.lv).re
  +(L.as.some(v=>v)?`<p class="note">ほかに、ヒント・待ったなどを使った対局が ${L.as[0]}勝 ${L.as[1]}敗${L.as[2]?` ${L.as[2]}分`:''}あります。</p>`:'')
  +`<button class="set" id="fx" aria-pressed="${!!SET.fx}">勝利・昇級の演出と終局のまとめ：${SET.fx?'入':'切'}</button><p class="note">強い相手に勝つほど点が多く増え、負けると減ります。ヒント・待った・途中からの指し直し・対局中の解析を使った対局は段級位に入れません。10手未満での投了と時間切れ負け、途中でやめた対局は記録しません。成績はこの端末の中だけに保存されます。</p><button class="set" id="nwb">更新のお知らせを見る</button>`;
  if(!$('sta').open){$('sta').showModal();$('sta').scrollTop=0}}
-$('sta').onclick=e=>{if(e.target.id==='stx')$('sta').close();if(e.target.id==='gmb'){$('sta').close();games()}if(e.target.id==='zkb'){$('sta').close();zukan()}if(e.target.id==='nwb'){$('sta').close();news(NEWS)}if(e.target.id==='fx'){SET.fx=SET.fx?0:1;keep();e.target.textContent='勝利・昇級の演出と終局のまとめ：'+(SET.fx?'入':'切');e.target.setAttribute('aria-pressed',!!SET.fx)}};
+$('sta').onclick=e=>{if(e.target.id==='stx')$('sta').close();if(e.target.id==='gmb'){$('sta').close();games()}if(e.target.id==='tsb'){$('sta').close();tsume()}if(e.target.id==='zkb'){$('sta').close();zukan()}if(e.target.id==='nwb'){$('sta').close();news(NEWS)}if(e.target.id==='fx'){SET.fx=SET.fx?0:1;keep();e.target.textContent='勝利・昇級の演出と終局のまとめ：'+(SET.fx?'入':'切');e.target.setAttribute('aria-pressed',!!SET.fx)}};
 $('rk').onclick=()=>{unview();tick();pause();stats()};badge();
 // ---- 更新のお知らせ。どこまで見たかは shogi-news に残す（閉じたときに「見た」とする）
 function news(a){$('nwt').innerHTML=a.map(n=>`<h3>${n.d}</h3><ul>${n.t.map(t=>`<li>${t}</li>`).join('')}</ul>`).join('');$('nws').showModal();$('nws').scrollTop=0}
@@ -433,10 +506,10 @@ const seen=()=>{try{localStorage.setItem('shogi-news',NEWS[0].v)}catch{}};$('nx'
 function newsBoot(old){let v=null;try{v=localStorage.getItem('shogi-news')}catch{return}if(v==null&&!old){seen();return}const a=NEWS.filter(n=>n.v>(v==null?5:+v||0));if(a.length)news(a)}
 $('new').onclick=()=>{unview();pause();$('tm').value=S.tm|0;$('lv').value=S.au?'a':S.lv;$('sd').value=S.sd;$('hc').value=S.hc;$('md').value=S.md||0;$('ln').value=S.ln||0;mode();$('dlg').showModal()};$('no').onclick=()=>$('dlg').close();
 const omakase=(hc,me)=>RECORD.pick(RECORD.load().r,hc,me);
-function mode(){const e=$('md').value==='1';$('m0').hidden=e;$('m1').hidden=!e;$('tmn').hidden=$('tm').value==='0';
+function mode(){const v=$('md').value,e=v==='1';$('m0').hidden=v!=='0';$('m1').hidden=!e;$('m2').hidden=v!=='2';$('mlv').hidden=v==='2';$('ok').textContent=v==='2'?'進む':'対局開始';if(v==='2')$('m2t').textContent=`3分間で何問解けるかに挑戦します。時間を計らない練習もできます。${TB()}指しかけの対局はそのまま残ります。`;$('tmn').hidden=$('tm').value==='0';
  const hc=e?'平手':$('hc').value,sd=+$('sd').value;$('lv').options[0].text=`おまかせ（${sd===2&&HC[hc].length?'段級位に合わせる':'いまは '+lname(omakase(hc,sd%2))}）`}
 $('md').onchange=$('tm').onchange=$('hc').onchange=$('sd').onchange=mode;
-$('ok').onclick=()=>{$('dlg').close();const a=$('lv').value==='a';fresh({lv:a?0:+$('lv').value,au:a?1:0,sd:+$('sd').value,hc:$('hc').value,md:+$('md').value,ln:+$('ln').value,tm:+$('tm').value})};
+$('ok').onclick=()=>{$('dlg').close();if($('md').value==='2'){tsume();return}const a=$('lv').value==='a';fresh({lv:a?0:+$('lv').value,au:a?1:0,sd:+$('sd').value,hc:$('hc').value,md:+$('md').value,ln:+$('ln').value,tm:+$('tm').value})};
 // 一巡するまで同じものを選ばない抽選
 function deal(key,all){let b={};try{b=JSON.parse(localStorage.getItem('shogi-bag'))||{}}catch{}
  let left=all.filter(x=>!(b[key]||[]).includes(x));if(!left.length){const l=b[key].at(-1);b[key]=[];left=all.filter(x=>x!==l||all.length<2)}

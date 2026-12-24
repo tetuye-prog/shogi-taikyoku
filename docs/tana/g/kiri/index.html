@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>霧はらい戦記</title>
+<meta name="claude:search" content="霧はらい戦記は、架空の戦国の世を旅する長編アクションRPG。刀・槍・弓と兵法で空の鎧やもののけと戦い、十の国をめぐって八枚の御旗を集める。仲間、装備集め、鍛冶、合戦、里の発展つき。見下ろし型、和風の絵。Sengoku action role-playing game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Boku&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--ai:#1b2450;--ai2:#2b3a78;--su:#17112a;--sh:#d8402c;--ki:#ffd34a;--w:#fff;--t:"Yuji Boku","Hiragino Mincho ProN",serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}html,body{height:100%}
+body{margin:0;background:var(--su);color:var(--w);font:500 16px/1.55 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}:focus-visible{outline:3px solid var(--ki);outline-offset:2px}[hidden]{display:none!important}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;left:8px;top:8px;right:8px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.st{width:min(54vw,250px)}.st>div:first-child{display:flex;align-items:baseline;gap:8px;font-weight:700;text-shadow:0 1px 3px #000,0 0 2px #000}.st b{font:400 21px/1.1 var(--t)}.b{height:13px;background:#17112acc;border-radius:4px;overflow:hidden;margin-top:3px;position:relative;border:1.5px solid #17112a}.b i{display:block;height:100%;background:#ef5548;transition:width .15s}.b.k{height:9px}.b.k i{background:#58b6f0}.b.x{height:5px}.b.x i{background:var(--ki)}.b span{position:absolute;right:5px;top:-4px;font-size:13px;font-weight:700;text-shadow:0 1px 2px #000,0 0 2px #000;line-height:18px}
+#gl{margin-top:5px;font-size:13px;font-weight:700;line-height:1.35;background:#17112ab8;padding:4px 8px;border-radius:6px;display:inline-block}
+.rt{display:flex;flex-direction:column;align-items:flex-end;gap:6px}.rt>div{display:flex;gap:6px}#mb,#mm{pointer-events:auto}#mb{position:relative;width:52px;height:46px;border-radius:9px;background:var(--sh);font:400 17px var(--t);box-shadow:0 3px 0 #7a1c12}#mb.n::after{content:"";position:absolute;right:-3px;top:-3px;width:13px;height:13px;border-radius:50%;background:var(--ki)}#mm{width:92px;height:92px;background:#17112ab8;border-radius:9px}
+#bs{position:fixed;left:50%;top:166px;transform:translateX(-50%);width:min(78vw,460px);text-align:center;pointer-events:none;font:400 19px/1.2 var(--t);text-shadow:0 1px 4px #000,0 0 3px #000}#bs .b{height:14px;margin-top:5px}@media(min-width:700px){#bs{top:14px}}
+#ts{position:fixed;left:0;right:0;top:27%;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none}#ts div{background:#17112ae0;padding:6px 15px;border-radius:7px;font-weight:700;font-size:15px;max-width:88vw;text-align:center;animation:ti .2s}#ts .q1{background:#2c5aa8ee}#ts .q2{background:#7a3a9eee}#ts .q3{background:#c8482cf2}@keyframes ti{from{transform:translateY(8px);opacity:0}}
+#pad{position:fixed;right:10px;bottom:14px;width:214px;height:212px;pointer-events:none}#pad button{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;background:#1b2450c4;border:2px solid #ffffff66;font-weight:700;line-height:1.15;padding:0;text-align:center;font-size:14px}#pad button.p{filter:brightness(1.5);transform:scale(.94)}#pad small{display:block;font-size:13px}
+#a1{right:2px;bottom:10px;width:92px;height:92px;background:#d8402cdd!important;font:400 23px var(--t)!important}#a2{right:100px;bottom:0;width:68px;height:68px}#a3{right:98px;bottom:78px;width:60px;height:60px}#a4{right:36px;bottom:110px;width:60px;height:60px}#a5{right:0;bottom:158px;width:52px;height:52px;background:#2f7a4ecc!important}#a6{right:160px;bottom:52px;width:52px;height:52px}#pad .lo{opacity:.45}
+#nb{position:fixed;width:104px;height:104px;border-radius:50%;border:2px solid #ffffff55;background:#17112a55;pointer-events:none}#nb i{position:absolute;left:29px;top:29px;width:46px;height:46px;border-radius:50%;background:#ffffffa8}
+@media(hover:hover) and (pointer:fine){#pad{transform:scale(.86);transform-origin:right bottom}}
+#dl{position:fixed;left:0;right:0;bottom:0;padding:0 10px 12px;display:flex;justify-content:center;cursor:pointer}#dl>div{width:min(100%,680px);background:var(--ai);border:2px solid #7a8ad0;border-radius:12px;padding:13px 15px 15px;min-height:148px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;position:relative}#dl canvas{width:92px;height:104px;grid-row:1/3;background:var(--ai2);border-radius:8px}#dl b{font:400 20px/1.3 var(--t);color:var(--ki)}#dl p{margin:0;font-size:17px;line-height:1.65;align-self:start}#dl.na>div{grid-template-columns:1fr}#dl.na canvas,#dl.na b{display:none}#dl.na p{font:400 19px/1.75 var(--t)}#dl u{position:absolute;right:13px;bottom:6px;text-decoration:none;font-size:13px;opacity:.85}
+.ov{position:fixed;inset:0;background:#17112ae8;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column}
+.in{width:min(100%,760px);margin:0 auto;padding:12px 14px 40px}
+#tb{position:sticky;top:0;z-index:2;background:var(--ai);display:flex;gap:4px;padding:8px;overflow-x:auto;touch-action:pan-x}#tb button{flex:none;min-height:44px;padding:0 14px;border-radius:8px;background:var(--ai2);font-weight:700}#tb .on{background:var(--ki);color:#221a2b}#tb .cl{background:var(--sh);margin-left:auto}
+h2{font:400 28px/1.2 var(--t);margin:10px 0 8px}h3{font:400 20px/1.3 var(--t);margin:18px 0 7px;color:var(--ki)}
+.r{display:flex;align-items:center;gap:10px;background:var(--ai);border-radius:9px;padding:9px 11px;margin-bottom:7px}.r>div{flex:1}.r b{display:block;line-height:1.35}.r small{display:block;font-size:14px;line-height:1.45;color:#cdd6f5}.r button,.bt{flex:none;min-height:44px;min-width:52px;padding:0 13px;border-radius:8px;background:var(--ai2);font-weight:700}.r button.g,.bt.g{background:var(--sh)}.r button:disabled,.bt:disabled{opacity:.4}.q1 b{color:#8cc4ff}.q2 b{color:#dba8ff}.q3 b{color:var(--ki)}.r em{font-style:normal;color:#8df0a0;font-weight:700}.r em.m{color:#ff9a8a}
+.sm{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:7px;margin-bottom:8px}.sm div{background:var(--ai);border-radius:9px;padding:7px 10px;font-size:14px}.sm b{display:block;font:400 21px/1.2 var(--t)}.rw{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+textarea,input{width:100%;font:16px/1.4 inherit;font-family:inherit;color:#fff;background:var(--ai);border:2px solid #7a8ad0;border-radius:8px;padding:10px;user-select:text;-webkit-user-select:text}
+.md{align-items:center;justify-content:center;text-align:center;padding:20px}.md>div{width:min(100%,420px)}.md .bt{display:block;width:100%;min-height:52px;margin-top:10px;font-size:17px}
+#cd{pointer-events:none;background:none;animation:cd 3.6s forwards}#cd>div{background:linear-gradient(90deg,transparent,#17112af2 18%,#17112af2 82%,transparent);padding:26px 0;width:100vw}#cd p{margin:0;font:400 21px var(--t);color:var(--ki)}#cd h2{font-size:46px;margin:2px 0}#cd.pl{animation-duration:2s;justify-content:flex-start;padding-top:19vh}@keyframes cd{0%{opacity:0}12%,80%{opacity:1}100%{opacity:0}}
+.md{z-index:5}#tt{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:7vh 18px 5vh;text-align:center}#tt h1{font:400 clamp(48px,15vw,92px)/1.05 var(--t);margin:0;text-shadow:0 3px 14px #17112a,0 0 4px #17112a}#tt p{margin:8px 0 0;font-weight:700;text-shadow:0 1px 6px #17112a,0 0 3px #17112a}#tt div{margin-top:auto;width:min(100%,330px);display:grid;gap:10px}#tt .bt{min-height:54px;font:400 21px var(--t);background:#1b2450e6;border:2px solid #ffffff55}#tt .bt.g{background:var(--sh)}
+#hp{font-size:15px}#hp td{padding:5px 8px 5px 0;vertical-align:top}#hp td:first-child{white-space:nowrap;font-weight:700;color:var(--ki)}
+@media(max-height:480px){#dl>div{min-height:112px}#dl canvas{width:74px;height:84px}#pad{bottom:4px}#tt{padding:3vh 18px}#tt h1{font-size:46px}#tt div{grid-template-columns:1fr 1fr;width:min(100%,520px)}#mm{width:70px;height:70px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}#cd{animation-duration:3s!important}}
+</style></head><body>
+<canvas id="cv" aria-label="ゲーム画面"></canvas>
+<div id="hud" hidden><div class="st"><div><b id="hn"></b><span id="hl"></span></div><div class="b"><i id="h1"></i><span id="h2"></span></div><div class="b k"><i id="h3"></i></div><div class="b x"><i id="h4"></i></div><div id="gl"></div></div><div class="rt"><div><button id="mb">帳面</button></div><canvas id="mm" width="184" height="184" aria-label="地図"></canvas></div></div>
+<div id="bs" hidden><span id="bn"></span><div class="b"><i id="bh"></i></div></div>
+<div id="nb" hidden><i></i></div>
+<div id="pad" hidden><button id="a1">斬る</button><button id="a2">避ける</button><button id="a3"></button><button id="a4"></button><button id="a5"></button><button id="a6"></button></div>
+<div id="ts" aria-live="polite"></div>
+<div id="cdw"></div>
+<div id="dl" hidden><div><canvas id="df" width="184" height="208"></canvas><b id="dn"></b><p id="dt"></p><u>押すと次へ</u></div></div>
+<div id="mn" class="ov" hidden></div><div id="md" class="ov md" hidden></div>
+<div id="tt"><h1>霧はらい<br>戦記</h1><p>十の国をめぐる、長い旅の物語</p><div id="tm"></div></div>
+<script src="data.js"></script><script src="world.js"></script><script src="art.js"></script><script src="game.js"></script><script src="ui.js"></script>
+</body></html>

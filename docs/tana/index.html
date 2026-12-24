@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>ゲーム棚</title>
+<meta name="claude:search" content="ゲーム棚は、オリジナルのゲームを一つの画面から選んで遊べるページ。謎解き、冒険、レース、アクション、自転車チームの作戦ゲームなどが表紙の絵で並び、押すとその場で始まる。最近遊んだ順の表示と種類の絞り込みつき。黄色い棚の画面。A game library / arcade launcher collecting original browser games in one place.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ffd12e"><meta name="robots" content="noindex"><link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--ki:#ffd12e;--su:#1f1b24;--ak:#e0402b;--t:"Dela Gothic One","Hiragino Kaku Gothic StdN",sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}html,body{height:100%}
+body{margin:0;background:var(--ki);color:var(--su);font:500 16px/1.5 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow:hidden}
+button,a.g{font:inherit;color:inherit;cursor:pointer;border:0;text-decoration:none}:focus-visible{outline:4px solid var(--ak);outline-offset:2px}
+#s{position:fixed;inset:0;overflow-y:auto;overscroll-behavior:contain;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#s>div{max-width:1200px;margin:auto;padding:18px 16px 36px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}h1{font:400 clamp(38px,11vw,60px)/1.05 var(--t);margin:0}header p{margin:0;font-weight:700;text-align:right;line-height:1.3;font-size:15px}
+#k{display:flex;gap:7px;overflow-x:auto;padding:4px 4px 12px;margin:0 -4px}#k button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:#fff;font-weight:700}#k .on{background:var(--su);color:#fff}
+#g{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}
+.g{display:flex;flex-direction:column;text-align:left;padding:0;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 5px 0 #c9950f;position:relative}.g:active{transform:translateY(3px);box-shadow:0 2px 0 #c9950f}
+.g img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--su)}.g span{display:block;padding:8px 10px 11px}.g b{display:block;font:400 17px/1.3 var(--t)}.g small{display:block;font-size:14px;line-height:1.4;margin-top:3px}.g em{display:block;font-style:normal;font-size:13px;font-weight:700;color:#6a5f55;margin-top:4px}
+.g i{position:absolute;left:8px;top:8px;background:var(--ak);color:#fff;font-style:normal;font-weight:700;font-size:13px;padding:2px 9px;border-radius:12px}
+.g.big{grid-column:1/-1}.g.big b{font-size:23px}@media(min-width:620px){.g.big{grid-column:span 2;grid-row:span 2}.g.big img{flex:1 1 0;min-height:220px;aspect-ratio:auto}#g{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
+#p{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--su);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}#p[hidden],#s[hidden]{display:none}
+#b{flex:none;display:flex;align-items:center;gap:10px;height:44px;color:#fff;padding:0 6px}#b button{height:38px;padding:0 14px;border-radius:10px;background:var(--ki);color:var(--su);font-weight:700;white-space:nowrap}#b span{font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#f{flex:1;position:relative}#f iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:var(--su)}#f>p{position:absolute;inset:0;display:grid;place-content:center;margin:0;color:#fff}
+header button{min-height:44px;padding:0 14px;border-radius:22px;background:#fff;font-weight:700;font-size:15px}
+.nw{position:absolute;inset:0;z-index:3;overflow-y:auto;display:grid;align-items:center;justify-items:center;padding:16px;background:#1f1b24cc}.nw>div{background:#fff;color:var(--su);border-radius:14px;padding:18px;width:min(100%,440px)}.nw h2{font:400 24px/1.25 var(--t);margin:0 0 6px}.nw h3{font-size:16px;margin:12px 0 2px}.nw h3 u{text-decoration:none;background:var(--ak);color:#fff;border-radius:10px;font-size:13px;padding:1px 8px;margin-right:7px}.nw ul{margin:0;padding-left:1.2em}.nw li{margin:3px 0}.nw p{margin:0;color:#6a5f55;font-size:14px}.nw button{display:block;width:100%;min-height:50px;margin-top:16px;border-radius:12px;background:var(--ki);font:400 18px var(--t)}
+#hm{display:block;width:100%;min-height:50px;border-radius:12px;background:var(--ak);color:#fff;font:700 17px/1.3 inherit;font-weight:700;margin:0 0 10px}#hm[hidden]{display:none}#of{margin:0 0 8px;font-size:14px;font-weight:700;line-height:1.5}#w{position:fixed}#w[hidden]{display:none}
+@media(max-height:480px){#b{height:34px}#b button{height:30px}}
+</style></head><body>
+<div id="s"><div><header><h1>ゲーム棚</h1><button id="nb">お知らせ</button></header><button id="hm" hidden>ホーム画面に追加する</button><p id="of" role="status"></p><nav id="k" aria-label="種類"></nav><main id="g"></main></div></div>
+<div id="w" class="nw" role="dialog" aria-label="お知らせ" hidden></div>
+<div id="p" hidden><div id="b"><button id="x">← 棚へ</button><span id="h"></span></div><div id="f"></div></div>
+<script src="games.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='tana-v1',esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);let sv={last:[],g:{}},kind='すべて',now=null;try{const o=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(o?.last))sv={seen:20261223,...o,g:o.g||{}}}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(sv))}catch{}},find=id=>GAMES.find(g=>g.id===id&&!g.url);
+function draw(){const ks=['すべて',...new Set(GAMES.map(g=>g.k))];$('k').innerHTML=ks.map(k=>`<button class="${k===kind?'on':''}" aria-pressed="${k===kind}" data-k="${esc(k)}">${esc(k)}</button>`).join('');
+ // 最近遊んだものを先頭に大きく出す。まだなら一覧の先頭（いちばん新しいゲーム）
+ const l=GAMES.filter(g=>kind==='すべて'||g.k===kind),r=sv.last.map(id=>l.find(g=>g.id===id)).filter(Boolean),a=[...(r[0]?[r[0]]:[]),...l.filter(g=>g!==r[0])];
+ $('g').innerHTML=a.map((g,i)=>{const h=`<img src="t/${g.id}.jpg" alt="" ${i>3?'loading="lazy"':''}><span><b>${esc(g.t)}</b><small>${esc(g.d)}</small><em>${esc(g.k)}　${esc(g.n)}</em></span>${g===r[0]?'<i>前回のつづき</i>':(g.add||0)>=NEW&&GAMES.indexOf(g)<3?'<i>新作</i>':fresh(g).length?'<i>改善あり</i>':''}`,c=`g${i===0?' big':''}`;return g.url?`<a class="${c}" href="${esc(g.url)}" target="_blank" rel="noopener">${h}</a>`:`<button class="${c}" data-id="${g.id}">${h}</button>`}).join('')}
+// ---- お知らせ。棚を開いたとき：見ていない新作と改善の一覧。ゲームを開いたとき：そのゲームの、見ていない改善点
+const ups=g=>g.up||[],day=v=>`${Math.floor(v/100)%100}月${v%100}日`,TOP=Math.max(0,...GAMES.flatMap(g=>[g.add||0,...ups(g).map(u=>u.v)])),NEW=Math.max(0,...GAMES.map(g=>g.add||0)),fresh=g=>ups(g).filter(u=>u.v>(sv.g[g.id]??0)),ul=t=>`<ul>${t.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+function news(from,all){const vs=[...new Set(GAMES.flatMap(g=>[g.add||0,...ups(g).map(u=>u.v)]))].filter(v=>v>from).sort((a,b)=>b-a).slice(0,all?14:5);if(!vs.length)return;const h=vs.map(v=>`<p style="margin-top:14px">${day(v)}</p>`+GAMES.filter(g=>g.add===v).map(g=>`<h3><u>新作</u>${esc(g.t)}</h3><div>${esc(g.d)}</div>`).join('')+GAMES.flatMap(g=>ups(g).filter(u=>u.v===v).map(u=>`<h3><u>改善</u>${esc(g.t)}</h3>${ul(u.t)}`)).join('')).join('');
+ $('w').innerHTML=`<div><h2>${all?'お知らせ':'新しくなりました'}</h2>${h}<button>閉じる</button></div>`;$('w').hidden=false;$('w').scrollTop=0;$('w').querySelector('button').onclick=()=>{$('w').hidden=true;sv.seen=TOP;keep()}}
+$('nb').onclick=()=>news(0,1);
+function start(id){const g=find(id),f=document.createElement('iframe');$('f').innerHTML='<p>準備しています…</p>';f.title=g.t;f.allow='autoplay; fullscreen';f.src=`g/${id}/index.html`;f.onload=()=>{$('f').querySelector(':scope>p')?.remove();try{f.contentWindow.focus()}catch{}};$('f').append(f)}
+function open(id){const g=find(id);if(!g)return close();if(now===id)return;now=id;sv.last=[id,...sv.last.filter(x=>x!==id)].slice(0,20);keep();$('h').textContent=g.t;const u=fresh(g);if(u.length){$('f').innerHTML=`<div class="nw"><div><h2>改善しました</h2>${u.slice(0,5).map(x=>`<p style="margin-top:10px">${day(x.v)}</p>${ul(x.t)}`).join('')}<button>遊ぶ</button></div></div>`;$('f').querySelector('button').onclick=()=>{sv.g[id]=ups(g)[0].v;keep();start(id)}}else start(id);$('s').hidden=true;$('p').hidden=false}
+function close(){now=null;$('f').innerHTML='';$('p').hidden=true;$('s').hidden=false;draw()}
+const go=id=>{if(location.hash.slice(1)===(id||''))route();else location.hash=id||''},route=()=>{const id=location.hash.slice(1);id?open(id):close()};
+$('g').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.id)};$('k').onclick=e=>{const b=e.target.closest('button');if(b){kind=b.dataset.k;draw()}};$('x').onclick=()=>go('');addEventListener('hashchange',route);
+addEventListener('message',e=>{if(e.source===$('f').querySelector('iframe')?.contentWindow&&typeof e.data?.open==='string'&&find(e.data.open))go(e.data.open)});
+const boot=d=>{const old=sv.seen!=null;if(!old){sv.seen=TOP;keep()}draw();if(old&&!(location.hash.length>1)&&!d?.id)news(sv.seen);if(location.hash.length>1)route();else if(d?.id&&find(d.id))go(d.id)},hot=window.claude?.hot;hot?.snapshot?.(()=>({id:now}));if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+}
+</script>
+<script>
+// アプリ版だけの部分：ホーム画面への追加と、圏外で遊ぶための保存
+{const $=i=>document.getElementById(i);let ev;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;$('hm').hidden=false});addEventListener('appinstalled',()=>$('hm').hidden=true);$('hm').onclick=async()=>{if(!ev)return;const e=ev;ev=null;$('hm').hidden=true;e.prompt();await e.userChoice};
+const say=t=>$('of').textContent=t,LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const hex=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16),url=f=>new URL(f,location).href.split('#')[0];
+const pool=async(l,n,f)=>{let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<l.length)await f(l[i++])}))};
+const done=(x='')=>say(`✓ 全部のゲームを保存しました。圏外・機内モードでも遊べます${x}`);
+// 中身：files.json と見くらべ、変わったファイルだけを取り、全部そろってから入れ替える（途中で切れても前の版が残る）
+async function save(){const c=await caches.open('tana-1'),had=new Set((await c.keys()).map(q=>q.url)),old=LS.get('tana-files')||{},ok=Object.keys(old).length&&Object.keys(old).every(f=>had.has(url(f)));let m;
+ try{const r=await fetch('files.json',{cache:'no-store'});if(!r.ok)throw 0;m=await r.json()}catch{ok?done():say('まだ保存されていません。つながる所で開くと、圏外でも遊べるように保存します');return}
+ const l=Object.keys(m.files).filter(f=>old[f]!==m.files[f]||!had.has(url(f))),got=[];
+ try{let n=l.length;await pool(l,5,async f=>{const r=await fetch(f+'?v='+m.files[f],{cache:'no-cache'});if(!r.ok)throw 0;const b=await r.arrayBuffer();if(await hex(b)!==m.files[f])throw 0;got.push([f,new Response(b,{headers:{'Content-Type':r.headers.get('Content-Type')||'application/octet-stream'}})]);n--;say(`圏外でも遊べるように保存しています… のこり${n}`)});
+  for(const[f,r]of got)await c.put(url(f),r);for(const u of had)if(!Object.keys(m.files).some(f=>url(f)===u))await c.delete(u);LS.set('tana-files',m.files)}
+ catch{ok?done('（新しい分は、次につながったときに入れ替えます）'):say('保存が途中で止まりました。つながる所で開き直すと、続けて保存します');return}
+ navigator.storage?.persist?.().catch(()=>{});await fonts(m).catch(()=>{});done(ok&&got.length?'。新しい内容は、開き直すと出ます':'')}
+// 字の形：ゲームに出てくる字がふくまれる分だけを取る。取れなくても、端末の字で遊べる
+async function fonts(m){const c=await caches.open('tanafont-1'),had=new Set((await c.keys()).map(q=>q.url)),w=[];if(LS.get('tana-fonts')===m.v)return;let bad=0;
+ for(const[css,cs]of Object.entries(m.fonts)){let r=await c.match(css);if(!r){r=await fetch(css);if(!r.ok){bad++;continue}await c.put(css,r.clone())}const t=await r.text(),P=[...cs].map(x=>x.codePointAt(0));
+  for(const x of t.matchAll(/@font-face\s*{([^}]*)}/g)){const u=/url\(([^)]+)\)/.exec(x[1])?.[1],g=/unicode-range:([^;]+)/.exec(x[1])?.[1];if(!u||had.has(u))continue;const R=g?g.split(',').map(s=>{const[a,b]=s.trim().slice(2).split('-');return[parseInt(a.replace(/\?/g,'0'),16),parseInt((b||a).replace(/\?/g,'F'),16)]}):[[0,1e7]];if(P.some(p=>R.some(([a,b])=>p>=a&&p<=b))){had.add(u);w.push(u)}}}
+ let n=w.length;await pool(w,6,async u=>{try{const r=await fetch(u);if(r.ok)await c.put(u,r);else bad++}catch{bad++}n--;if(n%10===0)say(`ゲームは保存できました。字の形を保存しています… のこり${n}`)});if(!bad)LS.set('tana-fonts',m.v)}
+if('serviceWorker'in navigator&&'caches'in self)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(save).catch(()=>say('この画面では保存できません。Chromeで開いてください'));else say('この画面では保存できません。Chromeで開いてください')}
+</script></body></html>

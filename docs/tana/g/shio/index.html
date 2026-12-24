@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>汐鳴シティ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@500;800;900&family=Reggae+One&display=swap">
+<style>
+:root{--sea:#0f5f70;--ink:#15303a;--co:#ff6b4a;--ye:#ffcf3a;--cr:#fff7e6;--t:"Reggae One","Hiragino Kaku Gothic StdN",sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--sea);color:var(--ink);font:500 15px/1.5 "M PLUS 1p","Hiragino Sans",sans-serif;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}:focus-visible{outline:3px solid var(--ye);outline-offset:2px}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+/* 表紙 */
+#ti{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:7vh 18px 6vh;text-align:center;color:#fff;background:linear-gradient(#0a2d3a99,#0a2d3a00 38%,#0a2d3a00 60%,#0a2d3acc)}
+#ti h1{font:400 clamp(52px,17vw,104px)/1.02 var(--t);margin:0;text-shadow:0 4px 0 #b93a20,0 10px 24px #0008}#ti h1+p{margin:8px 0 0;font-weight:800;font-size:16px;text-shadow:0 1px 6px #000a}
+#ti button{min-width:220px;min-height:60px;border-radius:14px;background:var(--co);color:#fff;font:400 23px var(--t);box-shadow:0 5px 0 #a8361d}#ti button:active{transform:translateY(4px);box-shadow:0 1px 0 #a8361d}#ts{margin:12px 0 0;font-weight:800;min-height:1.5em;text-shadow:0 1px 5px #000a}
+/* 表示 */
+.hud{display:none}.run .hud{display:block}
+#mm{position:fixed;left:8px;top:8px;width:108px;height:108px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 8px #0005;cursor:pointer}
+#tr{position:fixed;right:8px;top:8px;text-align:right;color:#fff;text-shadow:0 1px 4px #000b,0 0 2px #000a;font-weight:900;pointer-events:none;line-height:1.15}#yen{font-size:22px}#clk{font-size:15px}
+#mb{position:fixed;right:8px;top:62px;min-width:72px;height:44px;border-radius:22px;background:#fff;font-weight:800;font-size:14px;box-shadow:0 2px 6px #0004}
+#heat{display:flex;gap:4px;position:fixed;right:10px;top:113px}#heat i{width:17px;height:13px;border-radius:8px 8px 2px 2px;background:#0006;border:1.5px solid #fff}#heat .on{background:#ff3420;animation:bl .5s infinite alternate}@keyframes bl{to{background:#ffb7a0}}
+#ms{position:fixed;left:124px;right:88px;top:10px;background:#15303ae0;color:#fff;border-radius:12px;padding:7px 10px;font-weight:800;font-size:14px;line-height:1.35}#tm{font-size:21px;font-weight:900;color:var(--ye)}#tm.lo{color:#ff8a70}#mg{font-size:13px;margin-top:3px}.mb{height:8px;border-radius:4px;background:#fff3;overflow:hidden}.mb i{display:block;height:100%;background:#5fe0a0}.mb .r{background:#ff6b4a}
+#area{position:fixed;left:18px;bottom:176px;color:#fff;font:400 20px var(--t);text-shadow:0 2px 5px #000b;opacity:0;pointer-events:none}#area.on{animation:ar 3.4s}@keyframes ar{8%,75%{opacity:1}}
+#toast{position:fixed;left:50%;top:188px;transform:translate(-50%,-8px);max-width:min(88vw,430px);width:max-content;background:#fff;border-radius:12px;padding:8px 15px;font-weight:800;opacity:0;transition:.18s;pointer-events:none;box-shadow:0 3px 10px #0004;text-align:center}#toast.on{opacity:1;transform:translate(-50%,0)}#toast.pay{background:var(--ye)}
+#big{position:fixed;left:0;right:0;top:39%;text-align:center;color:#fff;opacity:0;transition:.2s;pointer-events:none;padding:0 14px}#big.on{opacity:1}#big b{display:block;font:400 clamp(34px,11vw,64px)/1.1 var(--t);text-shadow:0 3px 0 #b93a20,0 6px 18px #000a}#big span{font-weight:900;font-size:17px;text-shadow:0 1px 5px #000c}#big.s b{font-size:30px}#big.s,#big.c{top:24%}#big.c b{font-size:110px}#big.w b{color:var(--ye)}
+#bub{position:fixed;inset:0;pointer-events:none;overflow:hidden}#bub p,#bub u{position:absolute;transform:translate(-50%,-100%);margin:0;white-space:nowrap;font-weight:800;font-size:14px}#bub p{background:#fff;border-radius:10px;padding:2px 9px}#bub u{text-decoration:none;color:#fff;text-shadow:0 1px 4px #000d,0 0 2px #000}
+#grab{position:fixed;left:50%;top:50%;width:150px;margin:-20px -75px;height:12px;border-radius:6px;background:linear-gradient(90deg,#ff3420 calc(var(--g)*100%),#0008 0);border:2px solid #fff;opacity:0;pointer-events:none}#grab.on{opacity:1}#grab::before{content:'つかまりそう！';position:absolute;left:0;right:0;bottom:16px;text-align:center;color:#fff;font-weight:900;text-shadow:0 1px 4px #000}
+/* 操作 */
+#stick{position:fixed;left:86px;top:calc(100% - 96px);width:116px;height:116px;margin:-58px;border-radius:50%;background:#ffffff2e;border:3px solid #ffffffa0;opacity:.75;pointer-events:none}#nub{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#ffffffd9}
+.b{position:fixed;width:74px;height:74px;border-radius:50%;background:#ffffffd0;font-weight:900;font-size:14px;box-shadow:0 2px 8px #0004;touch-action:none;padding:0;line-height:1.2}.b.on{background:var(--ye);transform:scale(.95)}
+#jp{right:14px;bottom:24px}#gas,#brk,#hbk,#hrn,#ra{display:none!important}
+.run.car #jp{display:none}.run.car #gas{display:block!important;right:12px;bottom:22px;width:94px;height:104px;border-radius:26px;background:#ff6b4ae0;color:#fff;font-size:15px}.run.car #gas.on{background:#ff3f1a}.run.car #brk{display:block!important;right:114px;bottom:22px;border-radius:22px}.run.car #hbk{display:block!important;right:100px;bottom:106px;width:66px;height:66px}
+.run.car #ra,.run.car #hrn{display:block!important}#ra,#hrn{position:fixed;width:58px;height:44px;border-radius:22px;background:#ffffffc8;font-weight:800;font-size:13px;right:8px;box-shadow:none}#ra{top:140px}#hrn{top:190px}
+.run.heli #hbk,.run.boat #hbk{display:none!important}.run.car.st1:not(.heli) #gas,.run.car.st1:not(.heli) #brk{display:none!important}.run.car.st1 #hbk{right:18px;bottom:28px;width:84px;height:84px}
+#rd{position:fixed;right:14px;bottom:136px;width:76px;height:52px;border-radius:26px;background:var(--ye);font-weight:900;font-size:16px;box-shadow:0 3px 0 #b98d10}
+#ac{position:fixed;left:50%;transform:translateX(-50%);bottom:218px;min-width:170px;padding:7px 18px;border-radius:14px;background:var(--co);color:#fff;font-weight:900;font-size:18px;line-height:1.25;box-shadow:0 4px 0 #a8361d}#ac small{display:block;font-size:13px;font-weight:800}
+#sp{display:none!important}.run.car #sp{display:block!important;position:fixed;left:14px;top:122px;color:#fff;text-align:left;font-weight:900;text-shadow:0 1px 5px #000c;pointer-events:none;line-height:1}#spd{font-size:34px}#sp small{font-size:13px}#alt{font-size:13px;margin-top:3px;white-space:nowrap}.hp{width:84px;height:6px;border-radius:3px;background:#0007;margin:4px 0 0;overflow:hidden}#hp{display:block;height:100%;background:#7fe0a0}#hp.lo{background:#ff5a3a}
+/* 会話など */
+#dlg{position:fixed;left:10px;right:10px;bottom:14px;max-width:620px;margin:auto;background:var(--cr);border-radius:16px;padding:12px 14px 12px 104px;min-height:122px;text-align:left;box-shadow:0 6px 24px #0007;cursor:pointer;display:block;width:auto;font-size:16px;line-height:1.55}#df{position:absolute;left:12px;top:12px;width:80px;height:80px;border-radius:12px;overflow:hidden;background:#fff}#dn{display:block;font:400 17px var(--t);color:#b93a20}#dc{position:absolute;right:14px;bottom:8px;font-size:13px;font-weight:800;color:#5a6a70}#dt{display:block;padding-bottom:16px}
+#mod{position:fixed;inset:0;display:grid;place-items:center;background:#0a2d3ab0;padding:18px}#mod>div{background:var(--cr);border-radius:18px;padding:22px 20px;width:min(100%,360px);text-align:center}#mod h2{font:400 25px/1.2 var(--t);margin:0 0 6px}#mod p{margin:0 0 14px;font-weight:800}#mod button{display:block;width:100%;min-height:52px;border-radius:12px;background:#e4dcc8;font-weight:900;margin-top:8px}#mod .p{background:var(--co);color:#fff;font-size:18px}
+#menu{position:fixed;inset:0;background:var(--cr);display:flex;flex-direction:column}#mh{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 4px 16px}#mh b{font:400 24px var(--t)}#mx{min-height:44px;padding:0 18px;border-radius:22px;background:var(--ink);color:#fff;font-weight:800}
+#tabs{display:flex;padding:0 8px;gap:4px}#tabs button{flex:1;min-height:44px;padding:0;background:#e9dfc9;border-radius:10px 10px 0 0;font-weight:800;font-size:14px}#tabs .on{background:var(--sea);color:#fff}
+#page{flex:1;overflow-y:auto;padding:12px 14px 30px;border-top:4px solid var(--sea);width:100%;max-width:760px;margin:auto;touch-action:pan-y;overscroll-behavior:contain}#page h3{font-size:17px;font-weight:900;margin:16px 0 5px}#page h3:first-child{margin-top:0}#page p{margin:5px 0}#page ol,#page ul{margin:6px 0;padding-left:1.5em}.d{opacity:.62}#bm{width:100%;border-radius:12px;display:block;cursor:crosshair;max-width:min(100%,calc((100vh - 200px)*1.04));margin:auto}
+.n{font-size:14px}.n button,#page>button{min-height:44px;border-radius:12px;padding:0 16px;background:#e4dcc8;font-weight:800}#page>button.p{background:var(--co);color:#fff}.k{line-height:2.1}.k b{color:#fff;border-radius:9px;padding:1px 6px;font-size:13px}.bar{height:12px;border-radius:6px;background:#e0d6bf;overflow:hidden}.bar i{display:block;height:100%;background:var(--co)}
+.cd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.cd button,.ls button{background:#fff;border-radius:12px;padding:10px;text-align:left;box-shadow:0 2px 0 #d9ceb4}.cd b,.cd small{display:block}.cd small{font-size:13px;color:#2a7c8c}.ls{display:grid;gap:7px;margin:10px 0}.ls button{display:grid;grid-template-columns:1fr auto;font-weight:800}.ls small{grid-column:1/-1;font-weight:500;font-size:13px}
+.sg{display:flex;gap:6px}.sg button{flex:1;min-height:46px;border-radius:12px;background:#e4dcc8;font-weight:800;padding:4px}.sg .on{background:var(--sea);color:#fff}.sg[data-o=look] i{display:block;height:17px;margin:0 6px}.sg[data-o=look] .on{outline:3px solid var(--co)}
+#fade{position:fixed;inset:0;background:#0a2530;color:#fff;display:grid;place-items:center;text-align:center;padding:24px;font-weight:900;font-size:18px;opacity:0;pointer-events:none;transition:opacity .45s}#fade.on{opacity:1;pointer-events:auto}
+@media(max-height:480px){#mm{width:88px;height:88px}#ms{left:104px;right:auto;max-width:300px}#area{bottom:150px}.run.car #sp{top:100px!important}#toast{top:76px}#ac{bottom:84px}#ra{right:90px;top:62px}#hrn{right:90px;top:12px}#ti{padding:4vh 18px}#ti h1{font-size:60px}#rd{right:196px;bottom:22px}.run.car #rd{right:200px}}
+@media(prefers-reduced-motion:reduce){#heat .on{animation:none}#toast,#big,#fade{transition:none}}
+</style></head><body>
+<canvas id="cv"></canvas>
+<div class="hud"><div id="bub"></div><canvas id="mm" aria-label="地図をひらく"></canvas><div id="tr"><div id="yen"></div><div id="clk"></div></div><button id="mb">連絡帳</button><div id="heat" hidden></div>
+<div id="ms" hidden><div id="tm" hidden></div><div id="mt"></div><div id="mg" hidden><span id="mgn"></span><div class="mb"><i id="mgb"></i></div></div></div>
+<div id="area"></div><div id="stick"><div id="nub"></div></div><div id="grab"></div>
+<button id="ra">ラジオ</button><button id="hrn" data-h="horn">警笛</button>
+<button class="b" id="jp" data-h="jump">ジャンプ</button><button class="b" id="hbk" data-h="hb">すべる</button><button class="b" id="brk" data-h="brk"><span id="bl">ブレーキ</span></button><button class="b" id="gas" data-h="gas"><span id="gl">アクセル</span></button>
+<button id="rd" hidden></button><button id="ac" hidden><span id="acb"></span><small id="acs"></small></button>
+<div id="sp"><span id="spd"></span><small> km/h</small><div class="hp"><i id="hp"></i></div><div id="alt"></div></div><div id="big" role="status"></div><div id="toast" role="status"></div></div>
+<button id="dlg" hidden><span id="df"></span><b id="dn"></b><span id="dt"></span><span id="dc"></span></button>
+<div id="menu" hidden><div id="mh"><b>連絡帳</b><button id="mx">街にもどる</button></div><div id="tabs"></div><div id="page"></div></div>
+<div id="mod" role="dialog" hidden></div><div id="fade"></div>
+<div id="ti"><div><h1>汐鳴<br>シティ</h1><p>海の街を、好きなように走れ。</p></div><div><p id="ld">街をつくっています…</p><button id="go" hidden>はじめる</button><p id="ts"></p></div></div>
+<script src="../kane/three.min.js"></script><script src="world.js"></script><script src="actors.js"></script><script src="core.js"></script><script src="missions.js"></script><script src="view.js"></script><script src="audio.js"></script><script src="ui.js"></script>
+</body></html>

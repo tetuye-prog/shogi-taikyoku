@@ -26,6 +26,10 @@
 - 将棋の改良では触らない。`docs/bunko/` と `bunko/` だけを変えたときは、将棋の `CACHE`・`docs/news.js`・`CHANGELOG.md`・将棋の確認は不要
 - 端末の保存場所の名前は `bunko-`（将棋は `shogi-`）で分けている。将棋の `sw.js` で `shogi-` 以外を消さないこと
 
+## 同居している別のアプリ：ゲーム棚
+- `docs/tana/` は将棋とは別の、圏外でも遊べるゲーム集（公開先は `/shogi-taikyoku/tana/`）。`tana/build.py` の生成物なので直接編集しない。作り直しと確認は `tana/build.py` と `tana/test.py`。一覧の `files.json` を見て、画面が変わった分だけを端末に保存する
+- 将棋の改良では触らない。`docs/tana/` と `tana/` だけを変えたときは、将棋の `CACHE`・`docs/news.js`・`CHANGELOG.md`・将棋の確認は不要。保存場所の名前は `tana` で始まる
+
 ## エンジン
 - 反復深化のアルファベータ探索、静止探索、置換表、df-pnによる詰み探索。詰みを見つけたら `shortest` で最短手順を探す（`tests/hint_mate.mjs` で確認。詰みの検証はほかの重い処理と同時に動かさない）
 - 評価は「駒の損得」＋「両玉との距離で重み付けした利き」＋「戦型ごとの駒の配置点（序盤のみ。think の sty=5 が strategies.js の形、-1 が配置点なし）」

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>灯台守の夜</title>
+<meta name="claude:search" content="灯台守の夜は、灯台の光を指で動かし、暗い海の岩を照らして舟を港へ導くゲーム。全10夜と、終わりのない長い夜。スマホの縦持ちに対応。An original lighthouse keeper game: sweep one beam of light so ships can see the rocks and reach harbour.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Antique&family=Klee+One:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--yo:#0b1830;--u2:#13294a;--hi:#ffd98a;--sh:#f4ead2;--ak:#ff7d5c;--mi:#7fe0c0;--us:#9db4d1;--t:"Shippori Antique","Hiragino Sans",sans-serif;--k:"Klee One","Hiragino Maru Gothic ProN",sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{margin:0;background:var(--yo);color:var(--sh);font:400 15px/1.6 var(--t);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulation}button:disabled{opacity:.38;cursor:default}:focus-visible{outline:3px solid var(--mi);outline-offset:2px}
+#a{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;flex-direction:column}
+#h{flex:none;display:flex;align-items:center;gap:14px;padding:4px 6px 4px 14px;min-height:52px;background:#081224;font-size:13px;line-height:1.25}#h b{display:block;font-size:17px;font-weight:400;color:var(--hi)}#h .s{flex:1}#h button{min-width:56px;min-height:44px;border-radius:8px;background:var(--u2)}
+#v{flex:1;position:relative;overflow:hidden;touch-action:none}#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+#m{position:absolute;left:10px;right:10px;top:8px;text-align:center;font:600 16px/1.45 var(--k);text-shadow:0 0 6px #050b18,0 0 3px #050b18;pointer-events:none}
+#b{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px;background:#081224}#b button{min-height:58px;border-radius:12px;background:var(--u2);line-height:1.25;font-size:17px}#b small{display:block;font-size:12.5px;color:var(--us)}#b button:not(:disabled){box-shadow:inset 0 0 0 1.5px #ffd98a88}
+body.x #h,body.x #b{display:none}
+#o{position:absolute;inset:0;z-index:5;overflow-y:auto;overscroll-behavior:contain;padding:18px 16px 22px;display:flex;flex-direction:column;align-items:center;background:#081224f4}#o[hidden]{display:none}#o>div{width:min(100%,430px);margin:auto 0}#o.ti{background:linear-gradient(#0000 38%,#081224f2 66%)}#o.ti>div{margin:auto 0 0}
+h1{font:400 clamp(40px,13vw,60px)/1.1 var(--t);margin:0 0 6px;color:var(--hi)}h2{font:400 25px/1.35 var(--t);margin:0 0 8px;color:var(--hi)}p{margin:0 0 10px}.lg{font:400 17px/1.8 var(--k)}
+.g{display:block;width:100%;min-height:56px;border-radius:12px;background:var(--hi);color:#2b1c00;font-size:20px;margin-top:10px}.n{display:block;width:100%;min-height:48px;border-radius:12px;background:var(--u2);margin-top:8px}.w{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.c{display:block;width:100%;text-align:left;border-radius:12px;background:var(--u2);padding:10px 14px;margin-top:9px;min-height:60px;line-height:1.4}.c b{display:block;font-weight:400;font-size:18px;color:var(--hi)}.c small{font-size:14px;color:#cfdcef}
+.ns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ns button{min-height:66px;border-radius:12px;background:var(--u2);padding:6px 10px;text-align:left;line-height:1.35;font-size:15px}.ns i{display:block;font-style:normal;color:var(--hi);letter-spacing:.1em}.ns .now{box-shadow:inset 0 0 0 2px var(--hi)}
+.st{font-size:44px;line-height:1.2;color:var(--hi);letter-spacing:.12em;margin:0}.st s{color:#35507a;text-decoration:none}
+ul{padding:0;margin:0 0 8px;list-style:none}li{margin:0 0 9px;padding-left:1.6em;position:relative}li::before{content:"";position:absolute;left:.2em;top:.5em;width:.7em;height:.7em;border-radius:50%;background:var(--hi)}
+.lt{font:400 16px/1.7 var(--k);background:#f0e4c6;color:#33291a;border-radius:4px;padding:10px 14px;margin:0 0 9px}.lt.no{background:none;color:var(--us);box-shadow:inset 0 0 0 1px #35507a}
+@media(orientation:landscape) and (max-height:560px){#a{display:grid;grid-template-columns:minmax(0,1fr) 150px;grid-template-rows:auto minmax(0,1fr)}#h{grid-column:1/-1;min-height:46px}#b{grid-template-columns:1fr;align-content:center}#o.ti{background:linear-gradient(90deg,#0000 30%,#081224f2 60%);align-items:flex-end}#o.ti>div{width:48%}body.x #a{display:block}body.x #v{position:absolute;inset:0}h1{font-size:38px}}
+</style></head><body class="x">
+<div id="a"><div id="h"><div><span id="h0"></span><b id="h1"></b></div><div>舟<b id="h2"></b></div><div class="s">灯<b id="h3"></b></div><button id="ps">休む</button></div>
+<div id="v"><canvas id="c" aria-label="夜の海"></canvas><div id="m" aria-live="polite"></div></div>
+<div id="b"><button id="bh">霧笛<small></small></button><button id="bf">花火<small></small></button></div>
+<div id="o" hidden></div></div>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='todai-v1',clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),TAU=Math.PI*2,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let sv={snd:1,st:[],up:[],lt:[],ex:0,end:0,how:0};try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&typeof o==='object')sv={...sv,...o}}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(sv))}catch{}};
+// ================= きまり（画面なし）。海は横360×縦500、灯台は下のまん中
+const LX=180,LY=476,PT=[[34,452],[326,452]];
+// 舟：速さ、大きさ
+const SH={c:{n:'荷船',v:18,r:6},f:{n:'漁舟',v:12,r:5},p:{n:'郵便船',v:28,r:5},b:{n:'客船',v:14,r:9}};
+// 夜：k 岩の数、s 舟（種類＋出る秒。o が付くと沖へ出る舟、? は迷い舟）、ほかは仕掛け
+const NI=[
+{t:'はじめの灯',k:6,s:'c1 c13 f18 c29 c33',l:'前の灯台守は、鍵束と、油のにおいのする椅子だけを残していった。机に一行。「岩を照らせ。舟は照らすな。まぶしがる」'},
+{t:'ふたつの港',k:8,s:'c1 f5 c12 c16 f22 p31 c34 c40',bt:2,l:'西の港は魚、東の港は手紙。どちらの桟橋にも、夜食の湯気が立っている。'},
+{t:'郵便船',k:10,s:'c1 p7 f9 c14 p20 c23 c27 p34 f36 c42 p46',bt:2,l:'郵便船は急いでいる。急いでいる人に岩の話をするときは、早めにするのがよい。'},
+{t:'霧の晩',k:12,s:'c1 f4 c10 p16 c18 f22 c27 p33 c35 f39 c44 p49',bt:2,fog:2,l:'霧は、光を食べる。食べても太らないので、いくらでも食べる。'},
+{t:'沖へ出る舟',k:13,s:'c1 fo3 c8 po13 f16 c19 co24 p29 c32 po36 f38 c43 p48 co50',bt:2,l:'出ていく舟は手をふらない。帰ってくるつもりだからだと、港の子が教えてくれた。'},
+{t:'くじらの道',k:10,s:'c1 f5 p10 co14 c17 f21 p26 c29 co33 f36 p42 c45 c49',bt:2,wh:2,l:'岩が泳いでいる、と通信が入った。落ちついて返事をした。「それはくじらです」'},
+{t:'迷い舟',k:14,s:'c1 ?4 f9 c13 p17 ?21 co25 c28 f32 p36 ?40 c43 co47 p51',bt:2,l:'あかりを失くした舟が、同じところを回っている。暗い海の輪に、光を当ててやること。'},
+{t:'雷の夜',k:15,s:'c1 f4 p9 c12 co16 f19 p23 c26 f30 po33 c36 p41 c44 f47 po52',bt:2,th:1,l:'雷は、いっしゅん全部を見せてくれる。親切なのか、ただ大声なだけなのか。'},
+{t:'船団',k:16,s:'c1 c5 c9 f12 p17 c20 p22 co26 c30 f33 c36 p39 c42 po45 c48 f51 p55',bt:2,fog:1,l:'十年ぶりの大漁。海じゅうの舟が、いちどに帰ってくる。'},
+{t:'帰ってくる人',k:16,s:'c1 f4 p9 ?12 c16 co19 b23 p27 f30 c33 ?36 p39 co42 c46 f49 b52 p56',bt:2,wh:1,th:1,l:'客船の名簿に、知っている名前がある。前の灯台守だ。灯を、いちばんよく磨いておく。'}];
+const UP={omo:['軽い台座','光が動く速さが、4割上がる',2],sin:['太い灯心','光の幅が、3割広がる',2],nui:['夜光貝の粉','岩の光が、長くもつ',2],fue:['二つめの笛','霧笛を、1回多く吹ける',2],hana:['花火の箱','花火を、1回多く上げられる',2],ami:['長い網','光に近い瓶も、拾えるようになる',1],kobu:['当て布','ひと晩に1回だけ、岩に当たった舟が助かる',1]};
+const LT=['灯台さんへ。ひかりが一回まわるあいだに、わたしは三回あくびをします。　沖の島　ナギ','灯台さんへ。うちの犬は、あなたにほえます。ごめんなさい。毎晩ごあいさつのつもりです。　ナギ','塩　二袋、マッチ、毛糸（青）、忘れないこと。――忘れました。この瓶を拾った人、代わりに買ってください。','ここに書いた願いごとは、三年でかなうそうです。あと二年と少しです。','灯台さんへ。手紙が着いたら、ひかりを二回ゆらしてください。ゆれたので、着いたことにします。　ナギ','この瓶は、中身を飲んだ人のものではありません。海のものです。返してください。　海','魚へ。きのうは悪かった。　漁師','灯台さんへ。母さんは、灯台は海の時計だと言います。何時ですか。　ナギ','地図の裏に「ここから先は知らない」と書いてあったので、行ってみました。知っている人がいました。','沖の島では、雪が横に降ります。だから傘を横に持ちます。それだけお伝えしたくて。','灯台さんへ。学校で「大きくなったら」を書きました。わたしは「まぶしい人」と書きました。　ナギ','瓶を投げる練習をしています。これは十四回目です。いちばん遠くへ行ったら、教えてください。','灯台さんへ。前の灯台の人は、字がとてもきれいでした。あなたのひかりも、字に似ています。　ナギ','歌の二番を忘れました。知っている人は、海に向かって歌ってください。聞こえたら三番を返します。','半分にちぎった切符です。もう半分を持っている人と、待ちあわせをしています。','灯台さんへ。ことしの船で、そちらへ行きます。鐘が鳴ったら、わたしです。　ナギ','くじらの絵をかきました。大きすぎて、紙には「く」のところしか入りませんでした。','これを読んでいるあなたは、いま、起きている人ですね。同じです。','灯台さんへ。ついたら、いちばんに階段を数えます。百二十段だと聞きました。　ナギ','きょうは手紙を書くことがなかったので、書くことがなかったと書いて流します。よい晩を。'];
+const has=(u,k)=>u.filter(x=>x===k).length;
+function rnd(s){s.sd=(s.sd*48271+7)%2147483647;return s.sd/2147483647}
+const hyp=Math.hypot;
+// 岩をまく：舟が通れるすき間（34以上）を必ず空ける
+function rocks(s,k){const a=[];for(let q=0;q<900&&a.length<k;q++){const r=9+rnd(s)*8,x=34+rnd(s)*292,y=78+rnd(s)*305;if(hyp(x-LX,y-LY)<120||a.some(o=>hyp(o.x-x,o.y-y)<o.r+r+32))continue;a.push({x,y,r,g:0,a:rnd(s)*TAU})}return a}
+function newNight(n,up=[],seed){const N=n<10?NI[n]:null,s={n,up,sd:(seed??n*7919+4242)%2147483647||1,t:0,ro:[],sh:[],fo:[],bo:[],q:[],hp:3,ok:0,lost:0,end:0,aim:[180,300],be:{a:-Math.PI/2,d:176},horn:0,hc:1+has(up,'fue'),fc:1+has(up,'hana'),kobu:has(up,'kobu'),ev:[],got:[],fl:0,wv:0};
+ s.ro=rocks(s,N?N.k:14);const X=N||{};for(let i=0;i<(X.fog||0);i++)s.fo.push({x:90+i*180,y:150+rnd(s)*160,r:66,v:(i?-1:1)*5});for(let i=0;i<(X.wh||0);i++)whale(s,i);s.th=X.th||0;s.tn=7;
+ if(N)s.q=N.s.split(' ').map(z=>{const m=z.match(/^(.)(o?)([\d.]+)$/);return{k:m[1],o:!!m[2],t:+m[3]*(n<3?1:n<6?.85:.72)}});s.tot=s.q.length;
+ for(let i=0;i<(X.bt||0);i++)s.q.push({k:'bt',t:10+i*24+rnd(s)*6});s.q.sort((a,b)=>a.t-b.t);return s}
+const n9=s=>s.n>9?s.wv*.2:s.n;
+function whale(s,i){s.ro.push({x:i%2?370:-10,y:130+rnd(s)*170,r:15,g:0,a:0,w:1,vx:i%2?-6:6})}
+// 出発点は、まっすぐ進むと岩に当たる所を選ぶ（照らす意味があるように）
+function spawn(s,q){if(q.k==='bt'){s.bo.push({x:40+rnd(s)*280,y:110+rnd(s)*230,l:0,t:26});return}
+ const K=SH[q.k==='?'?'f':q.k];let b=null,bs=-1;for(let i=0;i<14;i++){const p=PT[rnd(s)<.5?0:1];let x,y,gx,gy;if(q.o){[x,y]=p;gx=30+rnd(s)*300;gy=-14}else{const e=rnd(s);[gx,gy]=p;if(e<.7){x=20+rnd(s)*320;y=-12}else{x=e<.85?-12:372;y=20+rnd(s)*110}}
+  const c=s.ro.filter(r=>!r.w&&seg(x,y,gx,gy,r.x,r.y)<r.r+3).length,v=Math.min(c,s.n<2?2:4)+rnd(s)*.5;if(v>bs){bs=v;b={x,y,gx,gy}}}
+ const o={...b,k:q.k==='?'?'f':q.k,o:q.o,v:K.v*(1+Math.min(n9(s),9)*.03),r:K.r,h:Math.atan2(b.gy-b.y,b.gx-b.x),out:0,lit:0};
+ if(q.k==='?'){o.lostT=34;o.found=0;let x,y,i=0;do{x=70+rnd(s)*220;y=110+rnd(s)*190}while(i++<60&&s.ro.some(r=>hyp(r.x-x,r.y-y)<r.r+34));o.cx=x;o.cy=y;o.x=x+16;o.y=y;[o.gx,o.gy]=PT[x<180?0:1]}
+ s.sh.push(o)}
+function seg(x1,y1,x2,y2,x,y){const dx=x2-x1,dy=y2-y1,t=clamp(((x-x1)*dx+(y-y1)*dy)/(dx*dx+dy*dy||1),0,1);return hyp(x1+dx*t-x,y1+dy*t-y)}
+const spot=s=>25*(1+.25*has(s.up,'sin')),wid=(s,d)=>clamp(spot(s)/d,.05,.6),glow=s=>4+1.2*has(s.up,'nui');
+// 光がとどくのは、光の先の丸の中だけ
+const tip=s=>[LX+Math.cos(s.be.a)*s.be.d,LY+Math.sin(s.be.a)*s.be.d];
+function lit(s,x,y,r=0){const[a,b]=tip(s);return hyp(a-x,b-y)<spot(s)+r*.6}
+function step(s,dt){if(s.end)return;s.t+=dt;const say=(k,x,y,z)=>s.ev.push({k,x,y,z});
+ // 光は、指の所へ少しずつ動く
+ {const[ax,ay]=s.aim,ta=Math.atan2(ay-LY,ax-LX),td=clamp(hyp(ax-LX,ay-LY),40,490);let da=Math.atan2(Math.sin(ta-s.be.a),Math.cos(ta-s.be.a));const w=1.7*(1+.4*has(s.up,'omo'))*(s.th?.8:1)*dt;s.be.a+=clamp(da,-w,w);s.be.d+=clamp(td-s.be.d,-300*dt,300*dt)}
+ while(s.q.length&&s.q[0].t<=s.t)spawn(s,s.q.shift());
+ // 長い夜：だんだん舟が増え、仕掛けも足される
+ if(s.n===10&&s.t>=(s.nx||0)){s.wv++;const w=s.wv,ks=w<3?'cf':w<6?'ccfp':'ccfppp?';let k=ks[rnd(s)*ks.length|0];if(w>9&&w%11===0)k='b';spawn(s,{k,o:w>4&&k!=='?'&&k!=='b'&&rnd(s)<.25});if(w%3===2)spawn(s,{k:'bt'});s.nx=s.t+Math.max(.9,7-w*.11);if(w===8)s.fo.push({x:-60,y:220,r:66,v:5});if(w===13)whale(s,0);if(w===20)s.th=1;if(w===28)whale(s,1)}
+ for(const f of s.fo){f.x+=f.v*dt;if(f.x>430)f.x=-70;if(f.x<-70)f.x=430}
+ if(s.th&&s.t>s.tn){s.tn=s.t+9+rnd(s)*4;s.fl=.5;for(const r of s.ro)r.g=Math.max(r.g,2.6);say('th')}if(s.fl>0)s.fl-=dt;
+ for(const r of s.ro){if(r.w){r.x+=r.vx*dt;if(r.x>400){r.vx*=-1;r.y=120+rnd(s)*190;r.x=399}else if(r.x<-40){r.vx*=-1;r.y=120+rnd(s)*190;r.x=-39}}
+  if(lit(s,r.x,r.y,r.r)){if(r.g<1)say('lit',r.x,r.y);r.g=glow(s)}else r.g=Math.max(0,r.g-dt*(s.fo.some(f=>hyp(f.x-r.x,f.y-r.y)<f.r)?1.9:1))}
+ for(const b of s.bo){b.t-=dt;b.y+=Math.sin(s.t*2+b.x)*.05;if(lit(s,b.x,b.y,has(s.up,'ami')?26:4)){b.l+=dt;if(b.l>.9){b.t=0;s.got.push(1);say('bt',b.x,b.y)}}else b.l=Math.max(0,b.l-dt*.5)}s.bo=s.bo.filter(b=>b.t>0);
+ if(s.horn>0)s.horn-=dt;
+ for(const o of s.sh){if(o.out)continue;
+  if(o.lostT>0&&!o.found){o.lostT-=dt;const a=s.t*.55+o.cx;o.x=o.cx+Math.cos(a)*16;o.y=o.cy+Math.sin(a)*16;o.h=a+Math.PI/2;if(lit(s,o.x,o.y,o.r+3)){o.lit+=dt;if(o.lit>.9){o.found=1;say('fd',o.x,o.y)}}if(o.lostT<=0){o.out=1;miss(s,o,'gone')}continue}
+  const H=Math.atan2(o.gy-o.y,o.gx-o.x);let best=H,bc=1e9,near=0;const see=s.ro.filter(r=>r.g>0&&hyp(r.x-o.x,r.y-o.y)<96+r.r);
+  if(see.length)for(let i=-8;i<=8;i++){const a=H+i*.21,cx=Math.cos(a),cy=Math.sin(a);let c=Math.abs(i)*.21+Math.abs(Math.atan2(Math.sin(a-o.h),Math.cos(a-o.h)))*.45;for(const r of see){const px=r.x+(r.w?r.vx*1.5:0)-o.x,py=r.y-o.y,al=px*cx+py*cy,L=r.r+o.r+5;if(al<=0||al>78+L)continue;const of=Math.abs(px*cy-py*cx);if(of<L)c+=6+(L-of)*.12-al*.03}if(c<bc){bc=c;best=a}}
+  for(const r of see)if(hyp(r.x-o.x,r.y-o.y)<r.r+o.r+11&&Math.cos(Math.atan2(r.y-o.y,r.x-o.x)-o.h)>.45)near=1;
+  const dh=Math.atan2(Math.sin(best-o.h),Math.cos(best-o.h));o.h+=clamp(dh,-1.5*dt,1.5*dt);o.near=near;
+  if(s.horn>0){o.st=1;if(!near){}}else{o.st=0;const v=o.v*(near?.45:1);o.x+=Math.cos(o.h)*v*dt;o.y+=Math.sin(o.h)*v*dt}
+  if(o.sf>0){o.sf-=dt;}else for(const r of s.ro)if(hyp(r.x-o.x,r.y-o.y)<r.r+o.r*.5){if(s.kobu>0){s.kobu--;o.sf=6;r.g=glow(s);say('kobu',o.x,o.y);break}o.out=1;miss(s,o,r.w?'wh':'hit');break}
+  if(!o.out&&hyp(o.x-o.gx,o.y-o.gy)<(o.o?16:20)||o.o&&o.y<-8){if(!o.out){o.out=2;s.ok++;say('ok',o.x,clamp(o.y,14,500),o)}}}
+ s.sh=s.sh.filter(o=>!o.out);
+ if(s.hp<=0)s.end=2;else if(s.n<10&&!s.sh.length&&!s.q.some(q=>q.k!=='bt'))s.end=1}
+function miss(s,o,k){s.hp--;s.lost++;s.ev.push({k,x:o.x,y:o.y,z:o})}
+function horn(s){if(s.hc<=0||s.horn>0||s.end)return 0;s.hc--;s.horn=5;return 1}
+function fire(s){if(s.fc<=0||s.end)return 0;s.fc--;for(const r of s.ro)r.g=glow(s)+2;s.fl=.8;return 1}
+const stars=s=>s.end===1?Math.max(1,s.hp):0,tot=()=>sv.st.reduce((a,b)=>a+(b||0),0),next=()=>{const i=NI.findIndex((_,i)=>!sv.st[i]);return i<0?10:i};
+// ================= 音
+let A=null,M,nz,nt=0,mi=0;function wake(){if(!sv.snd)return;try{if(!A){A=new AudioContext();M=A.createGain();M.gain.value=.5;M.connect(A.destination);nz=A.createBuffer(1,A.sampleRate,A.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}A.resume()}catch{A=null}}
+function tone(ty,a,b,t,d,v,at=.01){const o=A.createOscillator(),n=A.createGain();o.type=ty;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+d);n.gain.setValueAtTime(.0005,t);n.gain.exponentialRampToValueAtTime(v,t+at);n.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(n).connect(M);o.start(t);o.stop(t+d+.03)}
+function hiss(t,d,v,f){const s=A.createBufferSource(),q=A.createBiquadFilter(),n=A.createGain();s.buffer=nz;q.type='lowpass';q.frequency.value=f;n.gain.setValueAtTime(v,t);n.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(q).connect(n).connect(M);s.start(t);s.stop(t+d)}
+const SC=[262,294,349,392,440,523,587,698];
+function sfx(k,x=180){if(!A||!sv.snd||A.state!=='running')return;const t=A.currentTime,n=SC[clamp(x/45|0,0,7)];({lit:()=>tone('sine',n*2,n*2,t,.5,.07),ok:()=>[0,2,4,7].forEach((i,j)=>tone('triangle',SC[i],SC[i],t+j*.09,.5,.16)),hit:()=>{hiss(t,.6,.7,500);tone('triangle',110,45,t,.5,.4)},gone:()=>tone('triangle',220,110,t,.7,.2),wh:()=>{tone('sine',180,320,t,.9,.3,.2);hiss(t,.4,.4,700)},bt:()=>[5,7].forEach((i,j)=>tone('sine',SC[i]*2,SC[i]*2,t+j*.12,.6,.14)),fd:()=>[3,5].forEach((i,j)=>tone('triangle',SC[i],SC[i],t+j*.1,.4,.18)),horn:()=>{tone('sawtooth',98,96,t,2.2,.16,.2);tone('triangle',147,146,t,2.2,.3,.2)},fire:()=>{hiss(t,1.2,.6,1800);tone('sine',300,1400,t,.5,.12)},th:()=>hiss(t+.2,1.6,.5,240),tap:()=>tone('sine',520,560,t,.08,.12),win:()=>[0,2,3,5,7,5,7].forEach((i,j)=>tone('triangle',SC[i],SC[i],t+j*.15,.8,.17)),kobu:()=>{tone('triangle',160,120,t,.2,.35);tone('sine',523,587,t+.15,.4,.15)}})[k]?.()}
+// 波の音と、まばらな音楽
+function amb(){if(!A||!sv.snd||mode!=='play'||A.state!=='running')return;const t=A.currentTime;if(nt<t)nt=t;while(nt<t+.3){if(mi%8===0)hiss(nt,3.2,.05,420);const m=[0,-1,4,-1,5,-1,-1,3,2,-1,-1,4,-1,0,-1,-1][mi%16];if(m>=0&&(mi>>4)%3<2)tone('sine',SC[m],SC[m],nt,1.7,.05,.05);nt+=.42;mi++}}
+// ================= 絵
+const cv=$('c'),g=cv.getContext('2d');let CW=360,CH=500,SCL=1,OX=0,OY=0,S=null,mode='title',tm=0,pop=[],shake=0,DPR=1,wake2=[];
+const ov=(c,x,y,a,b=a,r=0)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,a,b,r,0,TAU);g.fill()},pl=(c,...p)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.fill()},ln=(c,w,...p)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke()};
+function fit(){const q=$('v').getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(!q.width||!q.height)return;CW=q.width;CH=q.height;DPR=d;cv.width=Math.round(CW*d);cv.height=Math.round(CH*d);SCL=Math.min(CW/360,CH/500);OX=(CW-360*SCL)/2;OY=CH-500*SCL}
+new ResizeObserver(()=>{fit();draw()}).observe($('v'));
+function rock(r,i){const v=clamp(r.g/2,0,1);g.save();g.translate(r.x,r.y);
+ if(r.w){g.scale(r.vx>0?1:-1,1);g.globalAlpha=.35+.65*v;ov(v?'#40689a':'#1b3358',0,2,20,11);pl(v?'#40689a':'#1b3358',-16,0,-30,-9,-27,2,-31,9);if(v){ov('#bcd3e6',4,7,13,4);ov('#0b1830',13,1,1.7);ln('#d9f1ff',1.6,4,-11,1,-19);ln('#d9f1ff',1.6,4,-11,9,-18)}g.globalAlpha=1;g.setLineDash([3,4]);ln('#7fa0c8',1,...ring(17,0));g.setLineDash([]);g.restore();return}
+ g.rotate(r.a);const p=[];for(let k=0;k<9;k++){const a=k/9*TAU,q=r.r*(1+.16*Math.sin(k*2.3+i*1.7));p.push(Math.cos(a)*q,Math.sin(a)*q)}
+ if(v){g.globalAlpha=v*.5;ov('#cfeef5',0,0,r.r+5+Math.sin(tm*.05+i)*1.5)}g.globalAlpha=1;pl(v>0?mix('#17294a','#8c7a66',v):'#12233f',...p);g.setLineDash(v?[]:[3,4]);ln(v?'#f7e3b5':'#8fb0d8',v?1.6:1.3,...p,p[0],p[1]);g.setLineDash([]);if(v){g.globalAlpha=v;pl('#b8a488',p[0]*.7,p[1]*.7,p[2]*.75,p[3]*.75,p[4]*.6,p[5]*.6,0,0)}g.restore();
+ if(r.g>0){g.save();g.globalAlpha=.9;g.strokeStyle='#ffd98a';g.lineWidth=2.4;g.beginPath();g.arc(r.x,r.y,r.r+7,-Math.PI/2,-Math.PI/2+TAU*clamp(r.g/glow(S||{up:[]}),0,1));g.stroke();g.restore()}}
+const ring=(r,o)=>{const p=[];for(let k=0;k<=16;k++)p.push(Math.cos(k/16*TAU+o)*r,Math.sin(k/16*TAU+o)*r);return p};
+function mix(a,b,t){const h=(s,i)=>parseInt(s.slice(i,i+2),16);return'rgb('+[1,3,5].map(i=>Math.round(h(a,i)+(h(b,i)-h(a,i))*t)).join(',')+')'}
+function boat(o,big=1){g.save();g.translate(o.x,o.y);if(o.lostT>0&&!o.found){const q=(tm*.02+o.cx)%1;g.globalAlpha=1-q;g.strokeStyle='#ff9f7d';g.lineWidth=1.6;g.beginPath();g.arc(0,0,6+q*24,0,TAU);g.stroke();g.globalAlpha=1;g.fillStyle='#ffb79c';g.font='400 16px "Shippori Antique",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('？',0,0);if(o.lit>0){g.strokeStyle='#ffd98a';g.lineWidth=3;g.beginPath();g.arc(0,0,14,-1.57,-1.57+TAU*o.lit/.9);g.stroke()}g.restore();return}
+ g.rotate(o.h);const z=(o.r+2)/6*big;g.scale(z,z);if(!o.st)for(let i=1;i<4;i++){g.globalAlpha=.3/i;ln('#cfeef5',1.2,-8-i*5,-3-i*1.6,-6-i*5,0,-8-i*5,3+i*1.6)}g.globalAlpha=1;
+ const C={c:['#c86b4a','#f0d7a8'],f:['#4d8f8a','#e7f0d8'],p:['#d94f4f','#fff'],b:['#e8e2d2','#c86b4a']}[o.k];pl(C[0],11,0,5,-5,-9,-4.6,-9,4.6,5,5);pl(C[1],3,-2.8,-6,-2.8,-6,2.8,3,2.8);if(o.k==='p')ln('#d94f4f',1.4,-5,-2,-1.5,0,-5,2);if(o.k==='b')for(let i=0;i<3;i++)ov('#4a3a2a',-4+i*3,0,.9);ov('#ffe9b0',7,0,2);g.restore();
+ g.save();g.globalCompositeOperation='lighter';const q=g.createRadialGradient(o.x,o.y,0,o.x,o.y,17);q.addColorStop(0,'#ffcf7a55');q.addColorStop(1,'#ffcf7a00');g.fillStyle=q;g.fillRect(o.x-17,o.y-17,34,34);g.restore();if(o.near&&!o.st)tx('！',o.x+10,o.y-12,'#ff9f7d',17);if(o.st)tx('待',o.x+12,o.y-12,'#ffd98a',13)}
+function tx(s,x,y,c,z=15,al='center'){g.font=`400 ${z}px "Shippori Antique","Hiragino Sans",sans-serif`;g.textAlign=al;g.textBaseline='middle';g.lineJoin='round';g.lineWidth=4;g.strokeStyle='#081224';g.strokeText(s,x,y);g.fillStyle=c;g.fillText(s,x,y)}
+function sea(s){const y0=-OY/SCL,x0=-OX/SCL,x1=360-x0;const q=g.createLinearGradient(0,y0,0,500);q.addColorStop(0,'#0a1630');q.addColorStop(.6,'#10264a');q.addColorStop(1,'#16365a');g.fillStyle=q;g.fillRect(x0,y0,x1-x0,500-y0);
+ // 海図の等深線
+ g.lineWidth=1;for(let i=0;i<7;i++){g.strokeStyle=`rgba(127,160,200,${.13+i*.015})`;g.beginPath();for(let x=x0;x<=x1+8;x+=8){const y=60+i*66+Math.sin(x*.017+i*1.9)*20+Math.sin(x*.041+i)*8;x===x0?g.moveTo(x,y):g.lineTo(x,y)}g.stroke()}
+ g.fillStyle='rgba(157,180,209,.3)';g.font='400 11px "Klee One",sans-serif';g.textAlign='center';for(let i=0;i<13;i++)g.fillText(8+(i*37)%41,(i*83)%340+10,42+(i*127)%370);
+ for(let i=0;i<20;i++){const x=(i*71+(calm?0:tm*.12))%(x1-x0+20)+x0-10,y=(i*97)%470;ln('rgba(190,220,240,.16)',1.2,x,y,x+5,y-2,x+10,y)}}
+function shore(){pl('#1c2c3a',-300,500,-300,470,-30,466,20,470,46,488,120,492,140,470,220,470,240,492,314,488,340,470,390,466,660,470,660,500);pl('#2f4a42',-300,500,-300,482,-30,478,20,482,40,496,130,498,150,480,210,480,230,498,320,496,340,482,390,478,660,482,660,500);
+ for(const[i,[x,y]]of PT.entries()){ln('#8a6a48',5,x+(i?14:-14),y+30,x,y+4);const c=i?'#7fe0c0':'#ffb06a';for(const d of[-1,1])pl('#d8c9a4',x+d*9-(i?-12:12)-5,y+31,x+d*9-(i?-12:12)-5,y+22,x+d*9-(i?-12:12),y+17,x+d*9-(i?-12:12)+5,y+22,x+d*9-(i?-12:12)+5,y+31);ov(c,x,y,3.2);g.globalAlpha=.25+.12*Math.sin(tm*.06);ov(c,x,y,10);g.globalAlpha=1}}
+function house(){g.save();g.translate(LX,LY);pl('#f4ead2',-9,20,-6,-14,6,-14,9,20);pl('#d94f4f',-8,8,-7,-2,7,-2,8,8);pl('#33486a',-9,-13,9,-13,9,-17,-9,-17);pl('#ffe9b0',-5,-17,5,-17,5,-26,-5,-26);pl('#d94f4f',-7,-26,0,-33,7,-26);g.restore()}
+function beam(s){const{a,d}=s.be,w=wid(s,d),[x,y]=tip(s),R=spot(s);g.save();g.globalCompositeOperation='lighter';let q=g.createRadialGradient(LX,LY-20,4,LX,LY-20,d);q.addColorStop(0,'rgba(255,224,150,.5)');q.addColorStop(.6,'rgba(255,190,90,.2)');q.addColorStop(1,'rgba(255,180,80,.17)');g.fillStyle=q;const X=LX,Y=LY-20,A=Math.atan2(y-Y,x-X)+Math.PI/2;g.beginPath();g.moveTo(X,Y);g.lineTo(x+Math.cos(A)*R,y+Math.sin(A)*R);g.lineTo(x-Math.cos(A)*R,y-Math.sin(A)*R);g.fill();q=g.createRadialGradient(x,y,2,x,y,R+7);q.addColorStop(0,'rgba(255,205,105,.72)');q.addColorStop(.75,'rgba(240,170,70,.42)');q.addColorStop(1,'rgba(255,214,130,0)');g.fillStyle=q;g.beginPath();g.arc(x,y,R+7,0,TAU);g.fill();g.restore()}
+function draw(){const s=S;g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,CW,CH);const sx=shake>0&&!calm?Math.sin(tm*2)*shake*.4:0;g.translate(OX+sx,OY);g.scale(SCL,SCL);sea(s);if(mode==='title'||!s){title();return}
+ s.ro.forEach(rock);for(const b of s.bo){g.save();g.translate(b.x,b.y+Math.sin(tm*.05+b.x)*2);g.rotate(.5);g.globalAlpha=Math.min(1,b.t/3);g.fillStyle='#8fe0b8';g.beginPath();g.roundRect(-4,-5,8,13,3);g.fill();g.fillRect(-1.8,-10,3.6,6);pl('#fff',-2,-2,2,-2,2,5,-2,5);g.restore();if(b.l>0){g.strokeStyle='#8fe0b8';g.lineWidth=3;g.beginPath();g.arc(b.x,b.y,14,-1.57,-1.57+TAU*Math.min(1,b.l/.9));g.stroke()}}
+ shore();beam(s);for(const o of s.sh)boat(o);
+ for(const f of s.fo){const q=g.createRadialGradient(f.x,f.y,8,f.x,f.y,f.r);q.addColorStop(0,'rgba(196,210,226,.5)');q.addColorStop(.7,'rgba(196,210,226,.32)');q.addColorStop(1,'rgba(196,210,226,0)');g.fillStyle=q;g.beginPath();g.arc(f.x,f.y,f.r,0,TAU);g.fill()}
+ house();if(mode==='play'&&down){const[x,y]=s.aim;g.globalAlpha=.7;g.strokeStyle='#fff';g.lineWidth=1.4;g.beginPath();g.arc(x,y,15,0,TAU);g.stroke();g.globalAlpha=1}
+ if(s.horn>0){const q=1-(s.horn%1);g.globalAlpha=1-q;g.strokeStyle='#ffd98a';g.lineWidth=3;g.beginPath();g.arc(LX,LY,q*420,Math.PI,TAU);g.stroke();g.globalAlpha=1}
+ // これから出る舟の知らせ
+ for(const q of s.q)if(q.t-s.t<2.5&&q.k!=='bt'){tx(q.o?'出港':'沖に舟',q.o?LX:180,q.o?430:-OY/SCL+64,'#9db4d1',13);break}
+ if(s.fl>0&&!calm){g.globalAlpha=Math.min(.35,s.fl*.5);g.fillStyle='#e8f1ff';g.fillRect(-OX/SCL,-OY/SCL,CW/SCL,CH/SCL);g.globalAlpha=1}
+ pop=pop.filter(p=>p.t-->0);for(const p of pop){g.globalAlpha=Math.min(1,p.t/18);const w=(g.font='400 16px "Shippori Antique",sans-serif',g.measureText(p.s).width/2);tx(p.s,clamp(p.x,w+6,354-w),p.y-(calm?0:(70-p.t)*.35),p.c,16);g.globalAlpha=1}}
+function title(){const T=tm*.006,s={be:{a:-Math.PI/2+Math.sin(T*2)*.75,d:380},up:['sin'],ro:[]};const R=title.r||=(()=>{const q={sd:909};return rocks(q,9)})();S=null;for(const[i,r]of R.entries()){const l=lit(s,r.x,r.y,r.r);r.g=l?6:Math.max(0,r.g-.03);rock(r,i)}shore();beam(s);boat({x:110+Math.sin(T)*8,y:120+T*3%60,h:1.2,k:'c',r:9});boat({x:262,y:190+Math.sin(T)*10,h:1.7,k:'p',r:8});house()}
+// ================= 画面
+const say=(t,n=230)=>{$('m').textContent=t;msgT=n};let msgT=0,down=0,hs='';
+function hud(){const s=S,x=[s.n<10?`第${s.n+1}夜`:'長い夜',s.n<10?NI[s.n].t:`最高 ${sv.ex}`,s.n<10?`${s.ok}／${s.tot}`:s.ok,'●'.repeat(Math.max(0,s.hp))+'○'.repeat(3-Math.max(0,s.hp)),s.hc,s.fc,s.horn>0].join('|');if(x===hs)return;hs=x;$('h0').textContent=s.n<10?`第${s.n+1}夜`:'長い夜';$('h1').textContent=s.n<10?NI[s.n].t:`最高 ${sv.ex}`;$('h2').textContent=s.n<10?`${s.ok}／${s.tot}`:s.ok;$('h3').textContent='●'.repeat(Math.max(0,s.hp))+'○'.repeat(3-Math.max(0,s.hp));$('bh').disabled=s.hc<=0||s.horn>0;$('bf').disabled=s.fc<=0;$('bh').lastChild.textContent=`舟を5秒とめる ${s.hc}回`;$('bf').lastChild.textContent=`岩を全部照らす ${s.fc}回`}
+const o=$('o');function show(h,cl=''){o.className=cl;o.innerHTML='<div>'+h+'</div>';o.hidden=false;o.scrollTop=0;$('m').textContent=''}
+const on=(q,f)=>o.querySelectorAll(q).forEach(b=>b.onclick=()=>{wake();sfx('tap');f(b)});
+const star=n=>'★'.repeat(n)+'<s>'+'★'.repeat(3-n)+'</s>';
+function home(){mode='title';document.body.className='x';fit();const n=next();show(`<h1>灯台守の夜</h1><p>光をあてた岩は、しばらく舟から見えます。暗い海の舟を、港まで導いてください。</p><button class="g" data-a="go">${n>9?'長い夜へ':tot()?`第${n+1}夜へ`:'灯をともす'}</button><div class="w"><button class="n" data-a="ni">夜をえらぶ</button><button class="n" data-a="lt">拾った手紙 ${sv.lt.length}／20</button><button class="n" data-a="how">遊び方</button><button class="n" data-a="snd">音：${sv.snd?'あり':'なし'}</button></div>`,'ti');
+ on('[data-a]',b=>({go:()=>tot()||sv.how?pre(n):how(()=>pre(0)),ni:nights,lt:letters,how:()=>how(home),snd:()=>{sv.snd=sv.snd?0:1;keep();if(sv.snd)wake();home()}})[b.dataset.a]())}
+function how(f){sv.how=1;keep();show(`<h2>遊び方</h2><ul><li>海に指をおくと、光の丸がそこへ動きます。</li><li>光があたった岩は、まわりの<b style="color:var(--hi)">金色の輪</b>が消えるまで、舟から見えます。舟は、見えている岩だけを自分でよけます。</li><li>点線の岩は、舟から見えていません。舟の行く先にある岩を、先に照らしましょう。</li><li>困ったら<b style="color:var(--hi)">霧笛</b>で舟をとめ、<b style="color:var(--hi)">花火</b>で岩を全部照らせます。</li><li>緑の瓶を照らしつづけると、手紙が拾えます。</li><li>ひと晩に舟を3せき失うと、やり直しです。</li></ul><button class="g">わかった</button>`);on('.g',f)}
+function nights(){const n=next();show(`<h2>夜をえらぶ</h2><div class="ns">${NI.map((x,i)=>`<button data-n="${i}" class="${i===n?'now':''}" ${i>n?'disabled':''}>第${i+1}夜${i>n?'':'　'+x.t}<i>${sv.st[i]?star(sv.st[i]):i>n?'まだ':'―'}</i></button>`).join('')}</div><button class="n" data-n="10" ${sv.st[3]?'':'disabled'} style="min-height:60px">長い夜　${sv.st[3]?`終わりのない夜。最高 ${sv.ex}せき`:'第4夜を終えると開きます'}</button>${sv.up.length?`<p style="margin-top:14px">灯台のそなえ：${[...new Set(sv.up)].map(k=>UP[k][0]+(has(sv.up,k)>1?'×2':'')).join('、')}</p>`:''}<button class="n" data-b>もどる</button>`);on('[data-n]',b=>pre(+b.dataset.n));on('[data-b]',home)}
+function letters(){show(`<h2>拾った手紙</h2>${LT.map((x,i)=>sv.lt.includes(i)?`<div class="lt">${x}</div>`:'').join('')}${sv.lt.length<20?`<div class="lt no">まだ海の上に ${20-sv.lt.length}通。第2夜から、緑の瓶が流れてきます。</div>`:'<p>ぜんぶ拾いました。返事は、ひかりで。</p>'}<button class="g">もどる</button>`);on('.g',home)}
+const NEW={1:'港が東西にあります。舟はちかい岩から順に当たります。',2:'赤い郵便船は、ほかの舟の1.5倍の速さです。',3:'霧の中の岩は、輪が早く消えます。',4:'港から出ていく舟もいます。',5:'くじらは動きます。照らすとよけてもらえます。',6:'「？」の輪に光をあてて、迷い舟を見つけましょう。',7:'雷が、ときどき岩を見せてくれます。風で光は少し重くなります。',8:'舟が続けて来ます。霧笛の使いどころです。',9:'大きな客船は、せまい所を通れません。早めに照らしましょう。',10:'舟はだんだん増えます。3せき失うまでに、何せき導けるでしょうか。'};
+function pre(n){show(`<h2>${n<10?`第${n+1}夜　${NI[n].t}`:'長い夜'}</h2>${n<10?`<p class="lg">${NI[n].l}</p>`:''}${NEW[n]?`<p>${NEW[n]}</p>`:''}<button class="g">灯をともす</button><button class="n">もどる</button>`);on('.g',()=>begin(n));on('.n',home)}
+function begin(n,seed){S=newNight(n,sv.up,n>9?(seed||Date.now()%1e9):undefined);mode='play';document.body.className='';o.hidden=true;hs='';pop=[];down=0;fit();hud();say(n===0?'舟の行く先の岩に、指で光をあてましょう':n<10?NI[n].t:'長い夜がはじまる',n?170:420)}
+function done(){const s=S,n=s.n;mode='end';const nl=[];for(let i=0;i<s.got.length;i++){const l=LT.map((_,i)=>i).filter(i=>!sv.lt.includes(i));if(!l.length)break;const k=l[0];sv.lt.push(k);nl.push(k)}
+ const L=nl.map(i=>`<div class="lt">${LT[i]}</div>`).join('');
+ if(n>9){const b=s.ok>sv.ex;if(b)sv.ex=s.ok;keep();sfx(b?'win':'gone');show(`<h2>夜が明けた</h2><p>導いた舟</p><p class="st">${s.ok}せき</p><p>${b?'いままでで、いちばん多い夜でした。':`最高は${sv.ex}せき。${s.ok&&sv.ex-s.ok<5?'あと少しでした。':''}`}</p>${L}<button class="g">もう一晩</button><button class="n">灯台へもどる</button>`);on('.g',()=>begin(10));on('.n',home);return}
+ if(s.end===2){keep();sfx('gone');show(`<h2>灯が消えた</h2><p>舟は、近くの漁師たちが引いてくれました。みんな無事です。</p><p>${s.ok}せきは港に着きました。光を先まわりさせると、舟は早めによけられます。</p>${L}<button class="g">もう一度、灯をともす</button><button class="n">灯台へもどる</button>`);on('.g',()=>begin(n));on('.n',home);return}
+ const q=stars(s),first=!sv.st[n],old=sv.st[n]||0;sv.st[n]=Math.max(old,q);const pick=first?offer(n):null;sv.pk=pick;keep();sfx('win');const go=()=>pick&&pick.length?gift():n===9&&first?ending():nights();
+ show(`<h2>第${n+1}夜が明けた</h2><p class="st">${star(q)}</p><p>${s.tot}せきのうち${s.ok}せきが、無事に進みました。${q===3?'ひとつも失わない、みごとな夜でした。':'一せきも失わないと、★が3つになります。'}</p>${L}<button class="g">${pick&&pick.length?'お礼をえらぶ':'つぎへ'}</button><button class="n">この夜をもう一度</button>`);on('.g',go);on('.n',()=>pick&&pick.length?gift(()=>pre(n)):pre(n))}
+function offer(n){const a=Object.keys(UP).filter(k=>has(sv.up,k)<UP[k][2]),q={sd:n*331+77},r=[];while(r.length<3&&a.length)r.push(a.splice(rnd(q)*a.length|0,1)[0]);return r}
+function gift(f){show(`<h2>港からのお礼</h2><p>ひとつえらぶと、これからずっと使えます。</p>${sv.pk.map(k=>`<button class="c" data-k="${k}"><b>${UP[k][0]}</b><small>${UP[k][1]}</small></button>`).join('')}`);on('.c',b=>{sv.up.push(b.dataset.k);sv.pk=null;keep();f?f():next()===10&&!sv.end?ending():next()<10?pre(next()):nights()})}
+function ending(){sv.end=1;keep();sfx('win');show(`<h2>朝</h2><p class="lg">客船が桟橋に着くと、いちばん先に女の子が降りてきて、灯台の階段を数えはじめた。「百二十一段！」と上から声がした。</p><p class="lg">そのうしろから、前の灯台守がゆっくり降りてきた。鍵束のことを言おうとすると、首をふって、海のほうを指さした。</p><p class="lg">「ゆうべ、甲板から見ていたよ。いい字を書くじゃないか」</p><p class="lg">海の上には、もう光のいらない朝が来ていた。わたしは灯を消して、三人分の湯をわかした。</p><p>おしまい。★は${tot()}／30。長い夜と、まだ拾っていない手紙が待っています。</p><button class="g">灯台へもどる</button>`);on('.g',home)}
+function pause(){if(mode!=='play')return;mode='pause';show(`<h2>ひと休み</h2><button class="g">つづける</button><button class="n" data-r>この夜をはじめから</button><button class="n" data-s>音：${sv.snd?'あり':'なし'}</button><button class="n" data-h>灯台へもどる</button>`);on('.g',()=>{mode='play';o.hidden=true});on('[data-r]',()=>begin(S.n));on('[data-s]',b=>{sv.snd=sv.snd?0:1;keep();if(sv.snd)wake();b.textContent='音：'+(sv.snd?'あり':'なし')});on('[data-h]',home)}
+$('ps').onclick=pause;document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();A?.suspend()}});
+const doH=()=>{if(mode==='play'&&horn(S)){sfx('horn');say('霧笛。舟が待っています',120)}},doF=()=>{if(mode==='play'&&fire(S)){sfx('fire');say('花火で、岩が見えています',120)}};
+$('bh').onclick=()=>{wake();doH()};$('bf').onclick=()=>{wake();doF()};
+const aim=e=>{const q=cv.getBoundingClientRect();if(S)S.aim=[(e.clientX-q.left-OX)/SCL,Math.min(LY-6,(e.clientY-q.top-OY)/SCL)]};
+$('v').onpointerdown=e=>{if(mode!=='play')return;wake();down=1;try{$('v').setPointerCapture(e.pointerId)}catch{}aim(e)};$('v').onpointermove=e=>{if(mode==='play'&&(down||e.pointerType==='mouse'))aim(e)};$('v').onpointerup=$('v').onpointercancel=()=>down=0;
+addEventListener('keydown',e=>{if(e.key==='Escape')mode==='play'?pause():mode==='pause'&&o.querySelector('.g').click();if(mode!=='play')return;if(e.key==='1'||e.key==='z')doH();if(e.key==='2'||e.key==='x')doF()});
+function events(){for(const e of S.ev){sfx(e.k,e.x);const P=(s,c)=>pop.push({s,c,x:e.x,y:e.y-14,t:90});if(e.k==='ok')P(e.z.o?'いってきます':['着いた','ありがとう','ただいま'][S.ok%3],'#7fe0c0');if(e.k==='hit'){P('座礁！','#ff9f7d');shake=14}if(e.k==='wh'){P('くじらだ！','#ff9f7d');shake=14}if(e.k==='gone')P('流されてしまった','#ff9f7d');if(e.k==='bt')P('手紙だ','#8fe0b8');if(e.k==='fd')P('見つけた','#7fe0c0');if(e.k==='kobu')P('当て布で助かった','#ffd98a')}S.ev=[]}
+let last=0,acc=0,et=0;function loop(t){requestAnimationFrame(loop);const dt=Math.min(.1,(t-last)/1000||0);last=t;if(document.hidden)return;acc+=dt;let n=0;while(acc>=1/60){acc-=1/60;tm++;if(shake>0)shake--;if(mode==='play'){step(S,1/60);if(msgT>0&&--msgT===0)$('m').textContent='';if(S.ev.length)events();if(S.end){if(!et)et=70;if(--et<=1){et=0;done();break}}}n=1}if(n&&(mode==='play'||mode==='title')){if(mode==='play')hud();amb();draw()}}
+// 終わりの間合いのあいだも、時間は進めない（step は end で止まる）
+self.TD={newNight,step,horn,fire,stars,NI,SH,LX,LY,seg,lit,glow,PT,has,UP,get S(){return S},get sv(){return sv},get mode(){return mode},begin,home,done,ending};
+// お礼をえらばずに閉じた人には、もう一度見せる
+if(sv.pk&&sv.pk.length)gift();else home();requestAnimationFrame(loop)}
+</script></body></html>

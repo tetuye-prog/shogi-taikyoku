@@ -366,6 +366,8 @@ async def main():
   await g.tap('#t9');assert not await g.is_visible('#tsm') and (await S())['mv']==live['mv'];await fixed('詰将棋のあと')
   await g.tap('#rk');assert '詰将棋の早解き（最高 7問）' in await g.inner_text('#sta');await g.tap('#tsb');assert await g.is_visible('#tsi');await g.tap('#t9')
   await g.evaluate("localStorage.setItem('shogi-tsume','{oops')");await topen();await g.tap('#t9');print('詰将棋の早解き OK')
+  # ---- 間違えた手の復習
+  await __import__('ui_review').run(g)
   await start('0')
   await fixed('時計なし')
   print('エラー',er);assert not er;await b.close()

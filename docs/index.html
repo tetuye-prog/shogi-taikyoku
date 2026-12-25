@@ -48,12 +48,14 @@ header{display:flex;align-items:center;gap:8px;padding:2px 4px 8px}h1{font-size:
 </style>
 <main><section id="play">
 <header><h1>将棋対局</h1><button id="rk" aria-label="成績と段級位">成績<br><b id="rkn">10級</b></button><button id="snd" aria-pressed="true">駒音<br>入</button><button id="hmb" aria-pressed="false">ヒントモード<br>切</button><button id="new" class="go">新しい対局</button></header>
+<div id="qh"></div>
 <div class="dai" id="h1"></div>
 <div id="wrap"><svg id="bd" viewBox="0 0 960 1030" role="group" aria-label="将棋盤"></svg><div id="pro" role="dialog" aria-label="成りますか"></div><div id="shp" role="status" hidden></div><div id="paus" hidden><b>一時停止中</b><p>時計は止まっています。</p><button id="go" class="go">再開する</button></div></div>
 <div class="dai" id="h0"></div>
 <div id="info"><p id="msg" role="status">準備しています…</p><div id="hp" hidden></div></div>
 <div id="tip" role="region" aria-label="ヒントの理由" hidden><button id="tipx">閉じる</button><b id="tiph"></b><p id="tipt"></p><p id="tipl" class="note"></p></div>
 <div class="row"><button id="undo">待った</button><button id="hint">ヒント</button><button id="open">棋譜</button><button id="res">投了</button></div>
+<div id="qr"></div>
 </section>
 <style>
 #rec{background:var(--deep);border-radius:10px;padding:16px;align-self:start}
@@ -80,7 +82,7 @@ label{display:block;margin:12px 0 4px;font-size:14px;color:var(--dim)}dialog sel
 @media (prefers-reduced-motion:reduce){.fall{display:none}}
 /* 成績・終局のまとめ */
 #nws ul{margin:4px 0 0;padding-left:1.2em;font-size:15px}#nws li{margin:6px 0}#nws h3{font-size:13px;font-weight:500;color:var(--dim);margin:16px 0 0}#nws #nx{width:100%;margin-top:16px}
-#sta,#fin,#nws,#zuk,#gms{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}#sta h2{margin:0}#sta h3{font-size:15px;margin:18px 0 4px}
+#sta,#fin,#nws,#zuk,#gms,#fuk{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}#sta h2{margin:0}#sta h3{font-size:15px;margin:18px 0 4px}
 .top{position:sticky;top:-20px;display:flex;align-items:center;justify-content:space-between;background:var(--deep);margin:-20px -20px 8px;padding:14px 20px 8px;z-index:1}.top button{background:var(--bg)}
 .big{font:400 40px/1.2 var(--koma);color:#ffd98a}.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--red);border-radius:6px}
 #sta table{width:100%;border-collapse:collapse;font-size:14px}#sta td,#sta th{padding:6px 2px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}#sta td:first-child,#sta th:first-child{text-align:left;white-space:normal}#sta th{font-size:12px;color:var(--dim);font-weight:500}
@@ -88,13 +90,18 @@ label{display:block;margin:12px 0 4px;font-size:14px;color:var(--dim)}dialog sel
 #zuk{min-height:min(560px,calc(100dvh - 24px))}#zuk h2{margin:0}#zuk h3{font-size:15px;margin:16px 0 6px;display:flex;justify-content:space-between}#zuk h3 span{font-weight:500;color:var(--dim)}#zuk p{margin:8px 0;font-size:15px}#zuk .note{font-size:13px}#zuk .set{width:100%;background:var(--bg);margin-top:16px}
 .zg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.zg button{background:none;padding:6px 8px;text-align:left;min-height:56px;font-size:15px;line-height:1.3;color:var(--dim)}.zg button.got{background:var(--bg);color:var(--ink);border-color:#c98f4a;font-weight:700}.zg small{display:block;font-size:12px;font-weight:500;margin-top:2px;color:var(--dim)}.zg .got small{color:#ffd98a}
 #zuk svg{display:block;width:100%;border-radius:4px}#zd .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}#zd .three button{padding:0 4px}#zd .three button:not(.go){background:var(--bg)}
-#fin{text-align:center}#fin p{margin:8px 0;font-size:15px}#fin .note{font-size:13px}#fin .bar{text-align:left}#fin .two{margin-top:16px}#fin #f3{width:100%;margin-top:8px;background:none}
+#fin{text-align:center}#fin p{margin:8px 0;font-size:15px}#fin .note{font-size:13px}#fin .bar{text-align:left}#fin .two{margin-top:16px}#fin .sub{margin-top:8px}#fin .sub button{background:none;padding:0 4px;font-size:15px}#fin .one{grid-template-columns:1fr}
 /* 過去の対局：一覧と、1局を見ているときの欄 */
 #gms{height:calc(100dvh - 24px);max-height:720px}#gms h2{margin:0}#gmf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:4px 0 10px}#gmf button{padding:0 2px;font-size:14px;background:none}#gmf .on{background:#1f7a8c;border-color:#7fd0df;color:#fff;font-weight:700}
 .gm{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;min-height:60px;margin-bottom:8px;padding:6px 10px;text-align:left;background:var(--bg);line-height:1.35}.gm i{font:400 18px var(--koma);text-align:center;border-radius:6px;padding:5px 0;background:var(--line);color:#fff}.gm .w0{background:#b3200c}.gm b{display:block;font-size:15px}.gm small{display:block;font-size:13px;color:var(--dim)}.gm em{font-style:normal;color:#ffd98a;font-size:20px}
 #vw{margin:4px 0 6px;font-size:14px;line-height:1.45}#vw[hidden],#vwb[hidden]{display:none}#vw b{color:#ffd98a}#vwb{margin-top:8px}.vw #close{display:block}.vw .nav{grid-template-columns:repeat(5,minmax(0,1fr))}.vw #vwn{display:block}#vwn{display:none}
 .up .big{font-size:60px;animation:stamp .5s cubic-bezier(.2,1.6,.4,1) both}.up .bar i{animation:fill .8s .3s ease-out both}@keyframes stamp{from{transform:scale(2.6);opacity:0}}@keyframes fill{from{width:0}}
 #fin .got{display:inline-block;background:var(--red);color:#fff;font-weight:700;border-radius:8px;padding:2px 14px}
+/* 間違えた手の復習：一覧の窓と、盤で解いているときの見出し・ボタン */
+#fuk h2{margin:0}#fuk h3{font-size:15px;margin:20px 0 4px}#fuk p{margin:8px 0;font-size:15px}#fuk .note{font-size:13px}#fuk .wide{width:100%;min-height:52px;margin-top:8px}#fuk .wide:not(.go){background:var(--bg)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.trio div{background:var(--bg);border-radius:8px;padding:6px 4px;text-align:center;font-size:13px;color:var(--dim)}.trio b{display:block;font:400 26px/1.2 var(--koma);color:#ffd98a}
+#qh,#qr{display:none}.qz #qh{display:flex;align-items:center;gap:10px;height:44px;margin:2px 4px 8px;white-space:nowrap}#qh b{font:400 25px/1 var(--koma);color:#ffe9b0}#qh span{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}#qh small{margin-left:auto;font-size:13px;line-height:1.35;text-align:right;color:var(--dim)}
+.qz #qr{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}#qr button{padding:0 4px}.qz #play>header,.qz #play>.row,.qz #rec{display:none}
 /* 詰将棋の早解き */
 #tsm{width:min(480px,100vw);max-width:none;height:100dvh;max-height:none;border-radius:0;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));overflow:hidden;background:var(--bg)}#tsm p{margin:0}
 #tsi{height:100%;overflow-y:auto;overscroll-behavior:contain;padding:6px 8px}#tsi h2{margin:0 0 12px}#tsi p{margin:8px 0;font-size:15px}#tsi .note{font-size:13px}#tsi h3{font-size:15px;margin:20px 0 6px}#tsi .wide{width:100%;margin-top:12px;min-height:52px}#tsi .four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#tsi .four button{padding:0 2px}
@@ -131,7 +138,7 @@ main{height:100%;padding-block:8px max(8px,env(safe-area-inset-bottom));display:
 <p class="note" id="vwn">「ここから指す」は、見ている局面から同じ相手と指します（段級位には入りません）。</p><p class="note">対局はこのブラウザに自動保存されます。千日手は判定しますが、持将棋（入玉宣言）には対応していません。</p>
 </section></main>
 <dialog id="dlg"><h2>新しい対局</h2>
-<label for="md">モード</label><select id="md"><option value="0">通常対局</option><option value="1">終盤の寄せ合い</option><option value="2">詰将棋の早解き</option></select>
+<label for="md">モード</label><select id="md"><option value="0">通常対局</option><option value="1">終盤の寄せ合い</option><option value="2">詰将棋の早解き</option><option value="3">間違えた手の復習</option></select>
 <div id="mlv"><label for="lv">相手の強さ</label><select id="lv"></select></div>
 <div id="m0"><label for="sd">あなたの手番</label><select id="sd"><option value="0">先手（駒落ちは下手）</option><option value="1">後手（駒落ちは上手）</option><option value="2">振り駒</option></select>
 <div class="pair"><div><label for="hc">手合割</label><select id="hc"><option>平手</option><option>香落ち</option><option>角落ち</option><option>飛車落ち</option><option>二枚落ち</option><option>四枚落ち</option></select></div><div><label for="tm">持ち時間</label><select id="tm"><option value="0">なし</option><option value="1">10分切れ負け</option><option value="2">3分切れ負け</option><option value="3">1手10秒</option></select></div></div>
@@ -147,9 +154,10 @@ main{height:100%;padding-block:8px max(8px,env(safe-area-inset-bottom));display:
 <div class="dai" id="th"></div><p id="tm2" role="status"></p><div id="tr"></div></div></dialog>
 <dialog id="zuk" aria-label="囲い・戦法の図鑑"></dialog>
 <dialog id="gms" aria-label="過去の対局"></dialog>
+<dialog id="fuk" aria-label="間違えた手の復習"></dialog>
 <dialog id="win" aria-label="あなたの勝ち"><div id="ray"></div><div id="wf"></div><div id="wk" aria-hidden="true"></div><div id="wt">あなたの勝ち！</div><p id="ws"></p><p id="wn">画面を押すと進みます</p></dialog>
 <dialog id="nws" aria-label="更新のお知らせ"><h2>新しくなったところ</h2><div id="nwt"></div><button id="nx" class="go">閉じる</button></dialog>
-<dialog id="fin" aria-label="対局の結果"><div id="fint"></div><div class="two"><button id="f1">盤を見る</button><button id="f2" class="go">もう一局</button></div><button id="f3">成績を見る</button></dialog>
+<dialog id="fin" aria-label="対局の結果"><div id="fint"></div><div class="two"><button id="f1">盤を見る</button><button id="f2" class="go">もう一局</button></div><div class="two sub"><button id="f3">成績を見る</button><button id="f4">この対局を復習</button></div></dialog>
 <script src="engine.js"></script>
 <script src="strategies.js"></script>
 <script src="explain.js"></script>
@@ -158,6 +166,7 @@ main{height:100%;padding-block:8px max(8px,env(safe-area-inset-bottom));display:
 <script src="record.js"></script>
 <script src="shapes.js"></script>
 <script src="games.js"></script>
+<script src="review.js"></script>
 <script src="news.js"></script>
 <script>
 {
@@ -179,7 +188,7 @@ const keep=()=>{try{localStorage.setItem('shogi-set',JSON.stringify(SET))}catch{
 const TM=[null,['10分切れ負け',6e5,0],['3分切れ負け',18e4,0],['1手10秒',1e4,1]];
 let paused=false,tickAt=0,savedAt=0;
 const cell=s=>((s/11|0)-2)*9+s%11-1,to=m=>cell(m&255),drop=m=>(m>>8&255)>=200?(m>>8&255)-200:0,fr=m=>cell(m>>8&255),pro=m=>m>>16&1;
-function start0(h){if(S.sp)return[...S.sp].map(c=>parseInt(c,32)).reduce((b,v,i)=>(b[i<81?i:i<88?i+1:i+2]=v,b),Array(98).fill(0));const b=Array(98).fill(0),k=[2,3,4,5,8,5,4,3,2];k.forEach((t,i)=>{b[i]=t|16;b[18+i]=17;b[54+i]=1;b[72+i]=t});b[10]=23;b[16]=22;b[64]=6;b[70]=7;HC[h].forEach(i=>b[i]=0);if(HC[h].length)b[97]=1;return b}
+function start0(h,g=S){if(g.sp)return[...g.sp].map(c=>parseInt(c,32)).reduce((b,v,i)=>(b[i<81?i:i<88?i+1:i+2]=v,b),Array(98).fill(0));const b=Array(98).fill(0),k=[2,3,4,5,8,5,4,3,2];k.forEach((t,i)=>{b[i]=t|16;b[18+i]=17;b[54+i]=1;b[72+i]=t});b[10]=23;b[16]=22;b[64]=6;b[70]=7;HC[h].forEach(i=>b[i]=0);if(HC[h].length)b[97]=1;return b}
 function goto(n){B.set(start0(S.hc));E.setpos();for(let i=0;i<n;i++)E.play(S.mv[i])}
 function read(){E.getpos();return{b:[...B.slice(0,81)],h:[[...B.slice(81,89)],[...B.slice(89,97)]],s:B[97]}}
 function lmoves(){const n=E.moves();return[...O.slice(0,n)]}
@@ -205,7 +214,7 @@ function draw(){
  goto(cur);P=read();legal=lmoves();const chk=E.check(),f=S.me,live=cur===S.mv.length&&!S.over&&!paused&&!busy&&P.s===f,last=S.mv[cur-1];
  const xy=i=>{const j=f?80-i:i;return[30+(j%9)*100+50,30+(j/9|0)*108+54]};
  const tg=new Set(sel==null?[]:legal.filter(m=>sel>=100?drop(m)===sel-100:!drop(m)&&fr(m)===sel).map(to));
- if(HM&&(HM.g!==S||HM.k!==S.mv.join())||S.over)cstop();const cd=cand(),hs=cd?cd.c:[];
+ if(HM&&(HM.g!==S||HM.k!==S.mv.join())||S.over)cstop();const cd=cand(),hon=SET.hm&&!S.qz,hs=cd?cd.c:[];
  let h='<defs><linearGradient id="g" x1="0" x2="1" y2=".25"><stop stop-color="#f2cd80"/><stop offset="1" stop-color="#dfab54"/></linearGradient></defs><rect width="960" height="1030" fill="url(#g)"/>';
  for(let i=0;i<7;i++)h+=`<path d="M0 ${70+i*150}C300 ${30+i*150} 600 ${120+i*150} 960 ${60+i*150}" fill="none" stroke="#b97a2c" stroke-opacity=".22" stroke-width="${3+i%3*2}"/>`;
  const box=(i,c)=>{const[x,y]=xy(i);h+=`<rect x="${x-50}" y="${y-54}" width="100" height="108" fill="${c}"/>`};
@@ -222,8 +231,8 @@ function draw(){
  $('bd').innerHTML=h;
  for(const pos of[0,1]){const c=pos?1-f:f,el=$('h'+pos),lv=LV[S.lv][0].replace(/（.*/,'');el.innerHTML=(T()?`<button class="clk" aria-label="${c===S.me?'あなた':'相手'}の残り時間。押すと一時停止">${mark(c)}${c===S.me?'あなた':lv}<span id="k${c}"></span></button>`:`<b>${mark(c)}${c===S.me?'あなた':'相手<br>'+lv}</b>`)+[7,6,5,4,3,2,1].filter(t=>P.h[c][t]).map(t=>`<button data-t="${t}" ${c===f&&live?'':'disabled style="opacity:1"'} class="${c===f&&sel===100+t?'on':''}" aria-label="持ち駒 ${NM[t]} ${P.h[c][t]}枚">${icon(t)}${P.h[c][t]>1?`<i>${P.h[c][t]}</i>`:''}</button>`).join('')}
  $('undo').disabled=!!HOLD||S.mv.length<(P0()===f?2:1)+0||cur<S.mv.length||paused;$('hint').disabled=!live;$('res').disabled=!!S.over||paused||cur<S.mv.length;$('ana').disabled=S.mv.length<2||!!T()&&!S.over;$('paus').hidden=!paused;clocks();
- const eo=!!S.sp&&!!S.over&&cur===S.mv.length;$('hint').textContent=eo?'もう一度':'ヒント';$('res').textContent=eo?'次の局面':'投了';if(eo)$('hint').disabled=$('res').disabled=false;else if(SET.hm){$('hint').textContent='詳しく';$('hint').disabled=!hs.length}
- document.body.classList.toggle('hm',!!SET.hm);panel();
+ const eo=!!S.sp&&!!S.over&&cur===S.mv.length;$('hint').textContent=eo?'もう一度':'ヒント';$('res').textContent=eo?'次の局面':'投了';if(eo)$('hint').disabled=$('res').disabled=false;else if(hon){$('hint').textContent='詳しく';$('hint').disabled=!hs.length}
+ document.body.classList.toggle('hm',!!hon);panel();
  $('ana').textContent=A&&A.run?'解析を中止':A&&HOLD?'解析し直す':'棋譜解析';$('b0').disabled=$('b1').disabled=!cur;$('b2').disabled=$('b3').disabled=cur>=S.mv.length;$('from').disabled=cur>=S.mv.length&&!S.over||!legal.length||!!(A&&A.run);
  anim=false}
 const P0=()=>!S.sp&&HC[S.hc].length?1:0;
@@ -288,7 +297,7 @@ function push(m){if(T()){(S.tu||=[])[S.mv.length]=Math.round(S.el||0);S.el=0}S.m
 async function next(){goto(S.mv.length);const s=read().s;if(S.over||paused||s===S.me){busy=false;ui();say(turn());coach();return}
  const tc=T();if(tc&&wait)halt();busy=true;ui();say(turn());const left=tc?rem(s):1e9,st=STRATEGIES.find(x=>x.name===S.sty),l=LV[S.lv],t=Date.now(),g=S,k=wid+1,r=await ask(S.mv.length,[tc&&!tc[2]?Math.max(50,Math.min(l[1],left/30|0)):l[1],l[2],l[3],st?5:+S.sty||0,l[4]],st?.t);await new Promise(f=>setTimeout(f,Math.max(0,Math.min(450,left/30)-Date.now()+t)));
  if(g!==S||k!==wid||!busy)return;tick();if(!busy)return;busy=false;push(r.m);if(S.over)untip();ui();say(turn());coach()}
-function me(m){tick();if(!can())return;if(m!==tipm)untip();else tipm=-1;if(HM&&HM.c.length){LH=HM;LH.m=m;LH.n=S.mv.length;LH.nm=bare(names(LH.n,[m])[0]);LH.tap=0;HM=null}push(m);next()}
+function me(m){tick();if(!can())return;if(S.qz){qplay(m);return}if(m!==tipm)untip();else tipm=-1;if(HM&&HM.c.length){LH=HM;LH.m=m;LH.n=S.mv.length;LH.nm=bare(names(LH.n,[m])[0]);LH.tap=0;HM=null}push(m);next()}
 function pick(ms){if(ms.length===1)return me(ms[0]);const p=P.b[fr(ms[0])]&15;$('pro').innerHTML=`<button data-m="${ms.find(pro)}">${icon(p+8)}成る</button><button data-m="${ms.find(m=>!pro(m))}">${icon(p)}成らない</button>`;$('pro').className='on';$('pro').firstChild.focus()}
 const can=()=>cur===S.mv.length&&!S.over&&!paused&&!busy&&P.s===S.me;
 $('bd').onclick=e=>{const d=e.target.dataset.i;if(d==null)return;const i=+d;if(!can()){if(cur<S.mv.length)say('過去の局面です。「最後」で戻るか「ここから指す」を押してください。');return}
@@ -327,12 +336,12 @@ $('hint').onclick=async()=>{if(eov()){halt();S.mv=[];S.over=null;cur=0;sel=null;
 // HM={g,k 局面の目印, c:[{m,s,pv,nm,line,why,flow}], sel}
 let HM=null,LH=null,HW=null,hw=null,hid=0;
 // いま出しておくヒント。LH には指した手 m、その手数 n、名前 nm が入る
-function cand(){if(!SET.hm||S.over||cur!==S.mv.length)return null;if(HM&&HM.c.length)return HM;const d=LH&&LH.g===S?S.mv.length-LH.n:0;return(d===1||d===2)&&S.mv[LH.n]===LH.m?LH:null}
+function cand(){if(!SET.hm||S.qz||S.over||cur!==S.mv.length)return null;if(HM&&HM.c.length)return HM;const d=LH&&LH.g===S?S.mv.length-LH.n:0;return(d===1||d===2)&&S.mv[LH.n]===LH.m?LH:null}
 function cstop(){HM=LH=null;hstop()}
 function hstop(){if(hw){hw=null;HW.terminate();HW=null}}
 function hask(n,a,shape,x){if(S.sp)a[3]=-1;if(!HW){HW=new Worker(wurl);HW.onmessage=v=>{if(hw&&v.data.id===hid){const f=hw;hw=null;f(v.data)}};HW.postMessage({bytes,seed:Math.random()*1e9|0})}
  return new Promise(f=>{hw=f;HW.postMessage({id:++hid,pos:start0(S.hc),mv:[...S.mv.slice(0,n),...(x&&x.add||[])],a,shape,x})})}
-async function coach(){if(!SET.hm||S.over||busy||cur!==S.mv.length||P.s!==S.me||HM)return;
+async function coach(){if(!SET.hm||S.qz||S.over||busy||cur!==S.mv.length||P.s!==S.me||HM)return;
  const n=S.mv.length,h=HM={g:S,k:S.mv.join(),c:[],sel:0},live=()=>h===HM||h===LH;hstop();if(!S.ast){S.ast=1;save()}panel();
  const one=r=>({m:r.m,s:r.s,pv:r.pv[0]===r.m?r.pv:[r.m],nm:bare(names(n,[r.m])[0])}),show=()=>{draw();if(!$('tip').hidden)detail()};
  const put=(q,i)=>{q.line=names(n,q.pv.slice(0,5)).map(bare);h.c[i]=q;show()};
@@ -345,7 +354,7 @@ async function coach(){if(!SET.hm||S.over||busy||cur!==S.mv.length||P.s!==S.me||
 const how=s=>s>29000?'勝ち':s<-29000?'負け筋':Math.abs(s)<200?'互角':Math.abs(s)<600?(s>0?'少し有利':'少し不利'):Math.abs(s)<1500?(s>0?'優勢':'苦しめ'):s>0?'勝ちが近い':'かなり苦しい';
 const csel=h=>{if(h!==LH||h.tap)return h.c[h.sel]?h.sel:0;return Math.max(0,h.c.findIndex(c=>c.m===h.m))};
 const did=h=>{const i=h.c.findIndex(c=>c.m===h.m);return i<0?`${h.nm}と指しました。おすすめの①は${h.c[0].nm}でした。`:`${h.nm}は${'①②'[i]}のおすすめどおりです。`};
-function panel(){const e=$('hp'),on=SET.hm&&!S.over&&cur===S.mv.length,h=cand();e.hidden=!on||!h&&!HM;if(e.hidden)return;if(!h){e.innerHTML='<p>おすすめの手を探しています…</p>';return}const v=csel(h),q=h.c[v],past=h===LH;
+function panel(){const e=$('hp'),on=SET.hm&&!S.qz&&!S.over&&cur===S.mv.length,h=cand();e.hidden=!on||!h&&!HM;if(e.hidden)return;if(!h){e.innerHTML='<p>おすすめの手を探しています…</p>';return}const v=csel(h),q=h.c[v],past=h===LH;
  e.innerHTML=`<div class="cs">${h.c.map((c,i)=>`<button data-c="${i}" class="${i===v?'on':''}" aria-pressed="${i===v}">${'①②'[i]} ${c.nm}<small>${how(c.s)}</small></button>`).join('')}</div><p id="hw">${past?did(h):''}${q.why?q.why.join(''):past&&HM?'':'理由を調べています…'}</p><p id="hl">${q.line.length>1?`${q.end?'詰みまで':past?'読み筋':'このあと'}：${q.line.slice(1).join(' ')}`:''}</p>`}
 function detail(){const h=cand();if(!h)return;const v=csel(h),q=h.c[v],past=h===LH,y=$('tip').hidden?0:$('tip').scrollTop;tip(`${'①②'[v]} ${q.nm}（${how(q.s)}）`,(past?did(h):'')+(q.why?q.why.join(''):past&&HM?'':'理由を調べています…'),`${q.flow||''}${past?'　これは、いま指した手のときのヒントです。':'　盤の青い矢印がおすすめの手、赤い点線は相手の次の予想です。'}`);$('tip').scrollTop=y}
 $('hp').onclick=e=>{const b=e.target.closest('button'),h=cand();if(!h)return;if(b&&+b.dataset.c!==csel(h)){h.sel=+b.dataset.c;h.tap=1;draw()}else detail()};
@@ -403,7 +412,7 @@ $('gms').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='
 function replay(g){pause();stopAna();untip();shape0();if(!HOLD){save();HOLD={S,A}}paused=false;
  S={lv:g.lv,sd:g.me,hc:g.hc,me:g.me,sty:g.sty,tm:g.tm,mv:[...g.mv],tu:[...g.tu],sh:g.sh,el:0,over:g.over,ast:1,done:1,gid:g.id,w:g.w,f:g.f};A=g.an?{run:false,ev:g.an.ev,bad:g.an.bad}:null;
  cur=0;sel=null;hintM=0;arm();$('kiftxt').hidden=true;$('vw').hidden=$('vwb').hidden=false;$('vw').innerHTML=`<b>${WN[g.w]}</b>　${gd(g)}　${lname(g.lv)}${g.hc==='平手'?'':'・'+g.hc}　${gr(g)}`;star();document.body.classList.add('rev','vw');ui();say(turn());$('rec').scrollTop=0}
-function unview(){if(!HOLD)return;stopAna();({S,A}=HOLD);HOLD=null;arm();$('kiftxt').hidden=$('vw').hidden=$('vwb').hidden=true;document.body.classList.remove('rev','vw');cur=S.mv.length;sel=null;hintM=0;paused=!!T()&&!S.over;tickAt=performance.now();next()}
+function unview(){if(!HOLD)return;stopAna();if(QZ){QZ=null;rstop();untip();$('pro').className=''}({S,A}=HOLD);HOLD=null;arm();$('kiftxt').hidden=$('vw').hidden=$('vwb').hidden=true;document.body.classList.remove('rev','vw','qz');cur=S.mv.length;sel=null;hintM=0;paused=!!T()&&!S.over;tickAt=performance.now();next()}
 function star(){$('vf').textContent=S.f?'★ 残す：入':'☆ 残す：切';$('vf').setAttribute('aria-pressed',!!S.f)}
 $('vf').onclick=()=>{S.f=S.f?0:1;GAMES.put(S.gid,{f:S.f});star()};
 // 2回押して決まるボタン
@@ -472,6 +481,78 @@ setInterval(()=>{const now=performance.now(),d=now-tat;tat=now;if(!Q||!Q.rush||Q
 // 戻る操作で閉じたとき。早解きの途中なら、そこまでを記録する
 $('tsm').onclose=()=>{const q=Q;Q=null;if(q&&q.rush&&q.ok)TSUME.add(q.ok,day())};
 $('tsm').addEventListener('cancel',e=>{if(Q){e.preventDefault();$('te').click()}});
+// ---- 間違えた手の復習。自分の対局で形勢を損ねた局面を「次の一手」にして解き直す。問題の保存は review.js
+// 調べものは専用の係（別の Worker）で行い、相手の読みには影響しない。rstop() で止めると、待っていた処理は続かない
+let RW=null,rid=0,rf=null,FJ=null,QZ=null;
+function rask(n,a,shape,x,g=S){if(!RW){RW=new Worker(wurl);RW.onmessage=v=>{if(rf&&v.data.id===rid){const f=rf;rf=null;f(v.data)}};RW.postMessage({bytes,seed:Math.random()*1e9|0})}
+ return new Promise(f=>{rf=f;RW.postMessage({id:++rid,pos:start0(g.hc,g),mv:[...g.mv.slice(0,n),...(x&&x.add||[])],a,shape,x})})}
+function rstop(){rf=null;if(RW){RW.terminate();RW=null}}
+const gset=(g,n,add=[])=>{B.set(start0(g.hc,g));E.setpos();for(const m of[...g.mv.slice(0,n),...add])E.play(m)},cl15=v=>Math.max(-1500,Math.min(1500,v));
+// 手 m のあと、相手がどう応じても詰むか（王手でない手は数えない）
+async function mates(g,n,m){gset(g,n,[m]);if(!E.check())return false;for(const q of lmoves())if((await rask(n,[1500,1,0,0,1],null,{add:[m,q]},g)).s<29000)return false;return true}
+// 1局を調べて問題を作る。まず全体を短く読んで怪しい手を選び、それだけを長く読み直して確かめる
+async function fscan(g,prog){const N=g.mv.length,h=HC[g.hc].length?1:0,ev=g.an?g.an.ev:[],c=[],out=[];
+ if(!g.an)for(let n=0;n<=N;n++){const r=await rask(n,[160,40,0,0,1],null,null,g);ev.push((n+h)%2?-r.s:r.s);prog(n/N*.8)}
+ for(let n=0;n<N;n++)if((n+h)%2===g.me){const s=g.me?-1:1,a=s*ev[n],b=s*ev[n+1],d=Math.max(cl15(a)-cl15(b),a>29000&&b<29000?700:0);if(d>=220)c.push({n,d})}
+ c.sort((x,y)=>y.d-x.d).splice(6);
+ for(const[i,{n}]of c.entries()){prog(.8+.2*i/c.length);const x=g.mv[n];let a=await rask(n,[1200,40,0,0,1],null,null,g);if(a.m===x)continue;
+  let v=-(await rask(n+1,[1200,40,0,0,1],null,null,g)).s,k=a.s>29000&&3e4-a.s<=9&&v<29000&&!await mates(g,n,x);
+  const gap=()=>cl15(a.s)-cl15(v)>=300&&a.s>-1000&&v<900;
+  if(!k&&gap()&&cl15(a.s)-cl15(v)<700){a=await rask(n,[2500,40,0,0,1],null,null,g);if(a.m===x)continue;v=-(await rask(n+1,[2500,40,0,0,1],null,null,g)).s} // 差が小さいものは、もう一度長く読む
+  if(k||gap())out.push({id:g.id+'-'+n,d:g.d,lv:g.lv,hc:g.hc,me:g.me,mv:g.mv.slice(0,n),x,m:a.m,s:a.s,v,pv:a.pv.slice(0,5),k:k?1:0,l:0,nx:day(),t:0,o:0});if(out.length>3)break}
+ return out}
+const funseen=()=>GAMES.load().filter(g=>!g.q&&g.mv.length>=20);
+// 調べている間の画面。閉じると止まり、調べ終えた対局の分は残る
+async function fmake(gs,only){rstop();const j=FJ={};let made=0;
+ $('fuk').innerHTML=`<div class="top"><h2>間違えた手の復習</h2><button id="u0">閉じる</button></div><p><b>問題を作っています…</b></p><p id="ut"></p><div class="bar"><i id="ub" style="width:0"></i></div><button class="wide" id="u5">中止</button><p class="note">1局に30〜40秒ほどかかります。画面を開いたままお待ちください。中止しても、調べ終えた対局の分は残ります。</p>`;
+ if(!$('fuk').open)$('fuk').showModal();$('fuk').scrollTop=0;
+ for(const[i,g]of gs.entries()){$('ut').textContent=`${gs.length>1?`${i+1}／${gs.length}局目　`:''}${gd(g)}　${lname(g.lv)}　${g.mv.length}手`;const o=await fscan(g,p=>{$('ub').style.width=(i+p)/gs.length*100+'%'});if(FJ!==j)return;made+=FUKU.add(o);GAMES.put(g.id,{q:1})}
+ FJ=null;rstop();fuku({made,g:only,k:gs.length})}
+// o：made 作った問題の数、k 調べた局数、g その対局だけを解く、res 解き終えた結果
+let fmiss=[],fset=[];
+function fuku(o={}){FJ=null;const a=FUKU.load(),t=day(),due=FUKU.due(a,t),un=funseen(),one=o.g?a.filter(p=>p.g===o.g):[],ok=a.filter(p=>p.l>=FUKU.DONE).length,r=o.res,next=a.filter(p=>p.l<FUKU.DONE&&p.nx>t).map(p=>p.nx).sort()[0];
+ fset=one.map(p=>p.id);fmiss=r?r.miss:[];const btn=(id,t,go)=>`<button class="wide${go?' go':''}" id="${id}">${t}</button>`;
+ let h='';if(r)h+=`<p><b>${r.n}問のうち${r.ok}問を、1回で正解しました。</b></p>${fmiss.length?btn('u3',`間違えた${fmiss.length}問をもう一度`,1):''}`;
+ if(o.made!=null)h+=`<p><b>${o.made?`${o.k>1?o.k+'局':'この対局'}から${o.made}問できました。`:`${o.k>1?'調べた対局':'この対局'}に、問題になるような大きな間違いはありませんでした。`}</b></p>`;
+ if(o.g&&one.length)h+=btn('u4',`この対局の${one.length}問を解く`,1);
+ if(a.length)h+=`<div class="trio"><div><b>${due.length}</b>今日の分</div><div><b>${ok}</b>覚えた</div><div><b>${a.length}</b>全部</div></div>`+(due.length?btn('u1',due.length>10?'今日の分から10問を解く':`今日の${due.length}問を解く`,!(o.g&&one.length)&&!fmiss.length):`<p>今日の分は終わりました。${next?`次は${next.replace(/^\d+-0?/,'').replace(/-0?/,'月')}日に出ます。`:''}</p>`)+btn('u2','日にちに関係なく解く（10問まで）');
+ h+=`<h3>問題を作る</h3>`+(un.length?`<p>まだ調べていない対局が${un.length}局あります。</p>${btn('u6',un.length>3?'新しい3局から問題を作る':`${un.length}局から問題を作る`,!a.length)}`:`<p>${GAMES.load().length?'残っている対局は、すべて調べ終えています。':'まだ対局がありません。'}1局指し終えたら、ここで問題を作れます。</p>`);
+ $('fuk').innerHTML=`<div class="top"><h2>間違えた手の復習</h2><button id="u0">閉じる</button></div><p>自分の対局で形勢を損ねた局面が、「次の一手」の問題になります。</p>${h}<p class="note">1回で正解すると、3日後・7日後・21日後と間をあけてもう一度出ます。4回続けて正解すると「覚えた」になります。間違えた問題は翌日にまた出ます。段級位には関係しません。最善手はコンピューターの読みによるもので、絶対ではありません。20手より短い対局からは作りません。この端末の中だけに保存されます。</p>`;
+ if(!$('fuk').open)$('fuk').showModal();$('fuk').scrollTop=0}
+$('fuk').onclose=()=>{if(FJ){FJ=null;rstop()}};
+$('fuk').onclick=e=>{const i=e.target.closest('button')?.id;if(!i)return;const a=FUKU.load(),ids=l=>l.slice(0,10).map(p=>p.id);
+ if(i==='u0')$('fuk').close();else if(i==='u5'){FJ=null;rstop();fuku()}else if(i==='u6')fmake(funseen().slice(0,3));
+ else quiz(i==='u1'?ids(FUKU.due(a,day())):i==='u2'?ids(a.map(p=>[Math.random(),p]).sort((x,y)=>x[0]-y[0]).map(x=>x[1])):i==='u3'?fmiss:fset)};
+// 盤で解く。過去の対局と同じように、指しかけの対局を HOLD によけて、問題の局面を S に入れる
+// QZ={ids, i 何問目, p 問題, first まだ1回目か, done 解き終えたか, n 答えた数, ok 1回で正解した数, miss, why 理由}
+function quiz(ids){if(!ids.length)return;$('fuk').close();pause();stopAna();untip();shape0();cstop();if(!HOLD){save();HOLD={S,A}}paused=false;QZ={ids:[...ids],i:-1,n:0,ok:0,miss:[]};document.body.classList.remove('rev');document.body.classList.add('qz');qnext()}
+function qnext(){rstop();untip();arm();$('pro').className='';const q=QZ;q.i++;q.first=1;q.done=0;q.why=null;if(q.i>=q.ids.length){qend();return}
+ const p=q.p=FUKU.load().find(p=>p.id===q.ids[q.i]);if(!p){qdrop();return}
+ S={lv:p.lv,sd:p.me,hc:p.hc,me:p.me,sty:'',tm:0,mv:[...p.mv],tu:[],sh:[],el:0,over:null,ast:1,done:1,qz:1};A=null;busy=false;cur=S.mv.length;sel=null;hintM=0;draw();
+ if(P.s!==p.me||!legal.includes(p.m)||!legal.includes(p.x)){FUKU.del(p.id);qdrop();return}
+ $('qh').innerHTML=`<b>次の一手</b><span>${q.i+1}／${q.ids.length}</span><small>${gd(p)}<br>${p.mv.length+1}手目</small>`;qrow();
+ say(`${mark(p.me)}の番です。実戦では${qnm(p.x)}と指して${p.k?'、詰みを逃しました':'損をしました'}。もっと良い手は？`)}
+function qdrop(){QZ.ids.splice(QZ.i--,1);qnext()}
+function qend(){const q=QZ;unview();fuku(q.n?{res:q}:{})}
+const qnm=m=>bare(names(QZ.p.mv.length,[m])[0]);
+function qrow(){const q=QZ,b=(a,t,go)=>`<button data-q="${a}" class="${go?'go':''}" ${busy?'disabled':''}>${t}</button>`;$('qr').innerHTML=q.done?b('del','消す')+b('why','理由')+b('end','やめる')+b('next',q.i+1<q.ids.length?'次へ':'終わる',1):b('ans','答えを見る')+b('next','あとで解く')+b('end','やめる')}
+// 1回目の結果だけを残す
+function qmark(good){const q=QZ;if(!q.first)return;q.first=0;q.n++;if(good)q.ok++;else q.miss.push(q.p.id);q.nx=FUKU.ans(q.p.id,good,day())}
+async function qplay(m){const q=QZ,p=q.p,n=p.mv.length;if(q.done||busy)return;S.mv.push(m);cur=S.mv.length;sel=null;anim=true;busy=true;click();draw();qrow();
+ let good=m===p.m,t='';if(!good){say('調べています…');gset(S,n,[m]);
+  if(!lmoves().length)good=true;else if(p.k&&m!==p.x){good=await mates(S,n,m);if(!good)t=`${qnm(m)}では、詰みが見つかりませんでした。もう一度考えてみましょう。`}
+  else{const r=await rask(n,[1000,40,0,0,1],null,{add:[m]}),[a,b]=names(n,[m,r.m]).map(bare);good=m!==p.x&&!p.k&&cl15(p.s)-cl15(-r.s)<120;
+   if(!good)t=(m===p.x?'実戦と同じ手です。':'')+(r.s>29000?`${a}は、${b}から自分の玉が詰まされます。`:p.k?'もっと早く決める手があります。':`${a}には、${b}と応じられて損です。`)+(m===p.x?'':'もう一度どうぞ。')}
+  if(q!==QZ||q.p!==p)return}
+ busy=false;qmark(good);if(good){qdone(`正解です。${m===p.m?qnm(m):`${qnm(m)}も良い手です。おすすめは${qnm(p.m)}`}。`);ding();return}
+ buzz();S.mv.pop();cur=S.mv.length;draw();qrow();say(t)}
+// 解き終えたら、理由を先に調べ始めておく
+function qdone(t){const q=QZ,p=q.p,nx=q.nx;q.done=1;busy=false;draw();qrow();say(t+(nx===''?'この問題は「覚えた」に入りました。':nx?`次は${nx.replace(/^\d+-0?/,'').replace(/-0?/,'月')}日に出ます。`:''));
+ q.why=reason(p.mv.length,{m:p.m,s:p.s,pv:p.pv},rask,()=>q===QZ&&q.p===p)}
+$('qr').onclick=async e=>{const b=e.target.closest('button'),q=QZ;if(!b||!q||busy)return;const a=b.dataset.q,p=q.p;
+ if(a==='next')qnext();else if(a==='end')qend();else if(a==='del'){if(!twice(b,'消す？'))return;FUKU.del(p.id);q.miss=q.miss.filter(i=>i!==p.id);qnext()}
+ else if(a==='ans'){qmark(false);S.mv=[...p.mv,p.m];cur=S.mv.length;sel=null;anim=true;$('pro').className='';click();qdone(`答えは${qnm(p.m)}です。`)}
+ else if(q.why){const h=`${qnm(p.m)}の理由`;tip(h,'理由を調べています…');const x=await q.why;if(x&&q===QZ&&q.p===p&&!$('tip').hidden)tip(h,x.t.join(''),x.flow)}};
 let winT=0,winF=null;
 function cheer(f){const k=(t,c)=>`<svg viewBox="-46 -54 92 108"><path d="M0-49L29-38L41 47H-41L-29-38Z" fill="#7a4a17" transform="translate(3 5)"/><path d="M0-49L29-38L41 47H-41L-29-38Z" fill="${c}"/><path d="M0-49L29-38L41 47H34L24-34L0-43Z" fill="#e3b660"/><text y="32" font-size="66" fill="#c3200f">${t}</text></svg>`;
  $('wk').innerHTML=k('勝','#fbdf9f');$('ws').textContent=S.over.replace(/あなたの勝ちです。/,'');
@@ -483,13 +564,13 @@ function fanfare(){if(!SET.snd)return;try{const C=click.c||=new AudioContext();C
  n('sine',150,48,.3,.5,.6);n('sine',150,48,1.42,.5,.5);[[.5,440],[.65,523],[.8,587],[.95,784],[1.12,659],[1.42,880]].forEach(([t,f],i)=>{const d=i===5?1.3:.3;n('triangle',f,f,t,d,.2);n('triangle',f*1.5,f*1.5,t,d,.07)})}catch{}}
 function finish(w,x){const N=RECORD.RANKS,up=x.k1>x.k0,dn=x.k1<x.k0,v=Math.round(x.r1)-Math.round(x.r0);$('fin').className=up?'up':'';
  $('fint').innerHTML=`<h2>${['あなたの勝ち','あなたの負け','引き分け'][w]}</h2><p>${S.over.replace(/あなたの(勝ち|負け)です。/,'')}${aim()}</p>${mine()}`+(up?`<span class="got">${x.k1>9?'昇段':'昇級'}しました</span>`:'')+`<div class="big">${N[x.k1]}</div>`+(x.ast?`<p class="note">ヒント・待ったなどを使った対局は、段級位の計算に入れません。${SET.hm?'段級位をつけたいときは、画面上の「ヒントモード」を切にしてください。':''}</p>`:`<p>${v>=0?'+':'−'}${Math.abs(v)}点${dn?`（${N[x.k0]}から下がりました）`:''}</p>`+meter(x.r1,x.k1)+after());
- $('fin').showModal();$('fin').scrollTop=0;if(up)chime()}
+ const g4=S.gid&&S.mv.length>=20;$('f4').hidden=!g4;$('f4').parentNode.classList.toggle('one',!g4);$('fin').showModal();$('fin').scrollTop=0;if(up)chime()}
 // おまかせで次の相手の強さが変わるときの一言
 function after(){if(!S.au||S.sd===2&&HC[S.hc].length)return'';const n=omakase(S.hc,S.me),d=RECORD.LVR[n]-RECORD.LVR[S.lv];return d?`<p>次の相手は「${lname(n)}」に${d>0?'上がります':'下がります'}</p>`:''}
-$('f1').onclick=()=>$('fin').close();$('f2').onclick=()=>{$('fin').close();fresh({lv:S.lv,au:S.au,sd:S.sd,hc:S.hc,md:0,ln:S.ln,tm:S.tm|0})};$('f3').onclick=()=>{$('fin').close();stats()};
-function stats(){const L=RECORD.load(),N=RECORD.RANKS,sum=Object.values(L.lv).reduce((a,v)=>a.map((x,i)=>x+v[i]),[0,0,0]),all=sum[0]+sum[1]+sum[2],pc=v=>v[0]+v[1]?Math.round(v[0]/(v[0]+v[1])*100)+'%':'−';
+$('f1').onclick=()=>$('fin').close();$('f2').onclick=()=>{$('fin').close();fresh({lv:S.lv,au:S.au,sd:S.sd,hc:S.hc,md:0,ln:S.ln,tm:S.tm|0})};$('f3').onclick=()=>{$('fin').close();stats()};$('f4').onclick=()=>{$('fin').close();const g=GAMES.load().find(x=>x.id===S.gid);if(!g)fuku();else if(g.q)fuku({g:g.id});else fmake([g],g.id)};
+function stats(){const fn=FUKU.due(FUKU.load(),day()).length,L=RECORD.load(),N=RECORD.RANKS,sum=Object.values(L.lv).reduce((a,v)=>a.map((x,i)=>x+v[i]),[0,0,0]),all=sum[0]+sum[1]+sum[2],pc=v=>v[0]+v[1]?Math.round(v[0]/(v[0]+v[1])*100)+'%':'−';
  const row=(n,v,e='')=>`<tr><td>${n}</td>${e}<td>${v[0]}</td><td>${v[1]}</td><td>${v[2]}</td><td>${pc(v)}</td></tr>`,hd=(a,e='')=>`<tr><th>${a}</th>${e}<th>勝</th><th>負</th><th>分</th><th>勝率</th></tr>`,sty=Object.entries(L.sty).sort((a,b)=>b[1][0]+b[1][1]+b[1][2]-a[1][0]-a[1][1]-a[1][2]);
- $('sta').innerHTML=`<div class="top"><h2>成績</h2><button id="stx">閉じる</button></div><div class="big">${N[L.k]}</div>${meter(L.r,L.k)}<p class="note">このアプリだけの目安です。公式の段級位ではありません。${L.best>L.k?`これまでの最高は${N[L.best]}です。`:''}</p><button class="set" id="zkb">囲い・戦法の図鑑（${Object.values(SHAPES.load()).filter(z=>z[0]).length}／${SHAPES.L.length}）</button><button class="set" id="gmb">過去の対局（${GAMES.load().length}局）</button><button class="set" id="tsb">詰将棋の早解き${TSUME.load().n?`（最高 ${TSUME.load().best}問）`:''}</button>`
+ $('sta').innerHTML=`<div class="top"><h2>成績</h2><button id="stx">閉じる</button></div><div class="big">${N[L.k]}</div>${meter(L.r,L.k)}<p class="note">このアプリだけの目安です。公式の段級位ではありません。${L.best>L.k?`これまでの最高は${N[L.best]}です。`:''}</p><button class="set" id="zkb">囲い・戦法の図鑑（${Object.values(SHAPES.load()).filter(z=>z[0]).length}／${SHAPES.L.length}）</button><button class="set" id="gmb">過去の対局（${GAMES.load().length}局）</button><button class="set" id="tsb">詰将棋の早解き${TSUME.load().n?`（最高 ${TSUME.load().best}問）`:''}</button><button class="set" id="fkb">間違えた手の復習${fn?`（今日 ${fn}問）`:''}</button>`
  +(all?`<h3>通算 ${all}局</h3><p>${sum[0]}勝 ${sum[1]}敗${sum[2]?` ${sum[2]}分`:''}（勝率 ${pc(sum)}）</p><p>${L.run>1?`${L.run}連勝中・`:''}最高 ${L.top}連勝</p><p>最近 ${L.g.filter(g=>!g.ast).slice(-10).map(g=>'○●△'[g.w]||'').join('')}</p>`:'<p style="margin-top:12px">まだ記録がありません。1局指し終えると、ここに残ります。</p>')
  +`<h3>相手の強さ別</h3><table>${hd('相手','<th>目安</th>')}${ORD.filter(i=>i<6||L.lv[i]).map(i=>row(lname(i),L.lv[i]||[0,0,0],`<td>${N[RECORD.rank(RECORD.LVR[i])]}</td>`)).join('')}</table>`
  +(sty.length?`<details><summary>相手の戦型別</summary><table>${hd('戦型')}${sty.map(([n,v])=>row(n.replace(/[<&]/g,''),v)).join('')}</table></details>`:'')
@@ -497,7 +578,7 @@ function stats(){const L=RECORD.load(),N=RECORD.RANKS,sum=Object.values(L.lv).re
  +(L.as.some(v=>v)?`<p class="note">ほかに、ヒント・待ったなどを使った対局が ${L.as[0]}勝 ${L.as[1]}敗${L.as[2]?` ${L.as[2]}分`:''}あります。</p>`:'')
  +`<button class="set" id="fx" aria-pressed="${!!SET.fx}">勝利・昇級の演出と終局のまとめ：${SET.fx?'入':'切'}</button><p class="note">強い相手に勝つほど点が多く増え、負けると減ります。ヒント・待った・途中からの指し直し・対局中の解析を使った対局は段級位に入れません。10手未満での投了と時間切れ負け、途中でやめた対局は記録しません。成績はこの端末の中だけに保存されます。</p><button class="set" id="nwb">更新のお知らせを見る</button>`;
  if(!$('sta').open){$('sta').showModal();$('sta').scrollTop=0}}
-$('sta').onclick=e=>{if(e.target.id==='stx')$('sta').close();if(e.target.id==='gmb'){$('sta').close();games()}if(e.target.id==='tsb'){$('sta').close();tsume()}if(e.target.id==='zkb'){$('sta').close();zukan()}if(e.target.id==='nwb'){$('sta').close();news(NEWS)}if(e.target.id==='fx'){SET.fx=SET.fx?0:1;keep();e.target.textContent='勝利・昇級の演出と終局のまとめ：'+(SET.fx?'入':'切');e.target.setAttribute('aria-pressed',!!SET.fx)}};
+$('sta').onclick=e=>{if(e.target.id==='stx')$('sta').close();if(e.target.id==='gmb'){$('sta').close();games()}if(e.target.id==='fkb'){$('sta').close();fuku()}if(e.target.id==='tsb'){$('sta').close();tsume()}if(e.target.id==='zkb'){$('sta').close();zukan()}if(e.target.id==='nwb'){$('sta').close();news(NEWS)}if(e.target.id==='fx'){SET.fx=SET.fx?0:1;keep();e.target.textContent='勝利・昇級の演出と終局のまとめ：'+(SET.fx?'入':'切');e.target.setAttribute('aria-pressed',!!SET.fx)}};
 $('rk').onclick=()=>{unview();tick();pause();stats()};badge();
 // ---- 更新のお知らせ。どこまで見たかは shogi-news に残す（閉じたときに「見た」とする）
 function news(a){$('nwt').innerHTML=a.map(n=>`<h3>${n.d}</h3><ul>${n.t.map(t=>`<li>${t}</li>`).join('')}</ul>`).join('');$('nws').showModal();$('nws').scrollTop=0}
@@ -506,10 +587,10 @@ const seen=()=>{try{localStorage.setItem('shogi-news',NEWS[0].v)}catch{}};$('nx'
 function newsBoot(old){let v=null;try{v=localStorage.getItem('shogi-news')}catch{return}if(v==null&&!old){seen();return}const a=NEWS.filter(n=>n.v>(v==null?5:+v||0));if(a.length)news(a)}
 $('new').onclick=()=>{unview();pause();$('tm').value=S.tm|0;$('lv').value=S.au?'a':S.lv;$('sd').value=S.sd;$('hc').value=S.hc;$('md').value=S.md||0;$('ln').value=S.ln||0;mode();$('dlg').showModal()};$('no').onclick=()=>$('dlg').close();
 const omakase=(hc,me)=>RECORD.pick(RECORD.load().r,hc,me);
-function mode(){const v=$('md').value,e=v==='1';$('m0').hidden=v!=='0';$('m1').hidden=!e;$('m2').hidden=v!=='2';$('mlv').hidden=v==='2';$('ok').textContent=v==='2'?'進む':'対局開始';if(v==='2')$('m2t').textContent=`3分間で何問解けるかに挑戦します。時間を計らない練習もできます。${TB()}指しかけの対局はそのまま残ります。`;$('tmn').hidden=$('tm').value==='0';
+function mode(){const v=$('md').value,e=v==='1';$('m0').hidden=v!=='0';$('m1').hidden=!e;$('m2').hidden=v<'2';$('mlv').hidden=v>='2';$('ok').textContent=v>='2'?'進む':'対局開始';if(v==='3'){const n=FUKU.due(FUKU.load(),day()).length;$('m2t').textContent=`自分の対局で形勢を損ねた局面を、「次の一手」の問題として解き直します。${n?`今日の分は${n}問です。`:''}指しかけの対局はそのまま残ります。`}if(v==='2')$('m2t').textContent=`3分間で何問解けるかに挑戦します。時間を計らない練習もできます。${TB()}指しかけの対局はそのまま残ります。`;$('tmn').hidden=$('tm').value==='0';
  const hc=e?'平手':$('hc').value,sd=+$('sd').value;$('lv').options[0].text=`おまかせ（${sd===2&&HC[hc].length?'段級位に合わせる':'いまは '+lname(omakase(hc,sd%2))}）`}
 $('md').onchange=$('tm').onchange=$('hc').onchange=$('sd').onchange=mode;
-$('ok').onclick=()=>{$('dlg').close();if($('md').value==='2'){tsume();return}const a=$('lv').value==='a';fresh({lv:a?0:+$('lv').value,au:a?1:0,sd:+$('sd').value,hc:$('hc').value,md:+$('md').value,ln:+$('ln').value,tm:+$('tm').value})};
+$('ok').onclick=()=>{$('dlg').close();if($('md').value==='2'){tsume();return}if($('md').value==='3'){fuku();return}const a=$('lv').value==='a';fresh({lv:a?0:+$('lv').value,au:a?1:0,sd:+$('sd').value,hc:$('hc').value,md:+$('md').value,ln:+$('ln').value,tm:+$('tm').value})};
 // 一巡するまで同じものを選ばない抽選
 function deal(key,all){let b={};try{b=JSON.parse(localStorage.getItem('shogi-bag'))||{}}catch{}
  let left=all.filter(x=>!(b[key]||[]).includes(x));if(!left.length){const l=b[key].at(-1);b[key]=[];left=all.filter(x=>x!==l||all.length<2)}

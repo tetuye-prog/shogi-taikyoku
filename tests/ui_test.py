@@ -368,6 +368,8 @@ async def main():
   await g.evaluate("localStorage.setItem('shogi-tsume','{oops')");await topen();await g.tap('#t9');print('詰将棋の早解き OK')
   # ---- 間違えた手の復習
   await __import__('ui_review').run(g)
+  # ---- 読み上げと秒読み
+  await __import__('ui_voice').run(b)
   await start('0')
   await fixed('時計なし')
   print('エラー',er);assert not er;await b.close()

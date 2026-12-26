@@ -7,7 +7,8 @@ const newG = (name, diff) => ({ v: 1, name, diff, reg: 0, x: -92, z: 100, lv: 1,
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(G)) } catch { } };
 const loadG = () => { try { const g = JSON.parse(localStorage.getItem(KEY)); return g && g.v === 1 ? { ...newG('アレン', 1), ...g } : null } catch { return null } };
 // ---- 能力
-const ch = k => G.c.reduce((a, c) => a + (CHM[c][2][k] || 0), 0);
+let TR = null; // 鐘の試し（trial.js）の途中の状態
+const ch = k => G.c.reduce((a, c) => a + (CHM[c][2][k] || 0), 0) + (TR && TR.b[k] || 0);
 const maxHP = () => round((110 + (G.st.vit - 5) * 13 + 50) * (1 + ch('hp'))), maxST = () => 95 + (G.st.end - 5) * 6, maxFP = () => 70 + (G.st.fai - 5) * 6;
 const wUp = w => G.up[w] || 0, atkOf = (w, u = wUp(w)) => 15 * WPN[w][2] * (1 + .08 * u) * (1 + .03 * (G.st.str - 5)) * (1 + ch('atk')), defOf = a => ARM[a][1] + (G.st.end - 5) * 1;
 const need = l => round(34 * l ** 1.5);
@@ -192,7 +193,7 @@ const Q = {
   },
   fx(k, p) { if (k === 'mill') { const i = Object.values(W.poi).filter(o => o.kind === 'mill').findIndex(o => o.k === p); if (W.spin[i]) W.spin[i].fast = 1 } else { const o = W.poi[p]; W.fires.push({ x: o.x + (o.kind === 'lamp' ? .7 : 0), y: o.y + (o.kind === 'lamp' ? 2.5 : 3.2), z: o.z, s: o.kind === 'lamp' ? .8 : 1.7 }); const l = (G.lit ||= {})[G.reg] ||= []; if (!l.includes(p)) l.push(p) } },
   ambush(s, x, z, u, i) { if (!s.amb || s.t === 'get' && i % 2) return; s.amb.forEach((k, j) => { const a = j / s.amb.length * 6.28 + i, f = spawn({ k, x: x + sin(a) * 8, z: z + cos(a) * 8, tier: T0() }); f.aware = 1; FX.burst(f.x, f.y + 1, f.z, '#cfd8e8', 16) }) },
-  ring(u) { const r = G.reg, id = 's' + r; UI.say(u.q.s.s, () => { G.skl.push(id); const e = G.sl.indexOf(null); if (e >= 0) G.sl[e] = id; this.done(u, 1); VIEW.enter(); SND.play('quest'); if (u.q.s.end) { G.won = G.fl.endA ? 'A' : 'B'; store(); UI.ending() } else UI.toast(`技「${SKL[id][0]}」を授かった`, SKL[id][2] + '。次の地への門が開いた', 1) }) },
+  ring(u) { const r = G.reg, id = 's' + r; UI.say(u.q.s.s, () => { G.skl.push(id); const e = G.sl.indexOf(null); if (e >= 0) G.sl[e] = id; this.done(u, 1); VIEW.enter(); SND.play('quest'); if (u.q.s.end) { G.won = G.fl.endA ? 'A' : 'B'; store(); UI.ending() } else UI.toast(`技「${SKL[id][0]}」を授かった`, SKL[id][2] + '。次の地への門が開いた。鐘楼では「鐘の試し」に挑めます', 1) }) },
   killed(f) { const u = f.q; if (!u || this.run[u.q.key + ':' + u.q.i] !== u) return; u.dead = (u.dead || 0) + 1; UI.quest(); if (u.q.s.t === 'kill' && u.dead >= u.want) this.done(u); if (u.q.s.t === 'wave' && u.dead >= u.want) { u.wave++; u.dead = 0; u.want = 0; if (u.wave >= u.q.s.w.length) this.done(u); else later(1.6, () => this.wave(u)) } },
   wave(u) { if (u.W !== W) return; const s = u.q.s, l = s.w[u.wave], p = W.poi[s.p]; u.want = l.length; UI.toast(`第${u.wave + 1}波`, `全${s.w.length}波`); SND.play('horn'); l.forEach((k, i) => { const a = i / l.length * 2.4 + u.wave * 2.1, d = p.kind === 'village' ? 15 : 14, q = { x: p.x + sin(a) * d, z: p.z + cos(a) * d }; W.push(q, .9); const f = spawn({ k, ...q, tier: T0(), q: u }); f.aware = 1; FX.burst(f.x, f.y + 1, f.z, '#cfd8e8', 14) }) },
   tick() { if (!W.out) return; for (const id in this.run) { const u = this.run[id], s = u.q.s; if (u.end) continue; if (s.t === 'go' || s.t === 'wave' && !u.on) { const p = W.poi[s.p]; if (hypot(p.x - P.x, p.z - P.z) < (s.t === 'go' ? 16 : 14)) { if (s.t === 'go') this.done(u); else { u.on = 1; this.wave(u) } } } } },

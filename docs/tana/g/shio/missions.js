@@ -59,10 +59,32 @@ const ST=[
  {k:'ride',v:'truck',at:[340,PL.garage.z+9.2,PI/2],c:'#ff6b4a',txt:'レンズを積んだトラックに乗ろう'},{k:'go',to:pl('pier'),mv:1,t:120,frag:75,txt:'大桟橋へ急ごう'},
  {k:'say',l:[['クジラ警部','桟橋までの道はあけておいた。船はこれを使いたまえ。敬礼！']]},{k:'ride',v:'boat',at:[448.6,1030,0],txt:'船に乗ろう'},
  {k:'pts',l:[[620,1100],[860,1130],[1097,1096]],mv:1,r:15,t:130,txt:'沖の灯台へ渡ろう'},{k:'go',to:[ISL.x,ISL.z+7],r:6,foot:1,txt:'灯台の入り口へ'},
- {k:'fx',f:()=>{S.light=1;C.on('light')}},{k:'say',l:[['あなた','（レンズをはめて、重いレバーを引く。……ついた）'],['無線','こちら第三かもめ丸！ 見えたぞ、灯りだ！ みんな帰れる！'],['金波社長','……きれいだな。どんなネオンより、ずっと。'],['ハマ','じいさんも見てるよ。いや、見えすぎて、まぶしがってるね。'],['あかり','花火、はじまるよ！']]},{k:'fx',f:()=>C.on('ending')}]}];
+ {k:'fx',f:()=>{S.light=1;C.on('light')}},{k:'say',l:[['あなた','（レンズをはめて、重いレバーを引く。……ついた）'],['無線','こちら第三かもめ丸！ 見えたぞ、灯りだ！ みんな帰れる！'],['金波社長','……きれいだな。どんなネオンより、ずっと。'],['ハマ','じいさんも見てるよ。いや、見えすぎて、まぶしがってるね。'],['あかり','花火、はじまるよ！']]},{k:'fx',f:()=>C.on('ending')}]},
+// ---- 祭りのあと（第二部）
+{t:'やり残し帳',at:'office',who:'ハマ',yen:9000,s:[
+ {k:'say',l:[['ハマ','祭りの片づけをしていたら、こんなものが出てきたよ。源さんの字だ。'],['あなた','（表紙に「やり残し帳」。用事が五つ、鉛筆で書いてある）'],['ハマ','一つ目。「かりっぱなしのものを、返すこと」。傘と、ラジオと、弁当箱。……あの人らしいねえ。']]},
+ {k:'ride',v:'kei',at:[113,565,PI/2],c:'#e4b43c',txt:'源さんの軽に乗ろう'},{k:'pts',l:[pl('sento'),pl('clinic'),pl('cafe')],mv:1,stop:1,t:230,txt:'借りたものを返しに行こう'},
+ {k:'say',l:[['しおやの大将','（電話）おう、弁当箱はうちのだ！ 喫茶に置いてきた？ いいよ、いいよ、そこで使ってもらえ。'],['あなた','残りは、四つ。']]}]},
+{t:'空の郵便受け',at:'heli',who:'トビ',yen:11000,s:[
+ {k:'say',l:[['トビ','二つ目は「空にあげた手紙を、ひろうこと」か。……ああ、あれだ。'],['トビ','二十年前の祭りで、街じゅうの子が風船に手紙をつけて飛ばした。ぜんぶ、高い所に引っかかっちまってな。'],['トビ','源さんは「おれが取ってくる」と約束してた。とんぼ二号なら、とどく。']]},
+ {k:'ride',v:'heli',at:[680,830,PI],txt:'とんぼ二号に乗ろう'},{k:'pts',l:[[760,700,60],[880,560,85],[760,430,105],[600,330,90],[420,430,70],[390,640,55],[520,780,80]],mv:1,r:14,t:270,vis:'page',txt:'風船の手紙をひろおう'},{k:'pts',l:[[680,830]],mv:1,r:12,land:1,txt:'空の駅に着陸しよう'},
+ {k:'say',l:[['トビ','七通、ぜんぶあった。どれどれ。「うちゅうひこうしになる　トビ」……。'],['トビ','読むなよ。……まあ、半分くらいは、なったかな。']]}]},
+{t:'終点のないバス',at:'station',who:'あかり',yen:13000,s:[
+ {k:'say',l:[['あかり','三つ目は「みんなで、海を見に行くこと」。源じいちゃん、バスを一台予約したままだったの。二十年も！'],['あかり','声をかけたら、みんな来るって。ひとりずつ、むかえに行こう。ゆれないように、お願いね。']]},
+ {k:'ride',v:'bus',at:[426,PL.station.z+9.4,PI/2],txt:'バスに乗ろう'},{k:'pts',l:[pl('theater'),pl('udon'),pl('taxi'),pl('koban')],mv:1,stop:1,r:8,frag:150,t:330,txt:'みんなをむかえに行こう'},{k:'go',to:pl('pier',0,-12),mv:1,r:9,frag:150,txt:'大桟橋へ行こう'},
+ {k:'say',l:[['クジラ警部','本日は非番である。……海は、いいな。'],['しおやの大将','うどん、十人前もってきたぞ！ のびる前に食え！'],['あかり','ねえ。源じいちゃん、ひとりで見に来るのが、さびしかったのかな。'],['あなた','（四つ目は「毎朝の花の人に、お礼を言うこと」。……だれのことだろう）']]}]},
+{t:'花の人',at:'print',who:'記者サヨリ',yen:15000,s:[
+ {k:'say',l:[['記者サヨリ','毎朝だれかが、灯台の見える桟橋に花を置いていくの。二十年、一日も休まずに。'],['記者サヨリ','記事にはしないわ。でも、源さんのお礼は、とどけなくちゃ。車のあとを、そっとついて行って。']]},
+ {k:'ride',v:'kei',at:[666,PL.print.z+9.4,PI/2],c:'#8fc1cf',txt:'目立たない車に乗ろう'},
+ {k:'tail',v:'classic',c:'#7d3550',from:[[9,7],[9,8]],via:[[9,8],[9,10],[7,10],[7,11],[5,11],[5,12]],sp:11,txt:'花をのせた車のあとをつけよう'},
+ {k:'say',l:[['金波社長','……見つかってしまったか。'],['金波社長','父の船が助かった日から、ずっとだ。礼を言う勇気がなくて、花だけ置いて帰っていた。'],['あなた','「源さんから、伝言です。毎朝、花をありがとう。ずっと見ていました」'],['金波社長','……そうか。見えていたか。あそこからは、街じゅうが見えるものな。']]}]},
+{t:'さいごの配達',at:'pier',who:'ハマ',yen:30000,s:[
+ {k:'fx',f:()=>{G.clock=4.4;G.rainT=400;G.wet=0}},{k:'say',l:[['ハマ','五つ目は、これだけさ。「孫に、朝の海を見せること」。'],['ハマ','やり残したんじゃない。あんたが来るのを、待ってたんだねえ。'],['ハマ','ほら、夜が明ける。みんなから、灯台あての荷物もあずかってるよ。船を出しな。']]},
+ {k:'ride',v:'boat',at:[448.6,1030,0],txt:'船に乗ろう'},{k:'pts',l:[[600,1090],[760,1060],[900,1120]],mv:1,r:10,vis:'crate',txt:'沖でみんなの荷物を受けとろう'},{k:'pts',l:[[1097,1096]],mv:1,r:15,txt:'沖の灯台へ渡ろう'},{k:'go',to:[ISL.x,ISL.z+7],r:6,foot:1,txt:'灯台の入り口へ'},
+ {k:'fx',f:()=>{G.clock=5.6}},{k:'say',l:[['あなた','（荷物をあける。大将のうどん、あかりの金魚の絵、レンジがみがいた予備のレンズ）'],['あなた','（海のむこうが、すこしずつ明るくなる。街の窓が、ひとつずつ光りはじめる）'],['あなた','（やり残し帳のさいごに、線を一本ひいた。それから、新しいページに、自分の用事を書いた）'],['無線','こちら第三かもめ丸。おはよう、灯台。今日もいい朝だ。']]},{k:'fx',f:()=>C.on('ending',2)}]}];
 // ---- お店（買うと売り上げが入る）
 const SHOP=[['pet',9000,350],['udon',15000,600],['sento',26000,1050],['cafe',42000,1700],['taxi',65000,2600],['theater',110000,4500],['wheel',180000,7500],['tower',400000,17000]];
-const RACE=[{id:'r1',t:'浜風サーキット',at:'beach2',x:11*P+40,z:6*P-3.6,n:[[12,6],[12,9],[9,9],[9,4],[12,4],[12,6]],riv:3,sp:22,yen:4000},{id:'r2',t:'山手ヒルクライム',x:4*P+40,z:3*P-3.6,n:[[5,3],[5,0],[2,0],[2,2],[0,2],[0,5],[3,5],[3,3],[5,3]],riv:3,sp:22.5,yen:5000},{id:'r3',t:'西港ナイトラン',x:3*P+40,z:10*P-3.6,n:[[4,10],[4,12],[0,12],[0,9],[6,9],[6,11],[4,11],[4,10]],riv:4,sp:24,yen:6000}];
+const RACE=[{id:'r1',t:'浜風サーキット',at:'beach2',x:11*P+40,z:6*P-3.6,n:[[12,6],[12,9],[9,9],[9,4],[12,4],[12,6]],riv:3,sp:22,yen:4000},{id:'r2',t:'山手ヒルクライム',x:4*P+40,z:3*P-3.6,n:[[5,3],[5,0],[2,0],[2,2],[0,2],[0,5],[3,5],[3,3],[5,3]],riv:3,sp:22.5,yen:5000},{id:'r3',t:'西港ナイトラン',x:3*P+40,z:10*P-3.6,n:[[4,10],[4,12],[0,12],[0,9],[6,9],[6,11],[4,11],[4,10]],riv:4,sp:24,yen:6000},{id:'r4',t:'島ひとまわり耐久',x:9*P+40,z:11*P-3.6,n:[[10,11],[12,11],[12,3],[10,3],[10,1],[7,1],[5,1],[2,1],[1,3],[1,6],[3,6],[3,9],[1,9],[1,11],[6,11],[9,11]],riv:5,sp:24.5,yen:15000}];
 let c=null,mv=null,tv=null,last=80;
 const D={dlg:null};// 会話は画面側が出す
 const stepOf=()=>c&&c.m.s[c.i];
@@ -110,6 +132,9 @@ const spot=(x,z,a,b)=>{for(let i=0;i<60;i++){const u=rr(20,CITY-20),w=rr(20,CITY
 const TALK=[['急いでるの、お願い！','ありがとう、間に合った！'],['劇場の幕が上がっちゃう','いい運転だったよ'],['妹の誕生日なんだ','ケーキ、無事だ！'],['海を見ながら行きたいな','きれいな街ですね'],['お風呂の時間に遅れる〜','極楽、極楽'],['初めて来たんです、この島','また来ます！']];
 function taxi(){const m=G.me,v=m.veh;if(c||v?.k!=='taxi')return;const a=spot(m.x,m.z,70,220),b=spot(a[0],a[1],220,520),T=TALK[R()*TALK.length|0],d=hy(a[0]-b[0],a[1]-b[1]);mv=v;v.mission=1;start({t:'かもめタクシー',s:[{k:'go',to:a,mv:1,txt:'お客さんを迎えに行こう'},{k:'fx',f:()=>C.on('toast','お客「'+T[0]+'」')},{k:'go',to:b,mv:1,t:Math.round(d/6.5+32),frag:70,txt:'お客さんを目的地へ'}],done:()=>{const run=S.run=(S.run||0)+1,y=Math.round((500+d*3.2+last*4)*(1+Math.min(9,run-1)*.1)/10)*10;C.pay(y,'お客「'+T[1]+'」');C.on('again','taxi')}},1)}
 function post(){const m=G.me,v=m.veh;if(c||!v)return;const l=[];let q=[m.x,m.z];for(let i=0;i<5;i++){q=spot(q[0],q[1],110,260);l.push(q)}let d=0,p=[m.x,m.z];for(const e of l){d+=Math.abs(e[0]-p[0])+Math.abs(e[1]-p[1]);p=e}mv=v;v.mission=1;start({t:'まとめて配達',yen:Math.round(d*2.4/10)*10+800,s:[{k:'pts',l,mv:1,stop:1,r:7,t:Math.round(d/7.8+40),txt:'荷物を届けよう'}]},1)}
+// 空と海の仕事：とんぼ二号と船でも、くり返しかせげる
+function air(){const v=G.me.veh;if(c||!v?.K.heli)return;const l=[];let q=[v.x,v.z],d=0;for(let i=0;i<5;i++){let p;for(let k=0;k<60;k++){p=[rr(120,900),rr(200,820),rr(62,118)];const e=hy(p[0]-q[0],p[1]-q[1]);if(e>140&&e<360)break}d+=hy(p[0]-q[0],p[1]-q[1]);l.push(p);q=p}mv=v;v.mission=1;start({t:'とんぼ空便',yen:Math.round(d*3/10)*10+2500,s:[{k:'pts',l,mv:1,r:15,t:Math.round(d/9+75),vis:'page',txt:'空の荷を受けとろう'},{k:'pts',l:[[680,830]],mv:1,r:12,land:1,txt:'空の駅に着陸しよう'}]},1)}
+function sea(){const v=G.me.veh;if(c||!v?.K.boat)return;const l=[];let q=[v.x,v.z],d=0;for(let i=0;i<6;i++){let p=[640,1120];for(let k=0;k<80;k++){const z=[rr(330,1180),rr(1040,1200)],e=hy(z[0]-q[0],z[1]-q[1]);if(e>90&&e<300&&hy(z[0]-ISL.x,z[1]-ISL.z)>70&&[0,.25,.5,.75,1].every(u=>terrain(q[0]+(z[0]-q[0])*u,q[1]+(z[1]-q[1])*u)<-1.6)){p=z;break}}d+=hy(p[0]-q[0],p[1]-q[1]);l.push(p);q=p}mv=v;v.mission=1;start({t:'かもめ海便',yen:Math.round(d*2.6/10)*10+1500,s:[{k:'pts',l,mv:1,r:10,t:Math.round(d/8+45),vis:'crate',txt:'海の荷を受けとろう'},{k:'pts',l:[[452,1036]],mv:1,r:16,txt:'桟橋に戻ろう'}]},1)}
 function race(r){if(c)return;const v=G.me.veh;if(!v||v.K.boat||v.K.heli||v.hp<=0)return;mv=v;v.mission=1;start({t:r.t,at:null,yen:S.best[r.id]?Math.round(r.yen*.4):r.yen,s:[{k:'race',id:r.id,n:r.n,riv:r.riv,top:1,sp:r.sp}]},1)}
 // いまいる場所でできること
 function here(){const m=G.me,v=m.veh;if(c)return null;const d=(p,r=7)=>hy(p.x-m.x,p.z-m.z)<r&&m.y<terrain(m.x,m.z)+3,slow=!v||hy(v.vx,v.vz)<4;if(!slow)return null;const M0=ST[S.m];if(M0&&d(PL[M0.at],8))return{t:'話を聞く',s:M0.t,f:()=>{const n=G.npc;if(n){const a=Math.atan2(n.x-m.x,n.z-m.z);if(!v)m.yaw=a;G.cam=a+.35}start(M0)}};
@@ -117,11 +142,11 @@ function here(){const m=G.me,v=m.veh;if(c)return null;const d=(p,r=7)=>hy(p.x-m.
  for(const w of['wash1','wash2'])if(d(PL[w],6.5)&&v&&(G.heat>=1||v.k!=='cop'))return{t:'洗車する',s:G.heat>=1?'¥200・追手をまく':'¥200・色がわり',f:()=>{if(S.yen<200)return C.on('toast','お金がたりない');S.yen-=200;if(!['cop','taxi','bus'].includes(v.k))v.c=A.PAINT[(A.PAINT.indexOf(v.c)+1+(R()*3|0))%A.PAINT.length];v.repaint=1;const h=G.heat>=1;C.clearHeat();C.on('snd','fix');C.on('fx',{x:m.x,y:m.y+1,z:m.z,n:30,k:'soap'});C.on('toast',h?'あわあわで、別の車みたい。追手は行ってしまった':'さっぱりした！')}};
  for(const r of RACE)if(d(r,8)&&v&&!v.K.boat&&!v.K.heli)return{t:'レースに出る',s:r.t,f:()=>race(r)};
  for(const[id,y,n]of SHOP)if(!S.own[id]&&d(PL[id],7)&&S.m>=3)return{t:'お店を買う',s:PL[id].n+' ¥'+y.toLocaleString(),f:()=>{if(S.yen<y)return C.on('toast',`あと ¥${(y-S.yen).toLocaleString()} たりない`);S.yen-=y;S.own[id]=1;C.on('snd','win');C.on('toast',`${PL[id].n} のオーナーになった！ 2分半ごとに ¥${n}`);C.keep()}};
- if(v?.k==='taxi')return{t:'営業する',s:'タクシー',f:taxi};if(v&&['scoot','van','truck','kei'].includes(v.k))return{t:'配達する',s:'5けん',f:post};return null}
+ if(v?.K.heli&&v.gnd&&S.fly)return{t:'空便をはこぶ',s:'5か所',f:air};if(v?.K.boat&&S.m>=6)return{t:'海便をはこぶ',s:'6か所',f:sea};if(v?.k==='taxi')return{t:'営業する',s:'タクシー',f:taxi};if(v&&['scoot','van','truck','kei'].includes(v.k))return{t:'配達する',s:'5けん',f:post};return null}
 const income=()=>SHOP.reduce((a,[id,,n])=>a+(S.own[id]?n:0),0);
 function call(k){if(S.yen<300)return C.on('toast','配車には ¥300 かかる');const m=G.me;if(m.veh||c)return C.on('toast',c?'依頼のあいだは呼べない':'降りてから呼ぼう');const r=C.roadNear(m.x,m.z);if(hy(r.x-m.x,r.z-m.z)>60)return C.on('toast','道の近くで呼ぼう');S.yen-=300;if(G.mine&&!G.mine.gone)C.rm(G.mine);let x=r.x,z=r.z;const s=Math.sin(r.yaw),q=Math.cos(r.yaw);x+=s*7;z+=q*7;for(const o of[...G.veh])if(hy(o.x-x,o.z-z)<7)C.rm(o);G.mine=C.mk(k,x,z,r.yaw,S.col?.[k]?{c:S.col[k]}:{});C.on('snd','horn');C.on('toast',G.mine.K.n+' が届いた')}
 function giver(){if(G.npc){const i=G.peds.indexOf(G.npc);if(i>=0)G.peds.splice(i,1);G.npc=null}const m=ST[S.m];if(!m)return;const p=PL[m.at],w=WHO[m.who];G.npc=C.ped(p.x+1.5,p.z-5.4,{npc:1,yaw:0,l:{skin:w.s,top:w.c,bot:'#2b3640',hair:w.h,s:1.05}})}
 function init(){giver()}
 const info=()=>{const s=stepOf();return c&&s?{t:c.m.t,s,txt:s.mv&&G.me.veh!==mv?'乗り物に戻ろう':s.txt,tl:c.tl,w:c.w,sus:c.sus,stab:c.frag?c.stab:null,k:c.k,n:s.k==='race'?c.pts.length:s.l?.length,place:c.place,riv:c.riv?.length,cnt:c.cnt,far:c.far,mv,tv}:null};
-self.M={giver,ST,WHO,SHOP,RACE,D,start,quit,retry,fail,bump,drive,target,tick,here,income,call,init,info,dlgNext,taxi,post};
+self.M={giver,ST,WHO,SHOP,RACE,D,start,quit,retry,fail,bump,drive,target,tick,here,income,call,init,info,dlgNext,taxi,post,air,sea,race};
 }

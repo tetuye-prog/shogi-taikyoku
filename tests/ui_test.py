@@ -372,6 +372,8 @@ async def main():
   await __import__('ui_voice').run(b)
   # ---- 途中の局面から始める対局
   await __import__('ui_openings').run(b)
+  # ---- 入玉宣言
+  await __import__('ui_nyugyoku').run(b)
   await start('0')
   await fixed('時計なし')
   print('エラー',er);assert not er;await b.close()

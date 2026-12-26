@@ -17,14 +17,15 @@ self.EXPLAIN=x=>{const{p0,p1,m}=x,me=p0.s,op=1-me,A=[],to=x.to(m),d=x.drop(m),fr
   else if(g>-100)A.push(`相手の${NM[cap]}を取る手です。取り返されても損にならず、${V[cap]>300?'持ち駒が増えて攻めに使えます':'相手の形を崩せます'}。`)}
  if(!mate&&!lost&&g<-150)A.push(`${NM[t1]}を取られる手ですが、駒の損より${cheb(to,ok)<=2?'相手の玉を追い込む効果':'その後の展開で得るもの'}のほうが大きいと読んでいます。`);
  // 3 放っておくとどうなるか
- let safe=false;
+ // 狙われていた駒を動かしたとき。行き先で取り返されるなら「逃がす」とは言わない。相手の駒を取っていれば交換、ただ取られるなら何も足さない（2で述べている）
+ let safe=false;const lose=reply.some(r=>r.to===to&&r.gain>=150),flee=()=>{if(cap&&retake)A.push(`取られそうな${P}を、相手の${NM[cap]}と交換する手です。`);else if(!lose)A.push(`${P}が取られそうなので、逃がしています。`)};
  if(x.threat&&!mate&&!x.check0){const t=x.threat,tt=x.to(t.m),tc=p0.b[tt]&15,was=before.find(r=>r.m===t.m),now=reply.find(r=>r.m===t.m);
   if(t.score>29000){if(!lost){A.push(`このまま放っておくと、${x.name(t.m,p0)}から自分の玉が詰まされます。それを防ぐ手です。`);safe=true}}
   else if(was&&was.gain>=200&&(!now||now.gain<was.gain-150)){safe=true;
-   if(tt===fr)A.push(`${P}が取られそうなので、逃がしています。`);
+   if(tt===fr)flee();
    else if(tc)A.push(`放っておくと、${x.name(t.m,p0)}と${NM[tc]}を取られて損をします。それを防いでいます。`);
    else A.push(`放っておくと、${x.name(t.m,p0)}と成り込まれます。それを防いでいます。`)}
-  else if(!d&&V[t0]>300&&t0!==8){const a=before.find(r=>r.to===fr&&r.gain>=200),b=reply.find(r=>r.to===to&&r.gain>=200);if(a&&!b){A.push(`${P}が取られそうなので、逃がしています。`);safe=true}}}
+  else if(!d&&V[t0]>300&&t0!==8){const a=before.find(r=>r.to===fr&&r.gain>=200),b=reply.find(r=>r.to===to&&r.gain>=200);if(a&&!b){flee();safe=true}}}
  // 4 この手の狙い
  const atk=mine.filter(r=>!r.drop&&r.from===to&&p1.b[r.to]&&(V[p1.b[r.to]&15]>=300)&&((p1.b[r.to]&15)===8||r.gain>=200)),T=[...new Map(atk.map(r=>[r.to,p1.b[r.to]&15])).values()].sort((a,b)=>V[b]-V[a]);
  const held=!reply.some(r=>r.to===to&&r.gain>=150);

@@ -1,12 +1,12 @@
 // 過去の対局の保存（画面なし）。保存は shogi-games。対局中の保存 shogi-v1、成績 shogi-log とは別
-// 1局={id, d 日付, w:0勝 1負 2分 3途中, over 結果の文, lv, hc, me, sty, tm, mv, tu, sh, ast, f:1なら残す, q:1なら復習の問題を作り終えた, an:{ev,bad} 解析の結果}
+// 1局={id, d 日付, w:0勝 1負 2分 3途中, over 結果の文, lv, hc, me, sty, tm, mv, tu, sh, ast, f:1なら残す, q:1なら復習の問題を作り終えた, an:{ev,bad} 解析の結果, op:{k,a:[先手の形,後手の形],n} 途中の局面から始めた対局（n 手目から）}
 {
 const KEY='shogi-games',MAX=200;
 const HC=['平手','香落ち','角落ち','飛車落ち','二枚落ち','四枚落ち'],int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
 const an=(a,n)=>a&&Array.isArray(a.ev)&&a.ev.length===n+1&&a.ev.every(Number.isFinite)&&Array.isArray(a.bad)&&a.bad.every(b=>b&&int(b.n,0,n-1)&&typeof b.t==='string'&&typeof b.pv==='string')?{ev:a.ev,bad:a.bad}:null;
 const ok=g=>g&&typeof g==='object'&&int(g.id,1,9e15)&&int(g.w,0,3)&&int(g.lv,0,10)&&HC.includes(g.hc)&&int(g.me,0,1)&&typeof g.over==='string'&&!!g.over&&Array.isArray(g.mv)&&g.mv.length>0&&g.mv.every(m=>int(m,1,131071));
 // どんな中身でも、読める対局だけを拾う。新しい順
-function fix(a){const s=new Set();return(Array.isArray(a)?a:[]).filter(g=>ok(g)&&!s.has(g.id)&&s.add(g.id)).map(g=>{const r={id:g.id,d:/^\d{4}-\d\d-\d\d$/.test(g.d)?g.d:'',w:g.w,over:g.over,lv:g.lv,hc:g.hc,me:g.me,sty:typeof g.sty==='string'?g.sty:'',tm:int(g.tm,0,3)?g.tm:0,mv:g.mv,tu:Array.isArray(g.tu)?g.tu.map(v=>Number.isFinite(v)?v:0):[],sh:Array.isArray(g.sh)?g.sh:[],ast:g.ast?1:0,f:g.f?1:0,q:g.q?1:0},x=an(g.an,g.mv.length);if(x)r.an=x;return r}).sort((x,y)=>y.id-x.id)}
+function fix(a){const s=new Set();return(Array.isArray(a)?a:[]).filter(g=>ok(g)&&!s.has(g.id)&&s.add(g.id)).map(g=>{const r={id:g.id,d:/^\d{4}-\d\d-\d\d$/.test(g.d)?g.d:'',w:g.w,over:g.over,lv:g.lv,hc:g.hc,me:g.me,sty:typeof g.sty==='string'?g.sty:'',tm:int(g.tm,0,3)?g.tm:0,mv:g.mv,tu:Array.isArray(g.tu)?g.tu.map(v=>Number.isFinite(v)?v:0):[],sh:Array.isArray(g.sh)?g.sh:[],ast:g.ast?1:0,f:g.f?1:0,q:g.q?1:0},x=an(g.an,g.mv.length);if(x)r.an=x;const o=g.op;if(o&&Array.isArray(o.a)&&o.a.length===2&&o.a.every(v=>typeof v==='string')&&int(o.n,1,g.mv.length))r.op={k:o.k?1:0,a:o.a,n:o.n};return r}).sort((x,y)=>y.id-x.id)}
 function load(){let a;try{a=JSON.parse(localStorage.getItem(KEY))}catch{}return fix(a)}
 // 多すぎる分は古いものから消す。「残す」を付けた対局と、いま足した対局は消さない
 function trim(a,max,now){let n=a.length-max;if(n<=0)return a;const x=new Set();for(let i=a.length-1;i>=0&&n>0;i--)if(!a[i].f&&a[i].id!==now){x.add(a[i].id);n--}return a.filter(g=>!x.has(g.id))}

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>びいどろ弾き</title>
+<meta name="claude:search" content="びいどろ弾きは、ガラスの玉を指で弾く、おはじき遊びのゲーム。引いて放すと親玉が走り、同じ色の玉がふれあうと鳴って消える。つづけて鳴るほど点がふえ、お盆を終えるたびに細工をえらんで強くなる。一打の問題24問つき。スマホの縦持ちに対応。An original glass-marble flicking game with chain reactions, upgrades and one-shot puzzles.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaisei+HarunoUmi:wght@700&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--so:#d5ece6;--fu:#133f4c;--ka:#fffdf6;--ak:#e2483d;--ki:#f3b526;--t:"Kaisei HarunoUmi","Hiragino Mincho ProN",serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{margin:0;background:var(--so);color:var(--fu);font:500 15px/1.5 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid var(--ak);outline-offset:1px}
+#a{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#h{position:absolute;left:0;right:0;top:0;padding:7px 8px 0 12px;z-index:2;pointer-events:none}#h[hidden]{display:none}#h .r{display:flex;align-items:center;gap:8px}#h .r b{font:700 18px/1.2 var(--t);flex:1;white-space:nowrap;overflow:hidden}#h button{pointer-events:auto;width:60px;height:44px;border-radius:12px;background:#fff;font-weight:700}
+#br{height:20px;border-radius:10px;background:#a9d0c9;position:relative;overflow:hidden;margin:5px 4px 0 0}#br i{position:absolute;inset:0 auto 0 0;background:var(--ki);border-radius:10px;transition:width .25s}#br span{position:absolute;inset:0;text-align:center;font-weight:700;font-size:14px;line-height:20px;font-variant-numeric:tabular-nums}
+#hs{font-weight:700;white-space:nowrap}
+#ms{position:absolute;left:10px;right:10px;bottom:8px;min-height:40px;text-align:center;font-weight:700;pointer-events:none;z-index:2;display:flex;align-items:center;justify-content:center;line-height:1.35}#ms[hidden]{display:none}
+#o{position:absolute;inset:0;z-index:5;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:14px;background:#133f4ca8}#o[hidden]{display:none}#o.ti{background:none;justify-content:flex-end;padding-bottom:18px}
+.p{background:var(--ka);border-radius:18px;padding:16px;width:min(100%,430px)}.p h2{font:700 25px/1.3 var(--t);margin:0 0 6px}.p h3{font:700 18px/1.3 var(--t);margin:12px 0 4px}.p p{margin:7px 0}.p ul{margin:6px 0;padding-left:1.25em}.p li{margin:5px 0}
+.g{display:block;width:100%;min-height:56px;border-radius:16px;background:var(--ak);color:#fff;font:700 21px var(--t);margin-top:10px}.n{display:block;width:100%;min-height:48px;border-radius:14px;background:#dcefea;font-weight:700;margin-top:8px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.c{display:block;width:100%;text-align:left;background:#fff;border:2px solid #a9d0c9;border-radius:14px;padding:9px 13px;margin-top:8px;min-height:62px;line-height:1.4}.c b{display:block;font:700 18px/1.4 var(--t)}.c small{font-size:14px;color:#3c6470}
+.big{font:700 42px/1.1 var(--t);color:var(--ak)}.q{background:#e3f2ee;border-radius:12px;padding:8px 12px}table{width:100%;border-collapse:collapse}td{padding:4px 2px;border-bottom:1px solid #d3e6e1}td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.qs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0}.qs button{height:50px;border-radius:25px;background:#e3f2ee;font:700 18px var(--t);padding:0;line-height:1.1}.qs .ok{background:var(--ki)}.qs small{display:block;font:700 11px/1 "Zen Maru Gothic",sans-serif}
+h1{position:absolute;left:20px;top:22px;margin:0;font:700 clamp(48px,16vw,74px)/1.12 var(--t);color:var(--fu);text-shadow:0 0 14px #fff,0 0 14px #fff,0 3px 0 #fff;pointer-events:none;z-index:4}h1[hidden]{display:none}
+@media(orientation:landscape) and (max-height:560px){#h{right:auto;width:200px}#h .r{flex-wrap:wrap}#h .r b{flex:1 0 100%}#ms{right:auto;width:200px;bottom:14px;text-align:left}#o.ti{align-items:flex-end;justify-content:center}#o.ti .p{max-width:330px}h1{font-size:52px}}
+</style></head><body>
+<div id="a"><canvas id="c" aria-label="ガラスの玉をのせたお盆"></canvas><div id="h" hidden><div class="r"><b id="hn"></b><span id="hs"></span><button id="mn">休む</button></div><div id="br"><i></i><span></span></div></div><div id="ms" role="status" hidden></div><h1 id="tt">びいどろ<br>弾き</h1><div id="o" hidden></div></div>
+<script src="rule.js"></script>
+<script src="quiz.js"></script>
+<script src="ui.js"></script>
+</body></html>

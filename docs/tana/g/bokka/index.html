@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>さいころ歩荷</title>
+<meta name="claude:search" content="さいころ歩荷は、塩をかついで五つの峠をこえる、さいころのすごろくRPG。3つの目から1つを足に、残り2つを力にする。宿の鍛冶で目を打ちかえ、お守りを集めて、山の奥の村へ塩を届ける。スマホの縦持ちに対応。An original dice board-game roguelite: pick one die to walk, the other two become strength.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=New+Tegomin&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--ai:#1f3a63;--ko:#142845;--ka:#f6f1e4;--su:#1b2433;--sh:#c8432b;--mi:#2f7d6b;--ki:#e0a63a;--t:"New Tegomin","Hiragino Mincho ProN",serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{margin:0;background:var(--ko);color:var(--su);font:500 14px/1.45 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid var(--ki);outline-offset:1px}
+#a{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;flex-direction:column}
+#h{flex:none;display:flex;align-items:center;gap:10px;padding:4px 6px 4px 10px;background:var(--ko);color:#fff}#h div{font-size:12px;line-height:1.2;white-space:nowrap}#h b{display:block;font:700 19px/1.2 "Zen Kaku Gothic New",sans-serif;font-variant-numeric:tabular-nums}#h .s{flex:1}#h button{min-width:56px;min-height:44px;border-radius:8px;background:#33507e;font-weight:700}#hs.ng b{color:#ff9a86}#hn b{letter-spacing:1px;font-size:14px;line-height:23px;color:#ffd27a}
+#v{flex:1;position:relative;overflow:hidden;min-height:200px}#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+#u{flex:none;background:var(--ka);padding:6px 7px 8px}
+#ms{min-height:44px;display:flex;align-items:center;padding:0 4px 4px;line-height:1.4}#ms b{color:var(--sh)}
+#dc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.d{background:#fff;border-radius:10px;border:2.5px solid #cfc6af;display:flex;flex-direction:column;overflow:hidden}.d.on{border-color:var(--sh);box-shadow:0 0 0 2px var(--sh)}.d .m{background:none;padding:6px 4px 4px;text-align:center;flex:1;display:block}.d .z{font-weight:700;line-height:1.25;font-size:14px;display:block;margin-top:4px}.d .z small{display:block;font-size:12px;font-weight:700}.ok{color:#1d6b59}.no{color:#b3321c}.d .r{min-height:44px;background:#e6ecf5;border-top:1px solid #cfd6e2;font-weight:700;font-size:13px;color:var(--ai)}
+.f{display:inline-flex;width:52px;height:52px;border-radius:11px;align-items:center;justify-content:center;font:400 34px/1 var(--t);background:#fff;color:var(--su);box-shadow:inset 0 0 0 2.5px var(--su),inset 0 -5px 0 #0001;vertical-align:middle;-webkit-text-stroke:.7px}.f.k0{background:#fff6dd}.f.k1{background:#e4eefb}.f.k2{background:#e6f3e9}.f.x{color:#b3321c}.f.s{width:40px;height:40px;font-size:25px;border-radius:9px}.rl .f{animation:rl .34s}@keyframes rl{0%{transform:translateY(-14px) rotate(-150deg)}70%{transform:translateY(2px) rotate(8deg)}}
+#go{display:block;width:100%;min-height:52px;border-radius:12px;background:var(--sh);color:#fff;font:400 20px/1.2 var(--t);margin-top:7px}
+#o{position:absolute;inset:0;z-index:5;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:12px;background:#142845d9}#o[hidden]{display:none}#o.ti{background:none;justify-content:flex-end;padding-bottom:18px}
+.p{background:var(--ka);border-radius:12px;padding:15px;width:min(100%,440px);font-size:15px}.p h2{font:400 27px/1.25 var(--t);margin:0 0 6px}.p h3{font:400 19px/1.3 var(--t);margin:12px 0 4px}.p p{margin:6px 0}.p ul{margin:6px 0;padding-left:1.25em}.p li{margin:5px 0}
+.g{display:block;width:100%;min-height:54px;border-radius:12px;background:var(--sh);color:#fff;font:400 21px var(--t);margin-top:10px}.n{display:block;width:100%;min-height:46px;border-radius:10px;background:#dfe6f0;font-weight:700;margin-top:8px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.c{display:block;width:100%;text-align:left;background:#fff;border:2px solid #cfc6af;border-radius:10px;padding:8px 11px;margin-top:7px;min-height:52px;line-height:1.4}.c b{display:block;font:400 18px/1.35 var(--t)}.c small{font-size:13.5px;color:#4a5266}.c i{float:right;font-style:normal;font-weight:700;color:#8a5a00}.c.on{border-color:var(--sh);background:#fff3ea}
+.of{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:6px 0}.of button{background:#fff;border:2px solid #cfc6af;border-radius:10px;padding:7px 3px;min-height:86px;font-weight:700;line-height:1.3;font-size:13px}.of button.on{border-color:var(--sh);background:#fff3ea}.of .f{margin-bottom:3px}
+.nt{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:5px 0}.nt button,.nt span{height:46px;border-radius:9px;font:400 23px/1 var(--t);box-shadow:inset 0 0 0 2px #1b243366;display:flex;align-items:center;justify-content:center;-webkit-text-stroke:.5px}.nt.k0>*{background:#fff6dd}.nt.k1>*{background:#d7e6fa}.nt.k2>*{background:#d9eedf}.nt.w button{box-shadow:inset 0 0 0 2.5px var(--sh)}
+.sb{display:flex;gap:14px;font-weight:700;background:#fff;border-radius:8px;padding:5px 11px;flex-wrap:wrap}.sb b{font-size:17px}.q{background:#e4ebf5;border-radius:8px;padding:8px 11px}.big{font:400 40px/1.15 var(--t);color:var(--sh)}table{width:100%;border-collapse:collapse}td{padding:4px 2px;border-bottom:1px solid #ddd5c0}td:last-child{text-align:right;font-weight:700}
+.mk{display:inline-block;min-width:26px;text-align:center;border-radius:5px;color:#fff;font-weight:700;padding:0 5px;margin-right:4px}
+h1{position:absolute;left:18px;top:16px;margin:0;font:400 clamp(46px,15vw,70px)/1.05 var(--t);color:#fff;text-shadow:0 3px 0 var(--ko),0 0 20px var(--ko);pointer-events:none;z-index:4}h1[hidden]{display:none}h1 small{display:block;font-size:.34em;margin-top:8px}
+#a.of0 #h,#a.of0 #u{display:none}
+@media(orientation:landscape) and (max-height:560px){#a{display:grid;grid-template:auto 1fr/1fr minmax(330px,44%)}#h{grid-column:1/3}#a.of0{display:block}#a.of0 #v{height:100%}#u{overflow-y:auto}#o.ti{align-items:flex-end;justify-content:center}#o.ti .p{max-width:330px}h1{font-size:50px}}
+@media(prefers-reduced-motion:reduce){.rl .f{animation:none}}
+</style></head><body>
+<div id="a"><div id="h"><div id="hs">塩<b></b></div><div>銭<b id="hz"></b></div><div>わらじ<b id="hw"></b></div><div id="hn">日暮れまで<b></b></div><span class="s"></span><button id="mn">荷物</button></div>
+<div id="v"><canvas id="c" aria-label="峠の道"></canvas><h1 id="tt">さいころ<br>歩荷<small>塩をかついで、五つの峠</small></h1></div>
+<div id="u"><div id="ms" role="status"></div><div id="dc"></div><button id="go"></button></div><div id="o" hidden></div></div>
+<script src="rule.js"></script>
+<script src="ui.js"></script>
+</body></html>

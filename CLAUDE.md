@@ -7,7 +7,7 @@
 ## 構成
 - `docs/index.html` 画面と対局の進行（1ファイル、ビルド不要）。合法手の判定もエンジンに任せている
 - `docs/engine.js` は `engine/engine.c` から `build.sh` で作る生成物。直接編集しない
-- `docs/strategies.js` コンピューターの戦型25種（目標の駒配置と点数）。一巡するまで同じ戦型を選ばない
+- `docs/strategies.js` コンピューターの戦型25種（目標の駒配置と点数）。一巡するまで同じ戦型を選ばない。組む順番が要る戦型は `PRE` に「先に目指す配置」を書き、`now(盤, 側, 手数)` がいま使う表を返す（相手の番のたびに `next()` が渡す）
 - `docs/explain.js` ヒントの理由の文章。合法手・駒の損得・読みの結果で確かめられたことだけを書く（推測で断定しない）
 - `docs/endgames.js` 終盤モードの局面。`tests/make_endgames.c` で作り `tests/pack_endgames.sh` でまとめ、`tests/check_endgames.mjs` で検算する。直接編集しない
 - `docs/openings.js` 途中の局面から始める対局の局面（序盤15・中盤21）。`tests/make_openings.mjs` で作り（序盤の手順はその中に書く）、`tests/openings.mjs` で検算する。直接編集しない。持ち主の方針（戦型の選択欄は置かない）に合わせ、選べるのは序盤・中盤の別だけで、形はランダム。`S.mv` に平手からの手順ごと入れ、`S.op`（`{k,a,n}`）の n 手目から指し始める。待った・短い対局の判定・解析・復習は `on()` で用意された手を除く。`S.ast=1` で始まり、段級位に入れない
@@ -20,6 +20,7 @@
 - `docs/review.js` 間違えた手の復習（次の一手）の保存と出題日の計算（画面なし）。保存は `shogi-fuku`（300問まで。局面までの手順ごと持つので、元の対局を消しても残る）。問題を作るのは index.html の `fscan()`（短く読んで候補を選び、長く読み直して確かめる。差が小さいものは2回）。作り終えた対局は `shogi-games` の `q:1`。解くときは過去の対局と同じく `HOLD` によけて、`S.qz=1` の局面を `S` に入れる（`quiz()`／`unview()`）。調べものは専用の Worker（`rask`）で、`S.qz` のときはヒントモードを動かさない。最善手以外も `qplay()` がその場で読んで、同じくらい良ければ正解にする
 - `docs/voice.js` 読み上げの文・秒読みの区切り・声を出す処理（画面なし）。端末内の日本語の声（`localService`）だけを使う。外部へ送る声は使わない。声がなければ秒読みは電子音（`beep()`）。画面側は index.html の `recite()`・`voiced()`・`countdown()`・`vset()`。設定は `shogi-set` の `rd`（0切 1相手 2両方）・`cd`・`vs`。読み間違いを避けるため、マスと駒はカタカナで渡す
 - `docs/nyugyoku.js` 入玉宣言の判定（画面なし。27点の数え方、駒落ちの落とした駒は上手に足す、`LIMIT` 500手で引き分け）。画面は index.html の `nyb()`（ボタン）・`nys()`（条件の一覧）・`nyd()`（宣言して終局）。相手は `next()` で条件がそろえば宣言する。確認用の手順は `tests/nyugyoku.json`（`node tests/nyugyoku.mjs make` で作る）
+- `docs/hibi.js` 今日の3つ・連続の日数・こよみの計算（画面なし）。保存は `shogi-hibi`（日付ごとに `[済み 1対局 2今日の詰将棋 4日替わり の和, 解いた詰将棋の数]`）。画面は index.html の `hibi()`。済みは `HIBI.hit()` に渡して付ける（終局は `record()`、詰将棋は `tstep()`、形は `shape()`）。今日の詰将棋は `Q.day` が印で、終わると `tback()` で一覧へ戻る
 - `docs/news.js` 更新のお知らせ。更新後に初めて開いたとき、まだ見ていない分をポップアップで出す（持ち主の希望）。**`docs/` を変えて公開するたびに、先頭に今回の変更点を必ず足す**（`v` は `CACHE` の番号と同じにする。違うと ui_test.py が止まる）。見た番号は `shogi-news` に保存
 - `docs/sw.js` オフライン用。`docs/` を変えたら `CACHE` の番号を必ず上げる
 - 持ち時間（index.html の `TM`、`S.tm`）。使った時間を `S.tu`（1手ごと）と `S.el`（いまの手）に残し、残り時間は毎回そこから計算する。待った・途中からの再開は `rewind()` で時計も戻す。画面が隠れる・開き直す・端末が眠ると自動で一時停止。相手は残り時間の30分の1までしか考えない
@@ -46,14 +47,17 @@
 読みの記憶を毎手消して測定　上級＋対上級: 18-4-2 ／ 強豪対上級＋: 15-1-8 ／ 強豪＋対強豪: 31-0-9
 （以前は両者が読みの記憶を共有していて、時間だけ違う相手との差が実際より小さく出ていた。いまの `engine_test.c` は毎手消す）
 人間の段級位との対応は未測定。戦型25種は従来の4種に対し22-3-25（レベル4）で、強さはほぼ同じ。
-決め手の駒がそろう割合は戦型で差があり、向かい飛車・腰掛け銀・相掛かりは低め。
+戦型を組む順番を足した版（2026-12-28）の、決め手の駒が同時にそろった割合（レベル3・4、前→後）：
+向かい飛車・美濃 6/16→12/24 ／ 向かい飛車・穴熊 0/16→16/24 ／ 腰掛け銀 7/16→14/24 ／ 相掛かり 7/16→19/24 ／ 雁木 2/16→12/24 ／ 右四間飛車 2/16→18/24 ／ 嬉野流 2/16→19/24 ／ 矢倉 7/16→13/24
+強さは、前の版の同じ戦型どうし（1手250ms）で 48-6-42（勝-分-敗）。
+ツノ銀中飛車・石田流・銀冠・ゴキゲン中飛車はまだ低め。
 
 ## 変更したら
 1. `tests/engine_test.c` の perft が正解と一致すること
 2. `python3 tests/ui_test.py` でエラーがなく、画面が固定されていること
-3. 成績・段級位を変えたら `node tests/record.mjs`、過去の対局の保存を変えたら `node tests/games.mjs`、復習の保存を変えたら `node tests/review.mjs`（画面だけなら `python3 tests/ui_review.py`）。読み上げ・秒読みを変えたら `node tests/voice.mjs`（画面だけなら `python3 tests/ui_voice.py`）。入玉宣言を変えたら `node tests/nyugyoku.mjs`（画面だけなら `python3 tests/ui_nyugyoku.py`）。ヒントの文を変えたら `node tests/explain.mjs`
+3. 成績・段級位を変えたら `node tests/record.mjs`、過去の対局の保存を変えたら `node tests/games.mjs`、復習の保存を変えたら `node tests/review.mjs`（画面だけなら `python3 tests/ui_review.py`）。読み上げ・秒読みを変えたら `node tests/voice.mjs`（画面だけなら `python3 tests/ui_voice.py`）。今日の3つを変えたら `node tests/hibi.mjs`（画面だけなら `python3 tests/ui_hibi.py`）。入玉宣言を変えたら `node tests/nyugyoku.mjs`（画面だけなら `python3 tests/ui_nyugyoku.py`）。ヒントの文を変えたら `node tests/explain.mjs`
 4. 途中の局面を変えたら `node tests/openings.mjs`（画面だけなら `python3 tests/ui_openings.py`）。詰将棋を変えたら `node tests/check_tsume.mjs`。囲い・戦法（shapes.js）を変えたら `node tests/shapes.mjs`（組み方が合法で、最後の手でちょうど完成することを検算）
-5. 戦型を変えたら `node tests/strategies.mjs shape` と `win`
+5. 戦型を変えたら `node tests/strategies.mjs shape` と、前の版の strategies.js を取り出して `vs`（配置を変えた戦型どうしの勝敗）
 6. `CHANGELOG.md` に日付と変更点を利用者向けの言葉で書き、`docs/news.js` の先頭にも短くまとめて足す
 7. 強さを変えたら自己対局で前の版と比べること
 

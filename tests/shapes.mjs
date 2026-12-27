@@ -12,7 +12,7 @@ function play(m,c){const dr=/^[A-Z]/.test(m),f=i=>c?80-i:i,t=f(sq(m.slice(dr?1:2
  const x=[...o.slice(0,n)].find(v=>cell(v&255)===t&&(dr?(v>>8&255)-200===T.indexOf(m[0]):(v>>8&255)<200&&cell(v>>8&255)===a)&&(v>>16&1)===pr);assert(x!==undefined,'指せない手 '+m);e.play(x)}
 const {L,find,board,keys}=SHAPES;
 if(process.argv[2]==='play'){const N=+process.argv[3]||50,cnt=L.map(()=>0);let sum=0;for(let g=0;g<N;g++){start();e.clear(g+1);const st=[STRATEGIES[Math.random()*25|0],STRATEGIES[Math.random()*25|0]],got=new Set;
- for(let i=0;i<90&&e.moves();i++){y.set(st[i%2].t);e.setsty(200);e.think(120,5,30,5,0);e.play(o[0]);const p=read();for(const k of find(p,i%2,i+1))got.add(k+'/'+i%2)}
+ for(let i=0;i<90&&e.moves();i++){{const p=read();y.set(st[i%2].now(p.b,i%2,i))}e.setsty(200);e.think(120,5,30,5,0);e.play(o[0]);const p=read();for(const k of find(p,i%2,i+1))got.add(k+'/'+i%2)}
  sum+=got.size;new Set([...got].map(v=>+v.split('/')[0])).forEach(k=>cnt[k]++)}
  console.log(`1局・両者あわせて平均 ${(sum/N).toFixed(1)}個`);L.forEach((s,i)=>console.log(s.n.padEnd(9,'　'),cnt[i]));process.exit()}
 assert(new Set(L.map(s=>s.n)).size===L.length);

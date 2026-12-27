@@ -374,6 +374,8 @@ async def main():
   await __import__('ui_openings').run(b)
   # ---- 入玉宣言
   await __import__('ui_nyugyoku').run(b)
+  # ---- 今日の3つ
+  await __import__('ui_hibi').run(b)
   await start('0')
   await fixed('時計なし')
   print('エラー',er);assert not er;await b.close()

@@ -1,12 +1,14 @@
 // コンピューターの戦型。[名前, 目標の配置, 使えない手合割]
 // 配置は先手から見た「駒 筋 段:点数」。! はその戦型の決め手になる駒（tests/strategies.mjs が到達率を測る）
 // 点数が高いほどその形を目指す。歩一枚は 90。K S G は隣のマスにも一部の点が付く。
+// 順番を守らないと組めない戦型（玉が先に動くと飛車が通れない、など）には、PRE に「先に目指す配置」を付ける。
+//   [済んだとみなす条件, 配置, 何手目まで]。前から見て、まだ済んでいないものを使う。すべて済むか手数を過ぎたら本来の配置に移る
 {
 const MINO='!K28:110 !S38:55 G49:15 G58:35 P16:12 P46:6',ANA='!K19:200 K28:80 K18:110 !L18:110 S28:70 G39:40 G38:35 G49:12',FUNA='!K78:100 G58:35 G69:10 S68:20';
 const SF='P26:20 P25:40 P76:30';
 const list=[
-['矢倉',SF+' !K88:125 K78:70 K79:75 !G78:50 !S77:75 S68:30 G67:40 P66:30 P56:20 S48:12 P46:6'],
-['雁木',SF+' !S67:75 !S47:60 !G78:50 G58:35 !K69:55 P66:35 P46:25 P56:10 S68:20 S48:25'],
+['矢倉',SF+' !K88:125 K78:70 K79:75 !G78:50 !S77:115 S68:30 R28:45 G67:40 P66:30 P56:20 S48:12 P46:6'],
+['雁木',SF+' !S67:110 !S47:85 !G78:60 G58:35 R28:80 R29:50 !K69:55 P66:35 P46:25 P56:10 S68:20 S48:25'],
 ['腰掛け銀',SF+' !S56:95 S47:55 S48:15 !P46:45 P36:25 N37:30 !G78:45 G48:25 K68:55 K79:50 R29:62 R28:60 S77:20'],
 ['棒銀',SF+' !S26:95 S27:70 S38:35 !R28:90 !G78:40 K69:45 K68:35 S15:60 S68:15'],
 ['早繰り銀',SF+' !S46:95 S37:55 S38:20 S48:15 !P36:50 P35:30 !R28:80 G78:40 K68:55 K69:35'],
@@ -31,12 +33,29 @@ const list=[
 ['向かい飛車・穴熊','P76:30 P66:35 B77:60 !R88:280 S68:20 S67:30 S78:15 '+ANA],
 ['力戦','P76:15 P26:8 P56:8'],
 ];
-const T=' PLNSGBRK',KM=450;
-self.STRATEGIES=list.map(([name,s,not=''])=>{const t=new Int32Array(16*81),key=[],near=[];
- s.split(' ').forEach(x=>{const m=/^(!?)([A-Z])(\d)(\d):(\d+)$/.exec(x);if(!m)throw Error(name+' '+x);const ty=T.indexOf(m[2]),i=(m[4]-1)*9+9-m[3],v=+m[5];if(m[1])key.push([ty,i]);t[ty*81+i]=Math.max(t[ty*81+i],v);if('KSG'.includes(m[2]))near.push([ty,i,v])});
- const base=t.slice();for(const[ty,i,v]of near)for(let j=0;j<81;j++){const a=Math.abs(i%9-j%9),b=Math.abs((i/9|0)-(j/9|0));if(Math.max(a,b)===1&&!base[ty*81+j]&&j>=45)t[ty*81+j]=Math.max(t[ty*81+j],Math.round(v*.3))}
+// h('S77') は、自分の銀が7七にいるか。f(2) は、2筋に自分の歩がいるか
+const G=n=>h=>h(n),YP='P76:45 P66:70 P26:15 S68:90 S78:40 S77:220 B88:110 G78:50 G58:15 K69:40 K68:-30 K48:-40 R28:40';
+const MP=[[h=>!h('B88'),'P76:50 P66:60 B77:150 S78:10',16],[G('R88'),'P76:50 P66:60 B77:150 R88:420 S78:-40 G78:-60 S68:-40',24]];
+const PRE={
+ '矢倉':[[h=>h('S77')&&h('P66'),YP,30]],
+ '雁木':[[h=>h('S67'),'P76:45 P66:90 P26:15 S68:90 S78:60 S67:220 B88:90 B77:90 G78:60 S48:30 K69:40 K48:-30 R28:40',30]],
+ '腰掛け銀':[[h=>h('S56'),'P76:30 P26:20 P25:30 P46:60 S48:30 S47:90 S56:200 G78:45 K69:15 R28:40',40]],
+ '右四間飛車':[[h=>h('S56'),'P76:30 R48:160 P46:55 S48:20 S47:90 S56:200 K69:15',40]],
+ '相掛かり':[[(h,f)=>h('G78')&&(h('P25')||!f(2)),'P26:50 P25:110 G78:90 S38:10 P96:5',16],[h=>h('R26'),'R26:190 R28:60 G78:90 S38:30 P96:10 P16:10',40]],
+ '嬉野流':[[h=>h('S68')||h('S57'),'S68:130 P26:10 P56:10',10],[h=>h('B79'),'B79:200 S68:90 S57:90 P26:15 P56:15 P77:20',20]],
+ '向かい飛車・美濃囲い':MP,'向かい飛車・穴熊':MP,
+};
+const T=' PLNSGBRK',KM=450,at=x=>[T.indexOf(x[0]),(x[2]-1)*9+9-x[1]];
+const table=s=>{const t=new Int32Array(16*81),key=[],near=[];
+ s.split(' ').forEach(x=>{const m=/^(!?)([A-Z])(\d)(\d):(-?\d+)$/.exec(x);if(!m)throw Error(x);const[ty,i]=at(m[2]+m[3]+m[4]),v=+m[5];if(m[1])key.push([ty,i]);t[ty*81+i]=t[ty*81+i]?Math.max(t[ty*81+i],v):v;if('KSG'.includes(m[2]))near.push([ty,i,v])});
+ const base=t.slice();for(const[ty,i,v]of near)if(v>0)for(let j=0;j<81;j++){const a=Math.abs(i%9-j%9),b=Math.abs((i/9|0)-(j/9|0));if(Math.max(a,b)===1&&!base[ty*81+j]&&j>=45)t[ty*81+j]=Math.max(t[ty*81+j],Math.round(v*.3))}
+ return{t,key,near}};
+self.STRATEGIES=list.map(([name,s,not=''])=>{const{t,key,near}=table(s);
  // 玉は端に寄るほど利きの評価が下がるので、目標に近づくほど増える大きめの点で囲いへ導く
  let kb=null;for(const n of near)if(n[0]===8&&(!kb||n[2]>kb[2]))kb=n;
  if(kb)for(let j=54;j<81;j++){const d=Math.max(Math.abs(kb[1]%9-j%9),Math.abs((kb[1]/9|0)-(j/9|0)));t[8*81+j]=Math.round(t[8*81+j]*.3+KM*Math.max(1,kb[2]/125)*Math.max(0,1-d/5))}
- return{name,t,key,not}});
+ const pre=(PRE[name]||[]).map(([done,s,max])=>({done,t:table(s).t,max}));
+ // いまの局面（81マス）で c 側が目指す配置。n は手数
+ const now=(b,c,n)=>{const h=x=>{const[ty,i]=at(x);return b[c?80-i:i]===(ty|c<<4)},f=k=>{for(let r=0;r<9;r++){const i=r*9+9-k;if(b[c?80-i:i]===(1|c<<4))return true}return false};return(pre.find(p=>n<p.max&&!p.done(h,f))||{t}).t};
+ return{name,t,key,not,pre,now}});
 }

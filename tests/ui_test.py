@@ -123,6 +123,26 @@ async def main():
   # 1手10秒：最強でも10秒以内に指し、自分の番ごとに10秒へ戻る
   await start('3','5');await g.wait_for_timeout(1200);assert await clk(0) in('8秒','9秒');await g.tap('[data-i="56"]');await g.tap('[data-i="47"]');await g.wait_for_timeout(8000);s=await S();assert len(s['mv'])==2 and s['tu'][1]<9000,s
   await g.wait_for_timeout(10500);print(await msg());assert 'あなたの負け' in await msg()
+  # 1手30秒：30秒から始まる
+  await start('4');await g.wait_for_timeout(1200);assert await clk(0) in('28秒','29秒') and await clk(1)=='30秒'
+  # 10分＋30秒：使い切っても負けにならず、1手30秒に変わる。指すと次の手はまた30秒から。相手もその中で指す
+  await start('5','5');assert await clk(1)=='10:00';await load('S.mv=[];S.tu=[];S.el=598500');assert await clk(0)=='0:02';await g.tap('#go');await g.wait_for_timeout(3200);a=await clk(0);print('秒読みに入る',a);assert a in('28秒','29秒') and not (await S())['over'];await g.screenshot(path='/tmp/c_byo.png');await fixed('秒読み')
+  await g.tap('[data-i="56"]');await g.tap('[data-i="47"]');await g.wait_for_timeout(7500);s=await S();assert len(s['mv'])==2 and s['tu'][0]>598500 and await clk(0) in('28秒','29秒','30秒'),(s,await clk(0))
+  await load('S.tu[1]=700000');assert await clk(1)=='30秒';await g.tap('#go');await g.tap('[data-i="60"]');await g.tap('[data-i="51"]');await g.wait_for_timeout(7500);s=await S();print('秒読みの相手',s['tu']);assert len(s['mv'])==4 and s['tu'][3]<9000
+  await g.reload();await g.wait_for_timeout(900);assert '秒' in await clk(0) and await g.is_visible('#paus')
+  await load('S.el=28800');assert await clk(0)=='2秒' and 'low' in await g.get_attribute('#h0 .clk span','class');await g.screenshot(path='/tmp/c_byolow.png');await g.tap('#go');await g.wait_for_timeout(1700);assert '時間切れ。あなたの負け' in await msg() and await clk(0)=='0秒'
+  await g.tap('#open');await g.tap('#kif');await g.wait_for_timeout(200);assert '持ち時間：10分（切れたら1手30秒）\n' in await g.input_value('#kiftxt');await g.tap('#from');await g.wait_for_timeout(300)
+  # 5分＋5秒加算：指すたびに5秒増える。待ったで戻る。途中の局面の用意された手には加算しない
+  await start('7');await g.wait_for_timeout(1000);await g.tap('[data-i="56"]');await g.tap('[data-i="47"]');await g.wait_for_timeout(1500);a=await clk(0),await clk(1);print('加算',a);assert 301<=sec(a[0])<=304 and 302<=sec(a[1])<=305;await fixed('加算');await g.tap('#undo');assert 298<=sec(await clk(0))<=300 and await clk(1)=='5:00'
+  await g.tap('#new');await g.select_option('#md','4');await g.select_option('#sd','0');await g.select_option('#tm','7');await g.tap('#ok');await g.wait_for_timeout(300);assert 299<=sec(await clk(0))<=300 and await clk(1) in('5:00','4:59')
+  # 持ち時間の説明：どの種類でも、文が変わって設定が1画面に収まる
+  await g.tap('#new');await g.select_option('#md','0');sn=set()
+  for v in'1234567':
+   await g.select_option('#tm',v);sn.add(await g.inner_text('#tmn'))
+   for w,hh in((412,800),(360,640)):
+    await g.set_viewport_size({'width':w,'height':hh});await g.wait_for_timeout(60);assert await g.evaluate("(()=>{const d=document.getElementById('dlg');return d.scrollHeight<=d.clientHeight&&d.scrollWidth<=d.clientWidth})()"),(v,w)
+   await g.screenshot(path=f'/tmp/c_tm{v}.png')
+  assert len(sn)==6,sn;await g.set_viewport_size({'width':360,'height':700});await g.tap('#no');print('持ち時間 OK')
   await start('0');assert await g.locator('.clk').count()==0
   # ---- 成績と段級位
   LOG=lambda:g.evaluate('JSON.parse(localStorage.getItem("shogi-log"))')

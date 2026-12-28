@@ -21,9 +21,9 @@ for(const pc of[6,7,14,15])for(let i=0;i<81;i++)for(let j=0;j<81;j++)for(const s
  const[a,b]=[D(i),D(j)];if(Math.sign(a[0])===Math.sign(b[0])&&Math.sign(a[1])===Math.sign(b[1])&&(!a[0]||!a[1]||Math.abs(a[0])===Math.abs(a[1])&&Math.abs(b[0])===Math.abs(b[1])))continue; // 一直線で手前の駒にさえぎられる
  n++;assert.notEqual(V.which(pc,i,40,[j],s),V.which(pc,j,40,[i],s),JSON.stringify([pc,i,j,s]))}
 // 秒読み
-const run=(from,to,per)=>{let a=null,o=[];for(let b=from;b>=to;b--){const t=V.count(a,b,per);a=b;if(t)o.push(b+t)}return o.join(' ')};
-assert.equal(run(10,0,1),'5ゴオ 4ヨン 3サン 2ニイ 1イチ');assert.equal(run(600,0,0),'300残り5分 60残り1分 30残り30秒 10残り10秒 5ゴオ 4ヨン 3サン 2ニイ 1イチ');assert.equal(run(180,100,0),'');assert.equal(run(45,29,0),'30残り30秒');
-assert.equal(V.count(31,29,0),'残り30秒');assert.equal(V.count(5,5,1),'');assert.equal(V.count(null,5,0),'ゴオ');assert.equal(V.count(3,50,0),'');
+const run=(from,to,soft)=>{let a=null,o=[];for(let b=from;b>=to;b--){const t=V.count(a,b,soft);a=b;if(t)o.push(b+t)}return o.join(' ')};
+assert.equal(run(10,0),'5ゴオ 4ヨン 3サン 2ニイ 1イチ');assert.equal(run(600,0,0),'300残り5分 60残り1分 30残り30秒 10残り10秒 5ゴオ 4ヨン 3サン 2ニイ 1イチ');assert.equal(run(180,100,0),'');assert.equal(run(45,29,0),'30残り30秒');
+assert.equal(V.count(31,29,0),'残り30秒');assert.equal(V.count(5,5),'');assert.equal(run(30,0),'10残り10秒 5ゴオ 4ヨン 3サン 2ニイ 1イチ');assert.equal(run(60,11),'30残り30秒');assert.equal(run(600,0,1),'300残り5分 60残り1分 30残り30秒 10残り10秒');assert.equal(V.count(null,5,0),'ゴオ');assert.equal(V.count(3,50,0),'');
 // 声のない環境でも止まらない
 assert.equal(V.voice(),null);assert.equal(V.say('テスト'),false);V.stop();V.unlock();
 console.log('読み上げ OK（言い分け',n,'通り）');

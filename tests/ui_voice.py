@@ -48,6 +48,12 @@ async def run(b):
  await start(tm='2');await load('S.mv=[];S.tu=[];S.el=119500');await said();await g.tap('#go');await g.wait_for_timeout(1500);t=await said();assert t==['残り1分'],t
  await mv(56,47);await g.wait_for_timeout(2500);assert not await said()
  await load('S.mv=[];S.tu=[];S.el=174500');await g.tap('#go');await g.wait_for_timeout(1400);t=await said();assert t[0]=='ゴオ',t;await g.tap('#h1 .clk');n=len(await said());await g.wait_for_timeout(1500);assert not await said()
+ # 使い切ったら1手30秒：入れ替わりを知らせ、秒読みの10秒と最後の5秒を数える
+ await start(tm='5');await load('S.mv=[];S.tu=[];S.el=594500');await said();await g.tap('#go');await g.wait_for_timeout(7000);t=await said();assert t==['これから1手30秒'],t
+ await load('S.el=618500');await said();await g.tap('#go');await g.wait_for_timeout(2500);t=await said();assert t==['残り10秒'],t
+ await load('S.el=624500');await said();await g.tap('#go');await g.wait_for_timeout(2200);t=await said();assert t and t[0]=='ゴオ',t
+ # 3分切れ負けに戻す
+ await start(tm='2');await load('S.mv=[];S.tu=[];S.el=174500')
  # 読み上げありの時間切れ
  await setv(('rd',1));await g.tap('#vx');await said();await g.tap('#go');await g.wait_for_timeout(6500);t=await said();print(t);assert t[-1]=='時間切れ。あなたの負けです。'
  await c.close()

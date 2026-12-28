@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>かえる輪唱会</title>
+<meta name="claude:search" content="かえる輪唱会は、夜の池にならんだ蛙の輪を回して、鳴き声がぶつからないようにする音のパズル。そろうと、ひとつの歌になる。40の池、日がわりの池、時間つきの「朝まで」、作曲あそび。スマホの縦持ちに対応。An original music puzzle: rotate rings of frogs so every beat gets exactly the right number of voices and the pond becomes a song.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@400;500&display=swap">
+<style>
+:root{color-scheme:dark;--b:#0d2b33;--p:#eef4e2;--s:#16323a;--y:#ffd35c;--g:#2f7f5f;--r:#f0785a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{margin:0;background:var(--b);color:#f3f8ec;font:500 15px/1.5 "Kiwi Maru","Hiragino Maru Gothic ProN",sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}button:disabled{opacity:.4;cursor:default}:focus-visible{outline:3px solid var(--y);outline-offset:1px}
+#a{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;flex-direction:column}
+#h{flex:none;display:flex;align-items:center;gap:8px;padding:5px 7px}#h button{min-height:44px;min-width:50px;border-radius:12px;background:#ffffff1f;padding:0 11px}#h div{flex:1;line-height:1.3}#h div small{display:block;font-size:13px;opacity:.85}
+#v{flex:1;position:relative;overflow:hidden;min-height:200px}#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#u{flex:none;padding:4px 9px 11px}#ms{min-height:46px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.45}
+#fr{display:flex;gap:6px;margin-bottom:8px}#fr button{flex:1;white-space:nowrap;letter-spacing:-.03em;min-height:48px;border-radius:13px;background:#ffffff17;padding:2px;font-size:13px;line-height:1.2;border:2.5px solid transparent}#fr button.on{border-color:#fff;background:#ffffff33}#fr i{display:block;width:18px;height:18px;border-radius:50%;margin:0 auto 2px;border:2px solid #0004}
+#ct{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:8px}#ct button{min-height:52px;border-radius:14px;background:var(--p);color:var(--s);font-size:17px}
+#o{position:absolute;inset:0;z-index:5;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:12px;background:#07191fcc}#o[hidden]{display:none}#o.ti,#o.lo{background:none;justify-content:flex-end;pointer-events:none}#o.ti>*,#o.lo>*{pointer-events:auto}
+.p{color-scheme:light;background:var(--p);color:var(--s);border-radius:20px;padding:16px;width:min(100%,440px)}.p h2{font-weight:500;font-size:25px;line-height:1.3;margin:0 0 5px}.p h3{font-weight:500;font-size:18px;margin:13px 0 5px}.p p{margin:7px 0}.p ul{margin:6px 0;padding-left:1.2em}.p li{margin:6px 0}
+.g{display:block;width:100%;min-height:54px;border-radius:16px;background:var(--g);color:#fff;font-size:20px;margin-top:9px}.n{display:block;width:100%;min-height:48px;border-radius:14px;background:#d3e2cb;margin-top:8px;line-height:1.3}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gr{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.gr button{min-height:56px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 2px #c5d6bd;font-size:18px;line-height:1.15}.gr button small{display:block;font-size:13px;color:#a86a00;letter-spacing:1px}.gr .nx{box-shadow:inset 0 0 0 3px var(--g)}
+.star{font-size:36px;color:#d9950f;letter-spacing:6px;line-height:1.2}.star u{text-decoration:none;color:#c3cfbd}
+table{width:100%;border-collapse:collapse}td{padding:6px 2px;border-bottom:1px solid #cddac6}td:last-child{text-align:right}
+.sq{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}.sq button{height:40px;border-radius:9px;background:#dbe7d2;padding:0}.sq button.h{background:#cbdcc1}.sq button.a{background:var(--g)}.sq button.b{background:#4a6fb0}.sq button.a.b{background:linear-gradient(135deg,var(--g) 50%,#4a6fb0 50%)}.sq button.now{box-shadow:inset 0 0 0 3px #e0a02a}
+.sg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-top:8px}.sg button{min-height:44px;border-radius:12px;background:#d3e2cb;padding:2px 4px;line-height:1.2}.sg .on{background:var(--s);color:#fff}
+.fg{display:grid;grid-template-columns:58px 1fr;gap:4px 10px;align-items:center}.fg canvas{width:58px;height:52px}
+h1{position:absolute;left:0;right:0;top:20px;margin:0;text-align:center;font-weight:500;font-size:clamp(40px,13vw,62px);line-height:1.12;pointer-events:none;z-index:4;text-shadow:0 3px 14px #07191f,0 0 3px #07191f}h1[hidden]{display:none}
+#a.of0 #h,#a.of0 #u{display:none}
+@media(orientation:landscape) and (max-height:560px){#a{display:grid;grid-template:auto 1fr/1fr minmax(290px,42%)}#v{grid-row:1/3}#h{grid-column:2;grid-row:1}#u{grid-column:2;grid-row:2;overflow-y:auto}#a.of0{display:block}#a.of0 #v{height:100%}#o.ti,#o.lo{align-items:flex-end}#o.ti .p,#o.lo .p{max-width:320px}h1{text-align:left;left:20px;right:auto;font-size:46px}}
+</style></head><body>
+<div id="a"><div id="h"><button id="bk">もどる</button><div id="nm"></div><button id="hi">てつだい</button></div>
+<div id="v"><canvas id="c" aria-label="蛙のならぶ池"></canvas><h1 id="tt">かえる<br>輪唱会</h1></div>
+<div id="u"><div id="ms" role="status"></div><div id="fr"></div><div id="ct"><button id="lf" aria-label="左へ回す">↺ 回す</button><button id="fp">うらがえす</button><button id="rt" aria-label="右へ回す">回す ↻</button></div></div><div id="o" hidden></div></div>
+<script src="rule.js"></script>
+<script src="ui.js"></script>
+</body></html>

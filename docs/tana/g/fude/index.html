@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>ひとふで草紙</title>
+<meta name="claude:search" content="ひとふで草紙は、色のぬけた絵巻を一筆書きで旅する、かんがえるロールプレイング。弱い化けから順にはらって勢いをため、十五枚の絵に色をもどす。スマホの縦持ちに対応。An original one-stroke dungeon RPG: draw a single brush line through each page, defeat blots in the right order and bring the colors back.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Boku&family=BIZ+UDPGothic:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--ur:#3a1719;--ur2:#5a2527;--ka:#f7f1e1;--su:#22232b;--sh:#c8432b;--ki:#e3b04b;--t:"Yuji Boku","Hiragino Mincho ProN",serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{margin:0;background:var(--ur);color:var(--su);font:400 14px/1.5 "BIZ UDPGothic","Hiragino Sans",sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}button:disabled{opacity:.42;cursor:default}:focus-visible{outline:3px solid var(--ki);outline-offset:1px}
+#a{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;flex-direction:column}
+#h{flex:none;display:flex;align-items:center;gap:9px;padding:5px 6px 4px 10px;color:#fbeedd}#h .k{font-size:12px;line-height:1.25;white-space:nowrap}#h .k b{display:block;font-size:18px;line-height:1.2;font-variant-numeric:tabular-nums}#ink{flex:1}#ink b{display:flex;align-items:baseline;gap:4px}#ink small{font-size:12px;font-weight:400}#ink i{display:block;height:8px;border-radius:4px;background:#1f0b0c;margin-top:3px;overflow:hidden}#ink i u{display:block;height:100%;background:#e9e2f0;border-radius:4px}#ink.ng i u{background:#ff8a70}#hp b em{font-style:normal;color:#ffb38f}#mn{min-width:52px;min-height:44px;border-radius:9px;background:var(--ur2);font-weight:700}
+#v{flex:1;position:relative;overflow:hidden;min-height:180px}#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#u{flex:none;background:var(--ka);padding:7px 9px 10px}#ms{min-height:44px;display:flex;align-items:center;line-height:1.45;padding-bottom:4px}#ms b{color:var(--sh)}
+#bt{display:grid;grid-template-columns:1fr 1fr 2fr;gap:8px}#bt button{min-height:50px;border-radius:11px;background:#e6dcc4;font-weight:700}#bt #go{background:var(--sh);color:#fff;font:400 22px/1 var(--t)}
+#o{position:absolute;inset:0;z-index:5;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:12px;background:#2a0f11d0}#o[hidden]{display:none}#o.ti{background:none;justify-content:flex-end;padding-bottom:16px}
+.p{background:var(--ka);border-radius:12px;padding:16px;width:min(100%,440px);font-size:15px}.p h2{font:400 28px/1.25 var(--t);margin:0 0 6px}.p h3{font:400 20px/1.3 var(--t);margin:14px 0 4px}.p p{margin:7px 0}.p ul{margin:6px 0;padding-left:1.25em}.p li{margin:6px 0}
+.g{display:block;width:100%;min-height:54px;border-radius:12px;background:var(--sh);color:#fff;font:400 22px var(--t);margin-top:10px}.n{display:block;width:100%;min-height:46px;border-radius:10px;background:#e6dcc4;font-weight:700;margin-top:8px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.c{display:block;width:100%;text-align:left;background:#fffdf6;border:2px solid #d8cba9;border-radius:10px;padding:9px 12px;margin-top:8px;min-height:56px;line-height:1.45}.c b{display:block;font:400 20px/1.35 var(--t)}.c small{font-size:14px;color:#4b4a52}.c i{float:right;font:700 13px/1.8 "BIZ UDPGothic",sans-serif;color:#8a5a00}.c.on{border-color:var(--sh);background:#fff1e6}.c:disabled{opacity:.6}
+.lv{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:6px}.lv button{min-height:46px;border-radius:9px;background:#fffdf6;border:2px solid #d8cba9;font-weight:700;line-height:1.2;padding:2px}.lv .on{border-color:var(--sh);background:#fff1e6}
+.st{display:flex;gap:6px 16px;flex-wrap:wrap;background:#efe5cd;border-radius:9px;padding:7px 12px}.st b{font-size:17px}.big{font:700 36px/1.2 "BIZ UDPGothic",sans-serif;color:var(--sh)}table{width:100%;border-collapse:collapse}td{padding:5px 2px;border-bottom:1px solid #ddd0b0}td:last-child{text-align:right;font-weight:700}
+.mk{overflow-x:auto;border:5px solid var(--ur2);border-width:5px 0;margin:8px -16px;background:#efe5cd;touch-action:pan-x pan-y}.mk canvas{display:block;height:190px}
+.ic{display:grid;grid-template-columns:44px 1fr;gap:4px 8px;align-items:center}.ic canvas{width:44px;height:44px}
+h1{position:absolute;right:22px;top:18px;margin:0;font:400 clamp(44px,14vw,64px)/1.02 var(--t);color:var(--su);writing-mode:vertical-rl;letter-spacing:.02em;pointer-events:none;z-index:4;text-shadow:0 0 12px #fff,0 0 5px #fff,0 0 22px #fff}h1[hidden]{display:none}
+#a.of0 #h,#a.of0 #u{display:none}
+@media(orientation:landscape) and (max-height:560px){#a{display:grid;grid-template:auto 1fr/1fr minmax(290px,42%)}#v{grid-row:1/3}#h{grid-column:2;grid-row:1}#u{grid-column:2;grid-row:2;overflow-y:auto}#a.of0{display:block}#a.of0 #v{height:100%}#o.ti{align-items:flex-start;justify-content:center}#o.ti .p{max-width:360px}}
+</style></head><body>
+<div id="a"><div id="h"><div class="k" id="ink">墨<b></b><i><u></u></i></div><div class="k" id="hp">筆力＋勢い<b></b></div><div class="k" id="hf">花<b></b></div><div class="k" id="hk">紙<b></b></div><button id="mn">手帳</button></div>
+<div id="v"><canvas id="c" aria-label="絵のます目"></canvas><h1 id="tt">ひとふで<br>草紙</h1></div>
+<div id="u"><div id="ms" role="status"></div><div id="bt"><button id="cl">けす</button><button id="bk">ひとつ<br>もどる</button><button id="go">書きあげる</button></div></div><div id="o" hidden></div></div>
+<script src="rule.js"></script>
+<script src="art.js"></script>
+<script src="ui.js"></script>
+</body></html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>つくろい堂の破れ本</title>
+<meta name="claude:search" content="つくろい堂の破れ本は、ちぎれた頁を読んでつなぎ、虫食いの言葉をはめて、本にかくれた小さな謎を解く言葉のゲーム。十冊の本と、店主の置き手紙、毎日かわるはぎれ箱。スマホの縦持ちに対応。An original Japanese reading puzzle: join torn strips of a page, fill the wormholes, and solve the small mystery in each book.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hina+Mincho&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--tu:#7c3f2c;--t2:#5d2c1f;--ka:#f8efda;--su:#33251d;--ai:#2c5f63;--ki:#e8b84a;--sh:#b8402f;--m:"Hina Mincho","Hiragino Mincho ProN",serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{margin:0;background:var(--tu) repeating-linear-gradient(91deg,#0000 0 38px,#00000012 38px 40px,#ffffff08 40px 78px);color:var(--su);font:500 15px/1.6 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;padding:0}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid var(--ki);outline-offset:1px}
+#a{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;flex-direction:column}
+#h{flex:none;display:flex;align-items:center;gap:7px;padding:5px 6px 5px 12px;background:var(--t2);color:var(--ka)}#h[hidden]{display:none}#h div{flex:1;line-height:1.3}#h b{display:block;font:400 19px/1.25 var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#h small{font-size:13px}#h button{min-width:56px;padding:0 9px;min-height:44px;border-radius:9px;background:#8a4c38;font-weight:700}
+#v{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:10px 12px 18px;overflow-x:hidden;scrollbar-width:thin}.w{width:min(100%,460px);margin:0 auto}
+#f{flex:none;background:var(--t2);color:var(--ka);padding:7px 12px 9px}#f[hidden]{display:none}#f p{margin:0;min-height:24px;line-height:1.45}#f .ng{color:#ffb39d}
+/* 紙きれ */
+.s{display:block;width:calc(100% - 5px);margin:-3px 0;filter:drop-shadow(0 2px 2px #0005);transition:transform .16s;text-align:left;position:relative}.s>span{display:block;background:var(--ka);padding:13px 11px;clip-path:var(--cp);font:400 18px/1.32 var(--m)}.s i{display:block;font-style:normal;padding:4px 0}.s u{display:inline-block;width:46px;height:20px;margin:0 3px;vertical-align:-3px;border-radius:46% 54% 60% 40%/55% 45% 55% 45%;background:#4a352a}.s i+i{border-top:0}.s.on{transform:translateX(5px) scale(1.01);filter:drop-shadow(0 0 0 var(--ki)) drop-shadow(0 0 5px var(--ki)) drop-shadow(0 3px 3px #0007);z-index:2}.s.on>span{background:#fff8e2}.s.ng{animation:ng .3s}@keyframes ng{25%{transform:translateX(-7px)}60%{transform:translateX(7px)}}.s.nw i:last-child{animation:nw .5s}.s.hi>span{background:#ffe9a8}@keyframes nw{from{background:#ffe08a}}
+.tp{position:absolute;width:42px;height:15px;opacity:.82;border-radius:1px;pointer-events:none}
+/* 直った頁 */
+.pg{background:var(--ka);border-radius:3px;padding:12px 13px;font:400 18px/1.32 var(--m);box-shadow:0 3px 9px #0005;margin:2px 0 12px}.pg p{margin:0;padding:8px 0;border-bottom:1px solid #cdb99055}.pg.mi{font-size:16.5px;padding:9px 13px}.pg.mi p{padding:2px 0}.pg u{text-decoration:none;color:var(--ai);border-bottom:2px solid var(--ai)}
+.ho{width:66px;height:44px;margin:-9px 3px;vertical-align:middle;border-radius:46% 54% 60% 40%/55% 45% 55% 45%;background:#4a352a;box-shadow:inset 0 2px 5px #000a}.ho.on{outline:3px solid var(--ki);outline-offset:1px;background:#6d4a2e}
+.tr{display:grid;grid-template-columns:1fr 1fr;gap:9px}.tr button{min-height:52px;background:#fffaf0;font:400 21px/1.2 var(--m);border-radius:2px 8px 3px 7px;box-shadow:0 2px 4px #0005;transform:rotate(-.6deg)}.tr button:nth-child(even){transform:rotate(.7deg)}.tr button:disabled{opacity:.25}
+.p{background:var(--ka);border-radius:6px;padding:15px 16px;box-shadow:0 3px 10px #0006}.p h2{font:400 27px/1.3 var(--m);margin:0 0 6px}.p h3{font:400 20px/1.35 var(--m);margin:14px 0 4px}.p p{margin:8px 0}.p ul{margin:6px 0;padding-left:1.2em}.p li{margin:6px 0}
+.g{display:block;width:100%;min-height:54px;border-radius:9px;background:var(--ai);color:#fff;font:400 22px var(--m);margin-top:12px}.n{display:block;width:100%;min-height:48px;border-radius:9px;background:#e6d5b2;font-weight:700;margin-top:8px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.op{display:block;width:100%;min-height:52px;border-radius:8px;background:#fffaf0;border:2px solid #cdb990;font:400 20px/1.3 var(--m);margin-top:8px;padding:6px 10px}
+.bk{display:flex;width:100%;align-items:center;gap:11px;min-height:58px;margin-top:7px;border-radius:3px 9px 9px 3px;background:var(--c);color:#fff;text-align:left;padding:7px 12px 7px 0;box-shadow:0 2px 4px #0005;border-left:9px solid #0003}.bk em{width:34px;text-align:center;font:400 22px/1 var(--m);font-style:normal}.bk span{flex:1;font:400 20px/1.25 var(--m)}.bk small{display:block;font:500 13px/1.35 "Zen Kaku Gothic New",sans-serif;opacity:.92}.bk b{letter-spacing:1px;color:#ffe08a;white-space:nowrap}.bk:disabled{background:#8d6a58;opacity:.75}
+.sl{background:#fffaf0;padding:12px 14px;font:400 19px/1.55 var(--m);border-radius:2px;box-shadow:0 2px 5px #0004;transform:rotate(-.5deg);margin:12px 0}.st{font-size:32px;letter-spacing:4px;color:#d09a1c;line-height:1.2}.st s{text-decoration:none;color:#d9c8a2}
+#ti{position:relative;height:clamp(150px,44vh,330px)}#ti h1{position:absolute;left:0;top:0;bottom:0;margin:0;display:flex;align-items:center;justify-content:center;flex-direction:row-reverse;width:100%;gap:14px}#ti h1 span{writing-mode:vertical-rl;font:400 clamp(38px,min(12.5vw,8.2vh),58px)/1.2 var(--m);color:var(--ka);text-shadow:0 3px 0 var(--t2)}#ti svg{position:absolute;inset:0;width:100%;height:100%}
+@media(orientation:landscape) and (max-height:560px){#v.ti .w{width:min(100%,680px);display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center;min-height:100%}#ti{height:300px}#ti h1 span{font-size:46px}#v.pz .w{width:min(100%,560px)}#v.hl .w{width:100%;max-width:760px;display:grid;grid-template-columns:1.4fr 1fr;gap:14px;align-items:center}}
+@media(prefers-reduced-motion:reduce){.s,.s.ng,.s.nw i{transition:none;animation:none}}
+</style></head><body>
+<div id="a"><div id="h" hidden><div><b></b><small></small></div><button id="lu">虫めがね</button><button id="qu">店へ</button></div><div id="v"></div><div id="f" hidden><p role="status"></p></div></div>
+<script src="data.js"></script>
+<script src="rule.js"></script>
+<script src="ui.js"></script>
+</body></html>

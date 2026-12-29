@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>夜あけの雪かき号</title>
+<meta name="claude:search" content="夜あけの雪かき号は、雪の町を指でなぞって雪かき車を走らせる仕事のゲーム。新聞配達、牛乳の荷車、花嫁さん、一番バスが通る前に道をあけ、重くなった雪は橋から川へ捨てる。九つの夜と、毎日かわる今日の雪。スマホの縦持ちに対応。An original snowplow route-planning game: draw a path, clear the way before the townspeople wake.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=WDXL+Lubrifont+JP+N&family=BIZ+UDPGothic:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--yo:#16213f;--y2:#26365f;--yu:#eef3fb;--da:#ff8a2b;--ki:#ffd566;--su:#17203a;--t:"WDXL Lubrifont JP N","Hiragino Maru Gothic ProN",sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{margin:0;background:var(--yo);color:var(--su);font:400 15px/1.5 "BIZ UDPGothic","Hiragino Sans",sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid var(--ki);outline-offset:1px}
+#a{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;flex-direction:column}
+#h{flex:none;display:flex;align-items:center;gap:12px;color:#fff;padding:5px 6px 5px 12px;min-height:52px}#h small{display:block;font-size:12px;line-height:1.2;color:#b9c7e6}#h b{font:400 24px/1.05 var(--t);font-variant-numeric:tabular-nums}#h .s{flex:1}#h button{min-width:58px;min-height:44px;border-radius:10px;background:var(--y2);font-weight:700;color:#fff}
+#lo{width:104px}#lo div{height:13px;border-radius:7px;background:#0b132a;overflow:hidden;margin-top:4px}#lo i{display:block;height:100%;width:0;background:#cfe2ff;border-radius:7px}#lo.fu i{background:var(--da)}
+#v{flex:1;position:relative;overflow:hidden;min-height:180px}#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#u{flex:none;padding:6px 7px 9px;display:grid;grid-template-columns:1fr 74px;gap:7px}#q{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;align-content:start}
+.k{border-radius:9px;background:var(--y2);color:#fff;font-size:12px;line-height:1.25;padding:4px 3px 4px 7px;border-left:5px solid var(--c);min-height:43px;white-space:nowrap;overflow:hidden}.k b{display:block;font-size:14px;overflow:hidden}.k em{font:400 15px/1.1 var(--t);color:#dbe5fa}.k.on{background:#3b4f86}.k.st{background:#8c2f2f;animation:st .5s alternate infinite}.k.ok{opacity:.6}.k.ok em{color:#ff9db8;letter-spacing:1px}@keyframes st{to{background:#c5473b}}
+#ho{border-radius:12px;background:#e8553a;color:#fff;font:400 16px/1.15 var(--t);min-height:91px}#ho b{display:block;font:400 30px/1.1 var(--t)}
+#ms{position:absolute;left:8px;right:8px;top:6px;text-align:center;pointer-events:none}#ms span{display:inline-block;background:#0d1732e6;color:#fff;border-radius:14px;padding:3px 13px;font-size:14px}
+#o{position:absolute;inset:0;z-index:5;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:12px;background:#0d1732cc}#o[hidden]{display:none}#o.ti{background:none;justify-content:flex-end;padding-bottom:16px}
+.p{background:var(--yu);border-radius:14px;padding:15px;width:min(100%,440px)}.p h2{font:400 27px/1.2 var(--t);margin:0 0 6px}.p h3{font:400 19px/1.3 var(--t);margin:13px 0 4px}.p p{margin:7px 0}.p ul{margin:6px 0;padding-left:1.2em}.p li{margin:6px 0}.say{background:#fff;border-radius:4px 12px 12px 12px;padding:9px 12px}.say small{display:block;color:#5a6684;font-weight:700}
+.g{display:block;width:100%;min-height:54px;border-radius:12px;background:var(--da);color:var(--su);font:400 22px var(--t);margin-top:11px}.n{display:block;width:100%;min-height:46px;border-radius:10px;background:#d5def0;font-weight:700;margin-top:8px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.on{background:var(--ki)!important}
+.nt{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:5px 0 4px}.nt button{background:#fff;border-radius:10px;min-height:76px;padding:6px 3px;font-size:13px;line-height:1.25;font-weight:700}.nt b{display:block;font:400 20px/1.1 var(--t)}.nt i{display:block;font-style:normal;color:#d98a00;letter-spacing:1px;font-size:15px}.nt .nx{box-shadow:0 0 0 3px var(--da)}
+.c{display:flex;gap:9px;align-items:center;width:100%;text-align:left;background:#fff;border-radius:10px;padding:8px 10px;margin-top:7px;min-height:56px;line-height:1.35}.c span{flex:1}.c b{font:400 18px/1.3 var(--t)}.c small{display:block;font-size:13.5px;color:#48536e}.c em{font-style:normal;font-weight:700;white-space:nowrap}
+.big{font-size:44px;line-height:1.1;letter-spacing:5px;color:#e09a00}.big s{color:#c3cde0;text-decoration:none}table{width:100%;border-collapse:collapse}td{padding:4px 2px;border-bottom:1px solid #cfd8ea;font-size:14.5px}td:last-child{text-align:right;font-weight:700;white-space:nowrap}.hh{color:#e0456e;letter-spacing:1px}
+.dt{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;border:1.5px solid #17203a}
+h1{position:absolute;left:0;right:0;text-align:center;top:22px;margin:0;font:400 clamp(44px,14.4vw,66px)/1.08 var(--t);color:#fff;text-shadow:0 4px 0 #16213f,0 0 22px #16213f;pointer-events:none;z-index:4}h1[hidden]{display:none}
+#a.of #h,#a.of #u,#a.of #ms{display:none}
+@media(orientation:landscape) and (max-height:560px){#a{display:grid;grid-template:auto 1fr/1fr 300px}#h{grid-column:2;grid-row:1;gap:9px}#v{grid-column:1;grid-row:1/3}#u{grid-column:2;grid-row:2;align-content:start}#q{grid-template-columns:1fr 1fr}#a.of{display:block}#a.of #v{height:100%}#o.ti{align-items:flex-end;justify-content:center}#o.ti .p{max-width:330px}h1{right:350px;font-size:44px}#lo{width:66px}}
+@media(prefers-reduced-motion:reduce){.k.st{animation:none}}
+</style></head><body>
+<div id="a"><div id="h"><div><small>時刻</small><b id="tm"></b></div><div id="lo"><small>刃の雪 <span id="ln"></span></small><div><i></i></div></div><div><small>銭</small><b id="ze"></b></div><span class="s"></span><button id="pa">休む</button></div>
+<div id="v"><canvas id="c" aria-label="雪の町の地図"></canvas><h1 id="tt">夜あけの<br>雪かき号</h1><div id="ms" role="status"></div></div>
+<div id="u"><div id="q"></div><button id="ho" aria-label="湯をまいて、まわりの雪をとかす"></button></div><div id="o" hidden></div></div>
+<script src="rule.js"></script>
+<script src="ui.js"></script>
+</body></html>

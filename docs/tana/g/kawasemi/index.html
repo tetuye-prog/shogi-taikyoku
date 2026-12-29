@@ -40,7 +40,7 @@ const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),T=16,H=56,
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let sv={hi:0,open:0,snd:1,auto:0,df:1,st:[]};try{Object.assign(sv,JSON.parse(localStorage.getItem(KEY)))}catch{}
 // 前の版で3面まで終えていた人（点で見わける）には、4面を開ける
-if(!sv.v){sv.v=2;if(sv.open===2&&sv.hi>=17000)sv.open=3}if(!Array.isArray(sv.st))sv.st=[];
+if(!sv.v){sv.v=2;if(sv.open===2&&sv.hi>=17000)sv.open=3}if(!Array.isArray(sv.st))sv.st=[];if(!Array.isArray(sv.fe))sv.fe=[];if(!Array.isArray(sv.rc))sv.rc=[];
 const DF=[['やさしい','受ける傷が4割少ない。予備機4'],['ふつう','はじめの手ごたえ。予備機3'],['きびしい','敵がかたく、傷も大きい。点は1.5倍']];
 // 部品：面を突破するたびに、ひとつ付ける
 const PA={san:['三つくちばし','歩行形の弾が、三方向に飛ぶ'],tsuba:['大きな翼','飛行の力が、3割5分長もちする'],koro:['厚い胴','受ける傷が、4分の1減る'],nami:['早い鳴波','鳴波が、2倍早くたまる'],hane:['刃の羽','加速中の体当たりで、敵を切りさく'],tomo:['子カワセミ','小さな仲間がついてきて、いっしょに撃つ'],kaze:['ばね脚','歩くのが速くなり、高く跳べる'],hiro:['灯ひろい','灯のかけらが出やすく、回復も大きい']};
@@ -59,6 +59,10 @@ const STAGES=[
  s:'l12,9 r12,8 u7 r14,8 t16 l12,9 d10 p26 t14 r12,8 d7 l12,9 u9 r14,8 t18 p24 u7 r12,8 l12,9'},
 {name:'黒羽の巣',boss:'黒鴉',c:['#7d3247','#2a1424','#54203a','#ffb35c','#14080f'],den:5,bpm:150,key:-4,
  s:'l12,9 t14 u9 p24 d11 r12,8 t18 l12,9 u8 r14,9 t16 d9 p28 l12,9 u10 r12,8 t20 d8 r14,8 l12,9'}];
+// 機体の色：金の羽根の枚数でふえる [名前, 枚数, 胴, 胴の影, 翼, 前の翼, 奥の翼, 光, 腹]
+const SKC=['#25c9b4','#0f9d9a','#0b7f86','#19a99c','#0b6d75','#8ff5e2','#ff8a3c'],KU=[['翡翠',0],['茜空',3,'#f4735f','#cf4a44','#9c2f38','#e0584c','#842530','#ffd0b8','#ffd166'],['白磁',6,'#f4fbff','#cfe0ea','#8fb0c4','#e2eef5','#6f93aa','#ffffff','#4aa3df'],['夜墨',10,'#5d6978','#3f4957','#28303c','#4d5968','#1b212b','#ffe9a8','#ffcf3c'],['黄金',15,'#ffdc6a','#eab42e','#b67d12','#ffd04a','#8f5d08','#fff6cf','#fff2c4']];
+let skin=null;const feN=()=>sv.fe.reduce((a,b)=>a+[1,2,4].filter(k=>(b||0)&k).length,0),setSkin=()=>{const k=KU[feN()>=(KU[sv.ku]||KU[0])[1]?sv.ku||0:0];skin=k&&k[2]?Object.fromEntries(SKC.map((c,i)=>[c,k[i+2]])):null};
+let FE=[],race=null;
 let W=0,map,L,P,E,B,Q,I,F,boss,cam={x:0,y:0},stage=0,score=0,lives=3,mode='title',tm=0,shake=0,seed=1,arena,flash=0,told={};
 const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const solid=(x,y)=>x<0||y<0||x>=W||y>=H||map[y*W+x]===1;
@@ -79,7 +83,13 @@ function build(n){
  for(const[x0,w,fl,h]of spots){if(!h){E.push(mk('fish',x0*T,(fl-.5)*T));continue}
   for(let x=x0+3+rnd()*3|0;x<x0+w-1;x+=st.den*(.7+rnd()*.6)|0||1){let y=fl;while(!solid(x,y+1)&&y<H-1)y++;while(solid(x,y)&&y>1)y--;let t=y;while(!solid(x,t-1))t--;const r=rnd();
    if(n>2&&r<(n===3?.34:.12)&&y-t>4)E.push(mk('ice',x*T+8,t*T+9));else if(n>3&&r<.42)E.push(mk('tobi',x*T+8,(t+Math.max(1.5,(y-t)*.35))*T));else if(r<.32||n>2&&r<.5)E.push(mk('crab',x*T+8,(y+1)*T-7));else if(r<.6)E.push(mk('jelly',x*T+8,(t+Math.max(1,(y-t)*.4))*T));else if(r<.8)E.push(mk('urchin',x*T+8,t*T+7));else E.push(mk('fish',x*T+8,(y-2)*T))}}
- B=[];Q=[];I=[];F=[];boss=null}
+ B=[];Q=[];I=[];F=[];boss=null;FE=feathers()}
+// 入口からたどれる道
+function flood(){const st=29*W+3,prev=new Map([[st,-1]]),q=[st];for(let i=0;i<q.length;i++){const c=q[i],x=c%W,y=c/W|0;for(const[a,b]of[[1,0],[0,-1],[0,1],[-1,0]])if(!solid(x+a,y+b)){const z=(y+b)*W+x+a;if(!prev.has(z)&&x+a<arena.gx-1){prev.set(z,c);q.push(z)}}}return prev}
+// 金の羽根：面を三つに分け、それぞれでいちばん高い天井のくぼみに置く
+function feathers(){const p=flood(),o=[];for(let k=0;k<3;k++){const a=14+(arena.gx-22)*k/3,b=14+(arena.gx-22)*(k+1)/3;let m=-1,z=null;for(const c of p.keys()){const x=c%W,y=c/W|0;if(x<a||x>=b||!solid(x,y-1)||solid(x-1,y)||solid(x+1,y))continue;let h=0;while(!solid(x,y+h+1)&&h<20)h++;const v=h*10+(x*7+y*3)%9;if(v>m){m=v;z=[x*T+8,y*T+10]}}if(z)o.push({x:z[0],y:z[1],b:1<<k})}return o}
+// 輪くぐり：道のとちゅうに、順番に通る輪をならべる
+function rings(){const p=flood();let e=-1,bx=0;for(const c of p.keys())if(c%W>bx){bx=c%W;e=c}const l=[];for(let c=e;c>=0;c=p.get(c))l.unshift(c);const o=[];for(let i=13;i<l.length-4;i+=13){const x=l[i]%W;let y=l[i]/W|0,a=y,b=y;while(!solid(x,a-1))a--;while(!solid(x,b+1))b++;const h=b-a+1,m=h<=10?(a+b+1)/2:clamp(y+.5,a+3,b-2);o.push({x:x*T+8,y:m*T,r:h<4?14:24,s:i})}return[o,l.length]}
 const HP={crab:3,jelly:2,urchin:4,fish:1,ice:2,tobi:3};
 function mk(k,x,y){return{k,x,y,y0:y,hp:HP[k]+(stage>1&&k!=='fish'&&k!=='ice'?1:0)+(runDf>1&&k!=='fish'?1:0),t:rnd()*200|0,d:-1,r:k==='fish'?7:9,hit:0,go:0}}
 function hero(x,y){P={x,y:y-18,w:14,h:36,vx:0,vy:0,fly:false,d:1,hp:100,fu:100,inv:90,cd:0,gr:false,leg:0,mt:0,pu:P?P.pu:40,a:0,cx:x,cy:y-0}}
@@ -90,7 +100,7 @@ function free(x,y,w,h){for(let j=Math.floor((y-h/2)/T);j<=Math.floor((y+h/2-.01)
 function slide(o,dx,dy){let hit=0;const n=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/3)||1;
  for(let i=0;i<n;i++){if(dx&&!(hit&1)){if(free(o.x+dx/n,o.y,o.w,o.h))o.x+=dx/n;else if(o.fly){let k=0;for(const s of[2,-2,4,-4])if(free(o.x+dx/n,o.y+s,o.w,o.h)&&free(o.x,o.y+s,o.w,o.h)){o.y+=s>0?1:-1;k=1;break}if(!k)hit|=1}else if(o.gr&&free(o.x,o.y-T,o.w,o.h)&&free(o.x+dx/n,o.y-T,o.w,o.h)){o.y=Math.ceil((o.y-T+o.h/2)/T)*T-o.h/2;o.x+=dx/n;o.lift=(o.lift||0)+T}else hit|=1}
   if(dy&&!(hit&2)){if(free(o.x,o.y+dy/n,o.w,o.h))o.y+=dy/n;else{hit|=2;if(!o.fly&&dy>0)o.y=Math.round((o.y+o.h/2)/T)*T-o.h/2}}}return hit}
-function morph(){if(P.mt>0)return;if(!P.fly){if(P.fu<15){sfx('no');note('飛行の力がたまるまで、地上で待ちましょう');return}P.fly=true;P.w=18;P.h=12;P.vy=-1.5;P.vx=P.d*2;P.a=0}
+function morph(){if(P.mt>0)return;if(race&&P.fly&&mode==='play'){note('輪くぐりは、飛んだまま');return}if(!P.fly){if(P.fu<15){sfx('no');note('飛行の力がたまるまで、地上で待ちましょう');return}P.fly=true;P.w=18;P.h=12;P.vy=-1.5;P.vx=P.d*2;P.a=0}
  else{let ok=false;for(const s of[0,6,-6,12,-12,18,-18,24,-24]){if(free(P.x,P.y+s,14,36)){P.y+=s;ok=true;break}}if(!ok){sfx('no');note('ここは狭くて歩行形になれません');return}P.fly=false;P.w=14;P.h=36;P.gr=false}
  P.mt=12;sfx('morph');puff(P.x,P.y,'#8ff5e2',10)}
 
@@ -131,20 +141,28 @@ function pulse(){if(P.pu<100){sfx('no');return}P.pu=0;P.inv=Math.max(P.inv,60);P
 function harm(e,n){if(e.hp<=0)return;e.hp-=n;e.hit=5;if(e.hp>0){sfx('hit');return}
  if(e===boss){sfx('boom');score+=3000*(stage+1)*(runDf>1?1.5:1);mode='clear';tm=0;B=[];E=[];shake=calm?0:30;return}
  sfx('die');score+={crab:150,jelly:100,urchin:200,fish:120,ice:80,tobi:220}[e.k]*(runDf>1?1.5:1);P.pu=Math.min(100,P.pu+(has('nami')?24:12));puff(e.x,e.y,STAGES[stage].c[3],14);if(Math.random()<(has('hiro')?.62:.4))I.push({x:e.x,y:e.y,vy:-1.5,t:500})}
-function hurt(n){if(P.inv>0||mode!=='play')return;P.hp-=n*[.6,1,1.4][runDf]*(has('koro')?.75:1);P.inv=55;sfx('hurt');shake=calm?0:8;if(P.hp<=0){P.hp=0;puff(P.x,P.y,'#ff8a3c',30,4);sfx('boom');mode='dead';tm=0}}
+function hurt(n){if(P.inv>0||mode!=='play')return;if(race){P.inv=55;race.t=Math.max(1,race.t-90);sfx('hurt');shake=calm?0:8;note('ぶつかった　−1.5秒');return}P.hp-=n*[.6,1,1.4][runDf]*(has('koro')?.75:1);P.inv=55;sfx('hurt');shake=calm?0:8;if(P.hp<=0){P.hp=0;puff(P.x,P.y,'#ff8a3c',30,4);sfx('boom');mode='dead';tm=0}}
 const fire=(x,y,a,v)=>B.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:260});
 // 子カワセミ：少しおくれてついてきて、近い敵をねらう
 let bud={x:0,y:0,cd:0,a:0};function buddy(){const tx=P.x-P.d*20,ty=P.y-26+Math.sin(tm*.07)*4;if(Math.hypot(tx-bud.x,ty-bud.y)>300){bud.x=tx;bud.y=ty}bud.x+=(tx-bud.x)*.1;bud.y+=(ty-bud.y)*.1;if(bud.cd>0)bud.cd--;if(!IN.shot||bud.cd>0)return;let b=null,bd=170;for(const e of boss?[...E,boss]:E){if(e.hp<=0)continue;const d=Math.hypot(e.x-bud.x,e.y-bud.y)-e.r;if(d<bd&&sight(bud.x,bud.y,e.x,e.y)){bd=d;b=e}}if(!b)return;bud.cd=24;bud.a=Math.atan2(b.y-bud.y,b.x-bud.x);F.push({x:bud.x,y:bud.y,vx:Math.cos(bud.a)*6,vy:Math.sin(bud.a)*6,t:32,p:.9})}
 function hero1(){input();if(P.inv>0)P.inv--;if(P.mt>0)P.mt--;if(P.cd>0)P.cd--;if(P.at>0)P.at--;if(jp>0)jp--;if(P.ring){P.ring+=.09;if(P.ring>2.4)P.ring=0}
  if(P.fly){let s=IN.jump&&P.fu>0?4.3:3;if(P.fu<=0)s=1.6;const m=Math.hypot(IN.x,IN.y);let tx,ty;if(m>.2){tx=IN.x/m*s;ty=IN.y/m*s;if(Math.abs(IN.x)>.2)P.d=IN.x>0?1:-1}else{tx=P.d*.7;ty=0}
   P.vx+=(tx-P.vx)*.16;P.vy+=(ty-P.vy)*.2;const h=slide(P,P.vx,P.vy);if(h&1)P.vx=0;if(h&2)P.vy=0;let a=Math.atan2(m>.2?IN.y:0,m>.2&&Math.abs(IN.x)>.2?IN.x:m>.2?P.d*.05:P.d);const df=Math.atan2(Math.sin(a-P.a),Math.cos(a-P.a));P.a+=df*.3;
-  P.fu=Math.max(0,P.fu-(IN.jump?.42:.2)*(has('tsuba')?.65:1));if(P.fu===0&&P.mt===0&&free(P.x,P.y,14,36))morph();if(tm%3===0&&Q.length<150)Q.push({x:P.x-Math.cos(P.a)*12,y:P.y-Math.sin(P.a)*12,vx:0,vy:0,t:14,c:'#8ff5e2'})}
+  P.fu=Math.max(0,P.fu-(IN.jump?.42:.2)*(has('tsuba')?.65:1));if(!race&&P.fu===0&&P.mt===0&&free(P.x,P.y,14,36))morph();if(tm%3===0&&Q.length<150)Q.push({x:P.x-Math.cos(P.a)*12,y:P.y-Math.sin(P.a)*12,vx:0,vy:0,t:14,c:'#8ff5e2'})}
  else{P.vx+=(IN.x*(has('kaze')?2.4:1.9)-P.vx)*.25;if(Math.abs(IN.x)>.2)P.d=IN.x>0?1:-1;if(P.gr)P.co=6;else if(P.co>0)P.co--;if(jp>0&&P.co>0){P.vy=has('kaze')?-6.3:-5.5;P.gr=false;P.co=0;jp=0;sfx('jump')}if(!IN.jump&&P.vy<-2)P.vy=-2;P.vy=Math.min(6,P.vy+.27);
   const h1=slide(P,P.vx,0);if(h1&1)P.vx=0;const h=slide(P,0,P.vy);P.gr=!!(h&2)&&P.vy>0;if(h&2)P.vy=0;if(P.gr){P.fu=Math.min(100,P.fu+1.3);P.leg+=P.vx*.13}P.lift=(P.lift||0)*.7}
  if(IN.shot&&P.cd<=0&&P.mt<6)shoot();if(has('tomo'))buddy();
  for(const l of L)if(!l.lit&&Math.abs(P.x-l.x)<18&&Math.abs(P.y+P.h/2-l.y)<44){l.lit=true;P.hp=Math.min(100,P.hp+35);P.pu=Math.min(100,P.pu+30);score+=500;sfx('lamp');puff(l.x,l.y-26,'#ffcf7a',24);P.home={x:l.x,y:l.y};note(L.every(q=>q.lit)?'灯籠がすべてともった！':'灯籠がともった')}
+ for(const q of FE)if(!race&&!q.got&&Math.hypot(P.x-q.x,P.y-q.y)<20){q.got=1;const f=sv.fe[stage]||0;sfx('lamp');puff(q.x,q.y,'#ffe27a',22);score+=300;if(!(f&q.b)){sv.fe[stage]=f|q.b;keep();const n=feN(),k=KU.find(k=>k[1]===n);note(k?`金の羽根 ${n}／15　「${k[0]}」の色が選べます`:`金の羽根 ${n}／15`)}else note('前にも拾った羽根')}
+ if(race){ringStep();return}
  if(stage===0){const say=(k,x,s)=>{if(!told[k]&&P.x>x*T){told[k]=1;note(s)}};say('a',11,'敵の方を向くと、自動でねらいます');say('b',29,'高い崖は「変形」して飛び越えよう');say('c',50,'細い横穴は、飛行形なら通れます')}
  if(!boss&&P.x>arena.x+70){arena.shut=true;const k=stage;boss={k:'boss',n:k,x:arena.x+arena.w-90,y:k===1?arena.b-28:arena.y+80,r:k===1?30:28,hp:[70,95,125,140,145][k]*[.85,1,1.25][runDf],mx:[70,95,125,140,145][k]*[.85,1,1.25][runDf],t:0,hit:0,d:-1,vy:0};E=[];note(STAGES[k].boss+' があらわれた');P.home={x:arena.x+60,y:arena.b};shake=calm?0:12}}
+function ringStep(){const q=race;q.el++;q.t--;const o=q.R[q.i];if(Math.hypot(P.x-o.x,P.y-o.y)<o.r+6){q.i++;P.fu=Math.min(100,P.fu+18);puff(o.x,o.y,'#ffe27a',16);if(A&&sv.snd)tone('triangle',523*2**((q.i%8)*2/12),523*2**((q.i%8)*2/12),A.currentTime,.25,.22);if(q.i>=q.R.length)return raceEnd(1);const s=(q.R[q.i].s-o.s)*T/3;q.t=Math.min(1500,q.t+Math.round(s*[1.35,1.15,1][runDf]))}if(q.t<=0)raceEnd(0)}
+const sec=f=>(f/60).toFixed(2)+'秒',medal=(n,el)=>{const p=race?race.par:0;return el<=p*1.17?3:el<=p*1.34?2:1},MD=['','銅の輪','銀の輪','金の輪'];
+function startRace(n){parts=[];runDf=sv.df;lost=0;score=0;lives=3;mode='play';bar();fit();race=null;load(n);const[R,len]=rings();E=E.filter(e=>['jelly','fish','ice','tobi'].includes(e.k));for(const l of L)l.lit=true;race={n,R,i:0,el:0,t:600,par:(R[R.length-1].s-3)*T/3.7};morph();P.fu=100;P.mt=0;note(`輪は${R.length}こ。順番にくぐりぬけよう`);ov.hidden=true;last=0;step=0;wake()}
+function raceEnd(ok){const q=race;mode='over';const m=ok?medal(q.n,q.el):0,old=sv.rc[q.n]||[0,0];let b=0;if(ok&&(!old[0]||q.el<old[0])){b=1}if(ok)sv.rc[q.n]=[old[0]?Math.min(old[0],q.el):q.el,Math.max(old[1],m)];keep();sfx(ok?'lamp':'no');const n=q.n;show(`<h1>${ok?MD[m]:'時間ぎれ'}</h1><p style="font-size:26px">${ok?sec(q.el):`${q.i}／${q.R.length}こめの輪まで`}</p>${b?'<p>いちばん速い記録です！</p>':old[0]?`<p>いちばんは ${sec(old[0])}</p>`:''}<p>${ok?(m<3?`金の輪は、${sec(q.par*1.17)}より速く。加速の使いどころが、かぎです。`:'水面に、風のすじが一本のこりました。'):'輪をくぐるたびに、時間と飛行の力がふえます。'}</p><div class="r"><button class="go" data-a="k${n}">もう一度</button><button data-a="ring">コースをえらぶ</button><button data-a="title">題名へ</button></div>`,1);race=null}
+function ringSel(){scr=ringSel;show(`<h1>輪くぐり</h1><p>飛んだまま、金の輪を順番にくぐりぬける、速さくらべ。ぶつかると1.5秒へります。</p><div class="pt">${STAGES.map((x,i)=>{const q=sv.rc[i];return`<button data-a="k${i}" ${i>sv.open?'disabled style="opacity:.45"':''}><b>${i>sv.open?'まだ行けません':x.name}</b>${q?`<span class="st">${MD[q[1]]}</span>　${sec(q[0])}`:i>sv.open?`${i}面を突破すると開きます`:'記録なし'}</button>`}).join('')}</div><button data-a="title">戻る</button>`,1)}
+function paint(){scr=paint;const n=feN();show(`<h1>機体の色</h1><p>金の羽根は、面ごとに3枚。天井の高い所で光っています。いま <b>${n}／15枚</b></p><p>${STAGES.map((x,i)=>i>sv.open?'':`${x.name} ${[1,2,4].map(b=>(sv.fe[i]||0)&b?'●':'○').join('')}`).filter(Boolean).join('　')}</p><div class="pt">${KU.map((k,i)=>`<button data-a="c_${i}" class="${(sv.ku||0)===i?'on':''}" ${n<k[1]?'disabled style="opacity:.45"':''}><b>${n<k[1]?'？':k[0]}</b>${n<k[1]?`羽根 ${k[1]}枚で`:`<span style="display:inline-block;width:90px;height:12px;border-radius:6px;background:linear-gradient(90deg,${k[4]||'#0b7f86'},${k[2]||'#25c9b4'} 60%,${k[8]||'#ff8a3c'} 60%)"></span>`}</button>`).join('')}</div><button data-a="title">戻る</button>`,1)}
 function foe(e){e.t++;if(e.hit>0)e.hit--;const dx=P.x-e.x,dy=P.y-e.y,ds=Math.hypot(dx,dy);
  if(e.k==='crab'){e.x+=e.d*.6;const nx=Math.floor((e.x+e.d*10)/T),ny=Math.floor(e.y/T);if(solid(nx,ny)||!solid(nx,ny+1))e.d*=-1}
  if(e.k==='jelly'){const vx=ds<170?Math.sign(dx)*.35:0,vy=Math.cos(e.t*.05)*.7+(ds<170?Math.sign(dy)*.2:0);if(!solid(Math.floor((e.x+vx*20)/T),Math.floor(e.y/T)))e.x+=vx;if(!solid(Math.floor(e.x/T),Math.floor((e.y+Math.sign(vy)*9)/T)))e.y+=vy}
@@ -180,13 +198,14 @@ let VW=240,VH=240,SC=1;
 function fit(){const r=$('v').getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(!r.width||!r.height)return;const s=Math.min(r.width/250,r.height/205);VW=r.width/s;VH=r.height/s;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);SC=s*d}
 const ro=new ResizeObserver(()=>{fit();draw()});ro.observe($('v'));
 const glow=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),q=x.createRadialGradient(64,64,0,64,64,64);q.addColorStop(0,'#ffd58acc');q.addColorStop(.4,'#ff9a4a44');q.addColorStop(1,'#ff8a3c00');x.fillStyle=q;x.fillRect(0,0,128,128);return c})();
-const poly=(c,...p)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();g.fill()},oval=(c,x,y,a,b,r=0)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,a,b,r,0,TAU);g.fill()},line=(c,w,...p)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke()};
+const cs=c=>skin&&skin[c]||c,poly=(c,...p)=>{g.fillStyle=cs(c);g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();g.fill()},oval=(c,x,y,a,b,r=0)=>{g.fillStyle=cs(c);g.beginPath();g.ellipse(x,y,a,b,r,0,TAU);g.fill()},line=(c,w,...p)=>{g.strokeStyle=cs(c);g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke()};
 // 歩行形：逆関節の脚、丸い胴、長いくちばし砲
-function walker(leg,aim,air){for(const s of[1,0]){const p=leg+s*Math.PI,k=air?-5:Math.sin(p)*7,up=air?-4:Math.max(0,Math.cos(p))*4,c=s?'#a9501c':'#ff8a3c';line(c,3.4,0,3,-6+k*.3,9-up*.5,1+k*.7,13-up,k-1,17-up);line(c,3,k-3,17-up,k+5,17-up)}
+const hue=f=>(...a)=>{setSkin();f(...a);skin=null},walker=hue(walker0),flyer=hue(flyer0);
+function walker0(leg,aim,air){for(const s of[1,0]){const p=leg+s*Math.PI,k=air?-5:Math.sin(p)*7,up=air?-4:Math.max(0,Math.cos(p))*4,c=s?'#a9501c':'#ff8a3c';line(c,3.4,0,3,-6+k*.3,9-up*.5,1+k*.7,13-up,k-1,17-up);line(c,3,k-3,17-up,k+5,17-up)}
  poly('#0b7f86',-4,-9,-19,3,-15,5,-3,2);oval('#0f9d9a',-1,-3,9.5,8.5,.25);oval('#25c9b4',0,-5,8.5,6.5,.25);oval('#ff8a3c',3.5,-.5,5.5,5.5,.2);poly('#0b7f86',-6,-8,3,-4,-9,6,-14,3);line('#8ff5e2',1,-6,-7.5,1,-4);line('#0b6d75',.7,-3,-10.5,-1,-6);line('#c55c17',.7,0,1.5,7,1.5);line('#c55c17',.7,3.5,-5,3.5,4);oval('#5e6f70',0,4,3,2.6);oval('#d9fff6',0,4,1,1);oval('#d9fff6',-11,0,.8,.8);
  g.save();g.translate(3,-11);g.rotate(aim);poly('#12363a',3,-2.4,18,-.6,18,1,3,2.6);line('#5c8d8e',.9,5,-1.4,17,0);oval('#25c9b4',0,-.6,6.2,5.4);poly('#0b7f86',-3,-5,-10,-7,-5,0);oval('#fff',-1,2.6,3.4,1.7);oval('#042322',2,-1.2,2.3,2.1);oval('#ffcf7a',2.6,-1.6,1,1);g.restore()}
 // 飛行形：翼を広げた姿
-function flyer(t){const f=Math.sin(t*.35)*3;poly('#0b6d75',-1,-2,-9,-12-f,-15,-10-f,-8,1);poly('#0b7f86',-8,-2,-20,-4,-17,0,-20,4,-8,3);oval('#0f9d9a',-1,0,11,5);oval('#25c9b4',-1,-1.3,10.5,3.8);oval('#ff8a3c',1,2.6,7,2.4);poly('#12363a',10,-2,23,0,10,2);oval('#25c9b4',8,-.6,5,4);oval('#042322',9.5,-1.2,1.8,1.6);oval('#ffcf7a',10,-1.5,.8,.8);poly('#19a99c',4,0,-6,13+f,-14,12+f,-5,-1);line('#8ff5e2',1,3,.6,-6,11+f);line('#0b6d75',.7,4,-4.6,3,-.4,4,4);line('#0b6d75',.7,-4,-4.6,-5,0);line('#0d6f6b',.8,-1,6,-9.5,5.5);for(const[x,y]of[[0,-3],[-8,-1.5],[-7,9]])oval('#d9fff6',x,y,.7,.7);poly('#5e6f70',-10,-3,-15,-2.4,-15,2.4,-10,3);oval('#ffcf7a',-15,0,1.2,2)}
+function flyer0(t){const f=Math.sin(t*.35)*3;poly('#0b6d75',-1,-2,-9,-12-f,-15,-10-f,-8,1);poly('#0b7f86',-8,-2,-20,-4,-17,0,-20,4,-8,3);oval('#0f9d9a',-1,0,11,5);oval('#25c9b4',-1,-1.3,10.5,3.8);oval('#ff8a3c',1,2.6,7,2.4);poly('#12363a',10,-2,23,0,10,2);oval('#25c9b4',8,-.6,5,4);oval('#042322',9.5,-1.2,1.8,1.6);oval('#ffcf7a',10,-1.5,.8,.8);poly('#19a99c',4,0,-6,13+f,-14,12+f,-5,-1);line('#8ff5e2',1,3,.6,-6,11+f);line('#0b6d75',.7,4,-4.6,3,-.4,4,4);line('#0b6d75',.7,-4,-4.6,-5,0);line('#0d6f6b',.8,-1,6,-9.5,5.5);for(const[x,y]of[[0,-3],[-8,-1.5],[-7,9]])oval('#d9fff6',x,y,.7,.7);poly('#5e6f70',-10,-3,-15,-2.4,-15,2.4,-10,3);oval('#ffcf7a',-15,0,1.2,2)}
 function enemy(e){const c=STAGES[stage].c,w=e.hit>0,m=x=>w?'#fff':x;g.save();g.translate(e.x,e.y);
  if(e.k==='crab'){const s=Math.sin(e.t*.25)*2;for(const d of[-1,1]){line(m('#3a1a2c'),2,d*6,2,d*11,3+s*d,d*12,7);line(m('#3a1a2c'),2,d*4,3,d*7,5-s*d,d*7,7);line(m('#c9455f'),2.5,d*7,-2,d*11,-7);oval(m('#e8637a'),d*11,-8,3,2.6)}oval(m('#8f2c4a'),0,1,9,6);oval(m('#e8637a'),0,-1,8,4.6);oval('#fff',-3,-3,1.7,1.7);oval('#fff',3,-3,1.7,1.7)}
  if(e.k==='jelly'){const s=Math.sin(e.t*.1);for(let i=-2;i<3;i++)line(m('#b48be0'),1.4,i*3,2,i*3+s*2,7,i*3-s*2,12);oval(m('#7a4fb5'),0,0,9,7+s*.6);oval(m('#c7a2f0'),0,-2,7.5,4.6);oval('#fff',2.5,-1,1.8,2)}
@@ -219,6 +238,9 @@ function poster(){const t=calm?0:tm,c=STAGES[0].c;back(c,t*.6,260);g.globalCompo
 function draw(){g.setTransform(SC,0,0,SC,0,0);if(mode==='title'||!P){poster();return}
  const c=STAGES[stage].c;back(c,cam.x,cam.y);g.save();g.translate(-cam.x+(shake?Math.random()*4-2:0),-cam.y+(shake?Math.random()*4-2:0));
  for(const l of L)if(Math.abs(l.x-cam.x-VW/2)<VW)lamp(l);terrain(c);
+ for(const q of FE)if(!q.got&&!race){const o=(sv.fe[stage]||0)&q.b,b=calm?0:Math.sin(tm*.07)*2;g.globalAlpha=o?.35:1;if(!o){g.globalCompositeOperation='lighter';g.drawImage(glow,q.x-34,q.y-34+b,68,68);g.globalCompositeOperation='source-over'}g.save();g.translate(q.x,q.y+b);g.rotate(-.5);oval('#ffe27a',0,0,4.6,10);oval('#fff6cf',-1,-1,2,7);line('#a8720c',1.2,0,-8,0,13);g.restore();g.globalAlpha=1}
+ if(race)for(let k=Math.min(race.R.length-1,race.i+2);k>=race.i;k--){const o=race.R[k],n=k===race.i,z=n&&!calm?1+Math.sin(tm*.15)*.06:1;g.globalAlpha=n?1:.4;g.strokeStyle='#7a4a05';g.lineWidth=6;g.beginPath();g.ellipse(o.x,o.y,o.r*.62*z,o.r*z,0,0,TAU);g.stroke();g.strokeStyle=n?'#ffe27a':'#ffcf7a';g.lineWidth=3.4;g.stroke();g.globalAlpha=1}
+ if(race&&race.i<race.R.length){const o=race.R[race.i],a=Math.atan2(o.y-P.y,o.x-P.x);if(Math.hypot(o.x-P.x,o.y-P.y)>70){g.save();g.translate(P.x+Math.cos(a)*34,P.y+Math.sin(a)*34);g.rotate(a);poly('#ffe27a',8,0,-5,-6,-2,0,-5,6);g.restore()}}
  for(const i of I){oval('#ff8a3c',i.x,i.y,4.5,5.5);oval('#ffe9b0',i.x,i.y,2.2,3)}
  for(const e of E)if(e.x>cam.x-30&&e.x<cam.x+VW+30)enemy(e);if(boss&&!(mode==='clear'&&tm>100))enemy(boss);
  if(mode!=='dead'&&!(P.inv>0&&mode==='play'&&P.inv%6<3)){g.save();g.translate(P.x,P.y+(P.lift||0));const z=P.mt/12;if(z)g.scale(1+z*.35,1-z*.35);if(P.fly){const a=P.a;g.rotate(a);if(Math.cos(a)<0)g.scale(1,-1);flyer(tm)}else{g.scale(P.d,1);const a=P.at>0?P.aim:null;walker(P.leg,a==null?0:clamp(P.d>0?a:Math.atan2(Math.sin(a),-Math.cos(a)),-1.4,1.4),!P.gr)}g.restore()}
@@ -227,9 +249,10 @@ function draw(){g.setTransform(SC,0,0,SC,0,0);if(mode==='title'||!P){poster();re
  for(const b of B){oval('#ff5d5d',b.x,b.y,4.4,4.4);oval('#ffe9b0',b.x,b.y,2,2)}for(const q of Q){g.globalAlpha=Math.min(1,q.t/14);g.fillStyle=q.c;g.fillRect(q.x-1.5,q.y-1.5,3,3)}g.globalAlpha=1;
  if(P.ring){g.globalAlpha=clamp(2.4-P.ring,0,1);g.strokeStyle='#f7e27a';for(const r of[1,.8]){g.lineWidth=3;g.beginPath();g.arc(P.x,P.y,(P.ring-1)*110*r,0,TAU);g.stroke()}g.globalAlpha=1}
  g.restore();
+ if(race&&mode==='play')label(`${race.i}／${race.R.length}　のこり ${(race.t/60).toFixed(1)}`,VH-10,race.t<240?'#ff9d8a':'#ffe27a',14);
  if(boss&&mode==='play'){const w=VW-60;g.fillStyle='#042322cc';g.fillRect(28,VH-15,w+4,9);g.fillStyle='#ff5d5d';g.fillRect(30,VH-13,w*Math.max(0,boss.hp/boss.mx),5)}
  if(nt0>0)label(nmsg,24);if(mode==='clear'&&tm>30)label(STAGES[stage].boss+' を倒した！',VH*.4,'#ffcf7a',18);
- $('hp').style.transform=`scaleX(${P.hp/100})`;$('fu').style.transform=`scaleX(${P.fu/100})`;$('pu').style.transform=`scaleX(${P.pu/100})`;const a=`${stage+1}面 ${STAGES[stage].name}　予備機 ${Math.max(0,lives)}`,b=`${score}点`;if($('i1').textContent!==a)$('i1').textContent=a;if($('i2').textContent!==b)$('i2').textContent=b;$('bp').classList.toggle('ok',P.pu>=100);const j=P.fly?'加速':'跳ぶ';if($('bj').textContent!==j)$('bj').textContent=j}
+ $('hp').style.transform=`scaleX(${P.hp/100})`;$('fu').style.transform=`scaleX(${P.fu/100})`;$('pu').style.transform=`scaleX(${P.pu/100})`;const a=race?`輪くぐり ${STAGES[stage].name}`:`${stage+1}面 ${STAGES[stage].name}　予備機 ${Math.max(0,lives)}`,b=race?sec(race.el):`${score}点`;if($('i1').textContent!==a)$('i1').textContent=a;if($('i2').textContent!==b)$('i2').textContent=b;$('bp').classList.toggle('ok',P.pu>=100);const j=P.fly?'加速':'跳ぶ';if($('bj').textContent!==j)$('bj').textContent=j}
 
 // ---- 画面
 const ov=$('ov');function show(h,d){ov.className=d?'dimm':'';ov.innerHTML=h;ov.hidden=false;ov.scrollTop=0}
@@ -238,12 +261,12 @@ const HELP=`<dl>${(touch?[['左の円','移動。飛行形では上下にも飛�
 const opts=()=>`<div class="r"><button data-a="snd">音：${sv.snd?'入':'切'}</button><button data-a="auto">自動連射：${sv.auto?'入':'切'}</button></div>`;
 const bar=()=>document.body.classList.toggle('ti',mode==='title');
 const stars=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));
-let scr=null;function title(){mode='title';bar();fit();scr=title;show(`<h1>翠翼カワセミ</h1><p>歩いて撃ち、飛んで抜ける。消えた灯籠をともせ。</p><button class="go" data-a="s0">はじめる</button><div class="r">${sv.open>0||sv.st[0]?'<button data-a="sel">面をえらぶ</button>':''}<button data-a="df">手ごたえ</button><button data-a="help">遊び方</button></div><p>${sv.hi?`最高 ${sv.hi}点　`:''}${sv.st.some(x=>x)?`<span class="st">★${sv.st.reduce((a,b)=>a+(b||0),0)}／15</span>`:''}</p>`)}
+let scr=null;function title(){mode='title';race=null;bar();fit();scr=title;show(`<h1>翠翼カワセミ</h1><p>歩いて撃ち、飛んで抜ける。消えた灯籠をともせ。</p><button class="go" data-a="s0">はじめる</button><div class="r">${sv.open>0||sv.st[0]?'<button data-a="sel">面をえらぶ</button>':''}<button data-a="ring">輪くぐり</button><button data-a="paint">機体の色</button><button data-a="df">手ごたえ</button><button data-a="help">遊び方</button></div><p>${sv.hi?`最高 ${sv.hi}点　`:''}${sv.st.some(x=>x)?`<span class="st">★${sv.st.reduce((a,b)=>a+(b||0),0)}／15</span>`:''}</p>`)}
 function sel(){scr=sel;show(`<h1>面をえらぶ</h1><div class="pt">${STAGES.map((x,i)=>`<button data-a="s${i}" ${i>sv.open?'disabled style="opacity:.45"':''}><b>${i+1}面 ${i>sv.open?'まだ行けません':x.name}</b><span class="st">${stars(sv.st[i])}</span></button>`).join('')}</div><p>★は、灯籠を全部ともす、一度もやられない、灯力を半分以上のこす、でひとつずつ。</p><button data-a="title">戻る</button>`,1)}
 function dfs(){scr=dfs;show(`<h1>手ごたえ</h1><div class="pt">${DF.map((d,i)=>`<button data-a="d${i}" class="${sv.df===i?'on':''}"><b>${d[0]}</b>${d[1]}</button>`).join('')}</div>`,1)}
 // 部品えらび。途中の面から始めるときは、そこまでの分をえらべる
 let pq=null;function pickPart(need,then){const a=Object.keys(PA).filter(k=>!has(k));if(parts.length>=need||!a.length){pq=null;return then()}const c=[];while(c.length<3&&a.length)c.push(a.splice(Math.random()*a.length|0,1)[0]);mode='over';bar();pq={need,then};show(`<h1>部品を付ける</h1><p>${need>1?`${parts.length+1}つめ／${need}　`:''}最後まで使えます。</p><div class="pt">${c.map(k=>`<button data-a="p_${k}"><b>${PA[k][0]}</b>${PA[k][1]}</button>`).join('')}</div>${parts.length?`<p>いま：${parts.map(k=>PA[k][0]).join('、')}</p>`:''}`,1)}
-function help(){scr=help;show(`<h1>遊び方</h1>${HELP}<p>飛行の力は飛ぶと減り、地上に立つと戻ります。灯籠をともすと回復し、やられてもそこから再開できます。</p>${opts()}<button class="go" data-a="title">戻る</button>`,1)}
+function help(){scr=help;show(`<h1>遊び方</h1>${HELP}<p>飛行の力は飛ぶと減り、地上に立つと戻ります。灯籠をともすと回復し、やられてもそこから再開できます。天井の高い所に、金の羽根が3枚ずつかくれています。</p>${opts()}<button class="go" data-a="title">戻る</button>`,1)}
 function pauseIt(){if(mode!=='play')return;mode='pause';scr=pauseIt;pmenu()}
 function pmenu(){show(`<h1>一時停止</h1>${HELP}${opts()}<div class="r"><button class="go" data-a="go">つづける</button><button data-a="title">題名へ</button></div>`,1)}
 function resume(){mode='play';ov.hidden=true;last=0;wake()}
@@ -251,14 +274,14 @@ function best(){const n=score>sv.hi;if(n)sv.hi=score;keep();return n?'<p>最高�
 function over(){mode='over';show(`<h1>機体喪失</h1><p>${score}点</p>${best()}<div class="r"><button class="go" data-a="re">${stage+1}面からもう一度</button><button data-a="title">題名へ</button></div>`,1)}
 function clear(){mode='over';const lit=L.filter(l=>l.lit).length,bo=lit*300+Math.round(P.hp)*10;score+=bo;const q=(lit===L.length?1:0)+(lost?0:1)+(P.hp>=50?1:0),sl=`<p class="st" style="font-size:30px">${stars(q)}</p>`;sv.st[stage]=Math.max(sv.st[stage]||0,q);const end=stage===STAGES.length-1;if(!end)sv.open=Math.max(sv.open,stage+1);const b=best();
  show(end?`<h1>夜明け</h1>${sl}<p>黒い羽が、灯の色にそまりました。鴉はひと声鳴いて、水面のほうへ道をあけます。すべての洞に、灯が戻りました。</p><p>合計 ${score}点</p>${b}<button class="go" data-a="title">題名へ</button>`:`<h1>${stage+1}面 突破</h1>${sl}<p>灯籠 ${lit}／${L.length}　ボーナス ${bo}点</p><p>合計 ${score}点</p>${b}<button class="go" data-a="next">部品を付けて、${stage+2}面へ</button>`,1)}
-function start(n,sc=0,lv=[4,3,3][sv.df],keepP=0){if(!sc&&!keepP)parts=parts.slice(0,n);runDf=sv.df;lost=0;score=sc;lives=lv;mode='play';bar();fit();load(n);ov.hidden=true;last=0;step=0;wake()}
-ov.onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;wake();if(a==='title')title();else if(a==='help')help();else if(a==='go')resume();else if(a==='next')pickPart(parts.length+1,()=>start(stage+1,score,Math.min(5,lives+1),1));else if(a==='re')start(stage,0,undefined,1);else if(a==='sel')sel();else if(a==='df')dfs();else if(a[0]==='d'&&a.length===2){sv.df=+a[1];keep();title()}else if(a.startsWith('p_')){parts.push(a.slice(2));sfx('lamp');pickPart(pq.need,pq.then)}else if(a==='snd'||a==='auto'){sv[a]=sv[a]?0:1;keep();if(a==='snd'){if(sv.snd)wake();else A?.suspend()}scr===help?help():pmenu()}else if(a[0]==='s'){parts=[];const n=+a[1];if(n<=sv.open||!n)pickPart(n,()=>start(n,0,undefined,1))}};
+function start(n,sc=0,lv=[4,3,3][sv.df],keepP=0){race=null;if(!sc&&!keepP)parts=parts.slice(0,n);runDf=sv.df;lost=0;score=sc;lives=lv;mode='play';bar();fit();load(n);ov.hidden=true;last=0;step=0;wake()}
+ov.onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;wake();if(a==='title')title();else if(a==='help')help();else if(a==='go')resume();else if(a==='next')pickPart(parts.length+1,()=>start(stage+1,score,Math.min(5,lives+1),1));else if(a==='re')start(stage,0,undefined,1);else if(a==='sel')sel();else if(a==='ring')ringSel();else if(a==='paint')paint();else if(a[0]==='k'&&a.length===2){if(+a[1]<=sv.open)startRace(+a[1])}else if(a.startsWith('c_')){sv.ku=+a.slice(2);keep();sfx('item');paint()}else if(a==='df')dfs();else if(a[0]==='d'&&a.length===2){sv.df=+a[1];keep();title()}else if(a.startsWith('p_')){parts.push(a.slice(2));sfx('lamp');pickPart(pq.need,pq.then)}else if(a==='snd'||a==='auto'){sv[a]=sv[a]?0:1;keep();if(a==='snd'){if(sv.snd)wake();else A?.suspend()}scr===help?help():pmenu()}else if(a[0]==='s'){parts=[];const n=+a[1];if(n<=sv.open||!n)pickPart(n,()=>start(n,0,undefined,1))}};
 $('pz').onclick=()=>mode==='pause'?resume():pauseIt();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseIt();A?.suspend()}});addEventListener('blur',()=>{for(const k in K)K[k]=0;pauseIt()});
 let last=0,acc=0;function loop(t){requestAnimationFrame(loop);if(!last)last=t;acc+=Math.min(100,t-last);last=t;let n=0;while(acc>=1000/60&&n<5){acc-=1000/60;n++;if(['play','dead','clear'].includes(mode))tick();else tm++}if(n===5)acc=0;if(n){draw();music()}}
 function boot(d){fit();title();if(d&&d.on){score=d.sc;lives=d.lv;parts=d.pa||[];runDf=d.df??1;load(d.st);mode='pause';bar();fit();scr=pauseIt;pmenu()}requestAnimationFrame(loop)}
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({on:['play','pause','dead'].includes(mode),st:stage,sc:score,lv:Math.max(0,lives),pa:parts,df:runDf}));if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({on:!race&&['play','pause','dead'].includes(mode),st:stage,sc:score,lv:Math.max(0,lives),pa:parts,df:runDf}));if(hot?.ready)hot.ready(boot);else boot(hot?.data);
 // 動作確認用
-window.kawasemi={PA,setParts:a=>parts=a,get parts(){return parts},get sv(){return sv},title,clear,start,tick,draw,get s(){return{P,E,B,boss,arena,W,H,map,L,mode,score,lives,stage,VW}},set:f=>f({P,IN,K,ST,morph,shoot,harm})};
+window.kawasemi={KU,feN,rings,startRace,get race(){return race},get FE(){return FE},PA,setParts:a=>parts=a,get parts(){return parts},get sv(){return sv},title,clear,start,tick,draw,get s(){return{P,E,B,boss,arena,W,H,map,L,mode,score,lives,stage,VW}},set:f=>f({P,IN,K,ST,morph,shoot,harm})};
 }
 </script></body></html>

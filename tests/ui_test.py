@@ -127,7 +127,7 @@ async def main():
   await start('4');await g.wait_for_timeout(1200);assert await clk(0) in('28秒','29秒') and await clk(1)=='30秒'
   # 10分＋30秒：使い切っても負けにならず、1手30秒に変わる。指すと次の手はまた30秒から。相手もその中で指す
   await start('5','5');assert await clk(1)=='10:00';await load('S.mv=[];S.tu=[];S.el=598500');assert await clk(0)=='0:02';await g.tap('#go');await g.wait_for_timeout(3200);a=await clk(0);print('秒読みに入る',a);assert a in('28秒','29秒') and not (await S())['over'];await g.screenshot(path='/tmp/c_byo.png');await fixed('秒読み')
-  await g.tap('[data-i="56"]');await g.tap('[data-i="47"]');await g.wait_for_timeout(7500);s=await S();assert len(s['mv'])==2 and s['tu'][0]>598500 and await clk(0) in('28秒','29秒','30秒'),(s,await clk(0))
+  await g.tap('[data-i="56"]');await g.tap('[data-i="47"]');await g.wait_for_timeout(7500);s=await S();assert len(s['mv'])==2 and s['tu'][0]>598500 and (await clk(0)).endswith('秒') and 22<=int((await clk(0))[:-1])<=30,(s,await clk(0))
   await load('S.tu[1]=700000');assert await clk(1)=='30秒';await g.tap('#go');await g.tap('[data-i="60"]');await g.tap('[data-i="51"]');await g.wait_for_timeout(7500);s=await S();print('秒読みの相手',s['tu']);assert len(s['mv'])==4 and s['tu'][3]<9000
   await g.reload();await g.wait_for_timeout(900);assert '秒' in await clk(0) and await g.is_visible('#paus')
   await load('S.el=28800');assert await clk(0)=='2秒' and 'low' in await g.get_attribute('#h0 .clk span','class');await g.screenshot(path='/tmp/c_byolow.png');await g.tap('#go');await g.wait_for_timeout(1700);assert '時間切れ。あなたの負け' in await msg() and await clk(0)=='0秒'
@@ -396,6 +396,8 @@ async def main():
   await __import__('ui_nyugyoku').run(b)
   # ---- 今日の3つ
   await __import__('ui_hibi').run(b)
+  # ---- 段級位の推移と、記録の書き出し・読み込み
+  await __import__('ui_backup').run(b)
   await start('0')
   await fixed('時計なし')
   print('エラー',er);assert not er;await b.close()

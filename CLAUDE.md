@@ -21,6 +21,8 @@
 - `docs/voice.js` 読み上げの文・秒読みの区切り・声を出す処理（画面なし）。端末内の日本語の声（`localService`）だけを使う。外部へ送る声は使わない。声がなければ秒読みは電子音（`beep()`）。画面側は index.html の `recite()`・`voiced()`・`countdown()`・`vset()`。設定は `shogi-set` の `rd`（0切 1相手 2両方）・`cd`・`vs`。読み間違いを避けるため、マスと駒はカタカナで渡す
 - `docs/nyugyoku.js` 入玉宣言の判定（画面なし。27点の数え方、駒落ちの落とした駒は上手に足す、`LIMIT` 500手で引き分け）。画面は index.html の `nyb()`（ボタン）・`nys()`（条件の一覧）・`nyd()`（宣言して終局）。相手は `next()` で条件がそろえば宣言する。確認用の手順は `tests/nyugyoku.json`（`node tests/nyugyoku.mjs make` で作る）
 - `docs/hibi.js` 今日の3つ・連続の日数・こよみの計算（画面なし）。保存は `shogi-hibi`（日付ごとに `[済み 1対局 2今日の詰将棋 4日替わり の和, 解いた詰将棋の数]`）。画面は index.html の `hibi()`。済みは `HIBI.hit()` に渡して付ける（終局は `record()`、詰将棋は `tstep()`、形は `shape()`）。今日の詰将棋は `Q.day` が印で、終わると `tback()` で一覧へ戻る
+- `docs/backup.js` 記録の書き出し・読み込み（画面なし）。`KEYS` の保存を全部まとめて1つの文字にする。**新しい保存の名前を増やしたら `KEYS`・`clean()`・`merge()`・`sum()` にも足す**。読み込みは各ファイルの `fix` と、index.html の `lawful()`（指せる手だけか）を通す。読み込む前の状態は `shogi-mae`（30日）、前回の書き出し日は `shogi-kaki`。画面は index.html の `backup()`・`compare()`。書きかえたら `gone=true` で `save()` を止めてすぐ開き直す
+- 段級位の推移は `shogi-log` の `h`（`[日付, 点, 段級位]`、1000局まで）。ない保存は `RECORD.fix` が対局の一覧から計算し直す（`LVR` などを変えると古い分は合わなくなり、いまの1点だけになる）。画面は index.html の `trend()`・`tdot()`
 - `docs/news.js` 更新のお知らせ。更新後に初めて開いたとき、まだ見ていない分をポップアップで出す（持ち主の希望）。**`docs/` を変えて公開するたびに、先頭に今回の変更点を必ず足す**（`v` は `CACHE` の番号と同じにする。違うと ui_test.py が止まる）。見た番号は `shogi-news` に保存
 - `docs/sw.js` オフライン用。`docs/` を変えたら `CACHE` の番号を必ず上げる
 - 持ち時間（index.html の `TM`、`S.tm`）。`TM` は [名前, 持ち時間, 使い切ったあとの秒読み, 1手ごとの加算]。番号は保存に残るので変えない（足したら games.js の `fix` の上限も上げる）。残りは `left()` が [持ち時間, 秒読み] で返す。使った時間を `S.tu`（1手ごと）と `S.el`（いまの手）に残し、残り時間は毎回そこから計算する。待った・途中からの再開は `rewind()` で時計も戻す。画面が隠れる・開き直す・端末が眠ると自動で一時停止。相手が考える時間は `budget()`（持ち時間の30分の1＋秒読み・加算の6割まで）
@@ -55,7 +57,7 @@
 ## 変更したら
 1. `tests/engine_test.c` の perft が正解と一致すること
 2. `python3 tests/ui_test.py` でエラーがなく、画面が固定されていること
-3. 成績・段級位を変えたら `node tests/record.mjs`、過去の対局の保存を変えたら `node tests/games.mjs`、復習の保存を変えたら `node tests/review.mjs`（画面だけなら `python3 tests/ui_review.py`）。読み上げ・秒読みを変えたら `node tests/voice.mjs`（画面だけなら `python3 tests/ui_voice.py`）。今日の3つを変えたら `node tests/hibi.mjs`（画面だけなら `python3 tests/ui_hibi.py`）。入玉宣言を変えたら `node tests/nyugyoku.mjs`（画面だけなら `python3 tests/ui_nyugyoku.py`）。ヒントの文を変えたら `node tests/explain.mjs`
+3. 成績・段級位を変えたら `node tests/record.mjs`、過去の対局の保存を変えたら `node tests/games.mjs`、復習の保存を変えたら `node tests/review.mjs`（画面だけなら `python3 tests/ui_review.py`）。読み上げ・秒読みを変えたら `node tests/voice.mjs`（画面だけなら `python3 tests/ui_voice.py`）。今日の3つを変えたら `node tests/hibi.mjs`（画面だけなら `python3 tests/ui_hibi.py`）。記録の書き出し・推移を変えたら `node tests/backup.mjs`（画面だけなら `python3 tests/ui_backup.py`）。入玉宣言を変えたら `node tests/nyugyoku.mjs`（画面だけなら `python3 tests/ui_nyugyoku.py`）。ヒントの文を変えたら `node tests/explain.mjs`
 4. 途中の局面を変えたら `node tests/openings.mjs`（画面だけなら `python3 tests/ui_openings.py`）。詰将棋を変えたら `node tests/check_tsume.mjs`。囲い・戦法（shapes.js）を変えたら `node tests/shapes.mjs`（組み方が合法で、最後の手でちょうど完成することを検算）
 5. 戦型を変えたら `node tests/strategies.mjs shape` と、前の版の strategies.js を取り出して `vs`（配置を変えた戦型どうしの勝敗）
 6. `CHANGELOG.md` に日付と変更点を利用者向けの言葉で書き、`docs/news.js` の先頭にも短くまとめて足す

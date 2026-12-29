@@ -82,7 +82,7 @@ label{display:block;margin:12px 0 4px;font-size:14px;color:var(--dim)}dialog sel
 @media (prefers-reduced-motion:reduce){.fall{display:none}}
 /* 成績・終局のまとめ */
 #nws ul{margin:4px 0 0;padding-left:1.2em;font-size:15px}#nws li{margin:6px 0}#nws h3{font-size:13px;font-weight:500;color:var(--dim);margin:16px 0 0}#nws #nx{width:100%;margin-top:16px}
-#sta,#fin,#nws,#zuk,#gms,#fuk,#vop,#nyu,#hib{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}#sta h2{margin:0}#sta h3{font-size:15px;margin:18px 0 4px}
+#sta,#fin,#nws,#zuk,#gms,#fuk,#vop,#nyu,#hib,#bku{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}#sta h2{margin:0}#sta h3{font-size:15px;margin:18px 0 4px}
 .top{position:sticky;top:-20px;display:flex;align-items:center;justify-content:space-between;background:var(--deep);margin:-20px -20px 8px;padding:14px 20px 8px;z-index:1}.top button{background:var(--bg)}
 .big{font:400 40px/1.2 var(--koma);color:#ffd98a}.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--red);border-radius:6px}
 #sta table{width:100%;border-collapse:collapse;font-size:14px}#sta td,#sta th{padding:6px 2px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}#sta td:first-child,#sta th:first-child{text-align:left;white-space:normal}#sta th{font-size:12px;color:var(--dim);font-weight:500}
@@ -93,6 +93,10 @@ label{display:block;margin:12px 0 4px;font-size:14px;color:var(--dim)}dialog sel
 #fin{text-align:center}#fin p{margin:8px 0;font-size:15px}#fin .note{font-size:13px}#fin .bar{text-align:left}#fin .two{margin-top:16px}#fin .sub{margin-top:8px}#fin .sub button{background:none;padding:0 4px;font-size:15px}#fin .one{grid-template-columns:1fr}
 /* 読み上げと秒読みの設定 */
 #vop h2{margin:0}#vop h3{font-size:15px;margin:16px 0 6px}#vop .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}#vop .seg button{background:var(--bg);padding:0 2px;font-size:15px}#vop .seg .on{background:#1f7a8c;border-color:#7fd0df;color:#fff;font-weight:700}#vop p{margin:8px 0 0;font-size:15px}#vop .note{font-size:13px}#vt{width:100%;margin-top:20px}
+/* 段級位の推移と、記録の書き出し・読み込み */
+#sta .tr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:18px}#sta .tr h3{margin:0;white-space:nowrap}#sta .seg{display:flex;gap:6px}#sta .seg button{background:var(--bg);font-size:13px;padding:0 8px;white-space:nowrap}#sta .seg .on{background:#1f7a8c;border-color:#7fd0df;color:#fff;font-weight:700}
+#rg:focus:not(:focus-visible){outline:none}#rg{display:block;width:100%;height:auto;margin-top:6px;touch-action:pan-y}#rg text{font:500 12px "Zen Kaku Gothic New","Hiragino Sans",sans-serif;fill:var(--dim);text-anchor:start}#rg .d2{text-anchor:end}#sta #rgt{min-height:24px;font-variant-numeric:tabular-nums}
+#bku h2{margin:0}#bku h3{font-size:15px;margin:20px 0 4px}#bku p{margin:8px 0;font-size:15px}#bku .note{font-size:13px}#bku .wide{width:100%;min-height:52px;margin-top:8px}#bku .wide:not(.go){background:var(--bg)}#bku table{width:100%;border-collapse:collapse;font-size:15px}#bku td,#bku th{padding:7px 2px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}#bku td:first-child,#bku th:first-child{text-align:left}#bku th{font-size:13px;color:var(--dim);font-weight:500}#bku .say{background:#1f7a8c;color:#fff;border-radius:8px;padding:10px 12px;font-weight:700;overflow-wrap:anywhere}
 /* 入玉宣言：条件の一覧 */
 #nyu h2{margin:0}#nyu p{margin:4px 0;font-size:15px}#nyu ul{list-style:none;margin:10px 0;padding:0}#nyu li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;min-height:42px;border-bottom:1px solid var(--line);font-size:15px;line-height:1.35}#nyu li i{font:700 18px sans-serif;color:var(--dim)}#nyu li.y i{color:#ffd98a}#nyu li b{font-variant-numeric:tabular-nums;white-space:nowrap}#nyu li.y b{color:#ffd98a}#nyu .wide{width:100%;min-height:52px;margin-top:10px}#nyu .note{font-size:13px;margin-top:10px}
 /* 今日の3つと、こよみ */
@@ -163,6 +167,7 @@ main{height:100%;padding-block:8px max(8px,env(safe-area-inset-bottom));display:
 <dialog id="zuk" aria-label="囲い・戦法の図鑑"></dialog>
 <dialog id="vop" aria-label="読み上げと秒読みの設定"></dialog>
 <dialog id="nyu" aria-label="入玉宣言"></dialog>
+<dialog id="bku" aria-label="記録の書き出しと読み込み"></dialog>
 <dialog id="hib" aria-label="今日の3つ"></dialog>
 <dialog id="gms" aria-label="過去の対局"></dialog>
 <dialog id="fuk" aria-label="間違えた手の復習"></dialog>
@@ -182,6 +187,7 @@ main{height:100%;padding-block:8px max(8px,env(safe-area-inset-bottom));display:
 <script src="voice.js"></script>
 <script src="nyugyoku.js"></script>
 <script src="hibi.js"></script>
+<script src="backup.js"></script>
 <script src="news.js"></script>
 <script>
 {
@@ -195,7 +201,7 @@ $('lv').add(new Option('おまかせ','a'));ORD.forEach(i=>$('lv').add(new Optio
 const CH=['','歩','香','桂','銀','金','角','飛','玉','と','杏','圭','全','','馬','龍'],NM=['','歩','香','桂','銀','金','角','飛','玉','と','成香','成桂','成銀','','馬','龍'];
 const ZF='１２３４５６７８９',KR='一二三四五六七八九',HC={'平手':[],'香落ち':[8],'角落ち':[16],'飛車落ち':[10],'二枚落ち':[10,16],'四枚落ち':[10,16,0,8]};
 const MATE=30000,bytes=Uint8Array.from(atob(ENGINE_B64),c=>c.charCodeAt(0)),env={env:{now:()=>performance.now()}};
-let HOLD=null,tipm=0,E,B,O,S,cur=0,sel=null,legal=[],P,busy=false,hintM=0,A=null,anim=true,resArm=0;
+let gone=false,HOLD=null,tipm=0,E,B,O,S,cur=0,sel=null,legal=[],P,busy=false,hintM=0,A=null,anim=true,resArm=0;
 // 設定（駒音、終局のまとめと昇級の演出、囲い・戦法の完成の知らせ、ヒントモード、読み上げ 0切 1相手の手 2両方、秒読み、声の速さ）
 const SET={snd:1,fx:1,shp:1,hm:0,rd:0,cd:0,vs:1};try{Object.assign(SET,JSON.parse(localStorage.getItem('shogi-set')))}catch{}
 const keep=()=>{try{localStorage.setItem('shogi-set',JSON.stringify(SET))}catch{}};
@@ -264,7 +270,7 @@ function graph(){const o=!!A;$('ares').hidden=!o;if(!o)return;const n=Math.max(1
  $('bads').innerHTML=A.run?`<p>解析中… ${A.ev.length}／${S.mv.length+1}</p>`:A.bad.length?A.bad.map(b=>`<button data-n="${b.n}"><b>${b.n+1}手目 ${b.t}</b><br>こう指したかった：${b.pv}</button>`).join(''):'<p>大きな疑問手は見つかりませんでした。</p>'}
 function ui(){draw();list();graph()}
 function aim(){return typeof S.sty==='string'&&S.sty?` 相手のねらいは「${S.sty}」でした。`:''}
-function save(){if(HOLD)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+function save(){if(HOLD||gone)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
 function turn(){goto(cur);const s=read().s,chk=E.check();if(S.sp&&!S.mv.length)return SET.hm?`あなたに${S.sn[0]}手詰、相手に${S.sn[1]}手詰があります。`:`お互いの玉が危険です。あなたには${S.sn[0]}手詰、手番が渡ると相手に${S.sn[1]}手詰があります。`;if(paused)return'一時停止中です。「再開する」を押すと続きから指せます。';return (S.over&&cur===S.mv.length?S.over+aim():'')||(cur<S.mv.length?`${cur}手目の局面を見ています。`:s===S.me?(chk?'王手です。':nyo()&&nyc(s).ok?'「入玉」から宣言すれば勝ちです。':'')+(S.op&&cur<=S.op.n+1?S.op.a[0]===S.op.a[1]?`「${S.op.a[0]}」の${S.op.k?'中盤':'序盤'}です。`:`あなたは${S.op.a[S.me]}、相手は${S.op.a[1-S.me]}です。`:'')+`あなたの番です（${mark(s)}）。`:'相手が考えています…')}
 // ---- clock
 const T=()=>S&&!S.sp?TM[S.tm|0]||null:null,side=n=>(n+P0())%2,timing=()=>!!T()&&!S.over&&!paused;
@@ -638,15 +644,46 @@ $('f1').onclick=()=>$('fin').close();$('f2').onclick=()=>{$('fin').close();fresh
 function stats(){const fn=FUKU.due(FUKU.load(),day()).length,L=RECORD.load(),N=RECORD.RANKS,sum=Object.values(L.lv).reduce((a,v)=>a.map((x,i)=>x+v[i]),[0,0,0]),all=sum[0]+sum[1]+sum[2],pc=v=>v[0]+v[1]?Math.round(v[0]/(v[0]+v[1])*100)+'%':'−';
  const row=(n,v,e='')=>`<tr><td>${n}</td>${e}<td>${v[0]}</td><td>${v[1]}</td><td>${v[2]}</td><td>${pc(v)}</td></tr>`,hd=(a,e='')=>`<tr><th>${a}</th>${e}<th>勝</th><th>負</th><th>分</th><th>勝率</th></tr>`,sty=Object.entries(L.sty).sort((a,b)=>b[1][0]+b[1][1]+b[1][2]-a[1][0]-a[1][1]-a[1][2]);
  $('sta').innerHTML=`<div class="top"><h2>成績</h2><button id="stx">閉じる</button></div><div class="big">${N[L.k]}</div>${meter(L.r,L.k)}<p class="note">このアプリだけの目安です。公式の段級位ではありません。${L.best>L.k?`これまでの最高は${N[L.best]}です。`:''}</p><button class="set" id="hbb">今日の3つ（${HIBI.count(HIBI.got(HIBI.load(),day()))}／3${hrun().now>1?`・${hrun().now}日連続`:''}）</button><button class="set" id="zkb">囲い・戦法の図鑑（${Object.values(SHAPES.load()).filter(z=>z[0]).length}／${SHAPES.L.length}）</button><button class="set" id="gmb">過去の対局（${GAMES.load().length}局）</button><button class="set" id="tsb">詰将棋の早解き${TSUME.load().n?`（最高 ${TSUME.load().best}問）`:''}</button><button class="set" id="fkb">間違えた手の復習${fn?`（今日 ${fn}問）`:''}</button>`
- +(all?`<h3>通算 ${all}局</h3><p>${sum[0]}勝 ${sum[1]}敗${sum[2]?` ${sum[2]}分`:''}（勝率 ${pc(sum)}）</p><p>${L.run>1?`${L.run}連勝中・`:''}最高 ${L.top}連勝</p><p>最近 ${L.g.filter(g=>!g.ast).slice(-10).map(g=>'○●△'[g.w]||'').join('')}</p>`:'<p style="margin-top:12px">まだ記録がありません。1局指し終えると、ここに残ります。</p>')
+ +trend(L)+(all?`<h3>通算 ${all}局</h3><p>${sum[0]}勝 ${sum[1]}敗${sum[2]?` ${sum[2]}分`:''}（勝率 ${pc(sum)}）</p><p>${L.run>1?`${L.run}連勝中・`:''}最高 ${L.top}連勝</p><p>最近 ${L.g.filter(g=>!g.ast).slice(-10).map(g=>'○●△'[g.w]||'').join('')}</p>`:'<p style="margin-top:12px">まだ記録がありません。1局指し終えると、ここに残ります。</p>')
  +`<h3>相手の強さ別</h3><table>${hd('相手','<th>目安</th>')}${ORD.filter(i=>i<6||L.lv[i]).map(i=>row(lname(i),L.lv[i]||[0,0,0],`<td>${N[RECORD.rank(RECORD.LVR[i])]}</td>`)).join('')}</table>`
  +(sty.length?`<details><summary>相手の戦型別</summary><table>${hd('戦型')}${sty.map(([n,v])=>row(n.replace(/[<&]/g,''),v)).join('')}</table></details>`:'')
  +(Object.keys(L.end).length?`<h3>終盤の寄せ合い</h3><table>${hd('詰み手数')}${[5,7,9].filter(k=>L.end[k]).map(k=>row(k+'手',L.end[k])).join('')}</table><p class="note">ヒントなどを使わなかった、最初の1回だけを数えます。</p>`:'')
  +(L.as.some(v=>v)?`<p class="note">ほかに、ヒント・待ったなどを使った対局や、途中の局面から始めた対局が ${L.as[0]}勝 ${L.as[1]}敗${L.as[2]?` ${L.as[2]}分`:''}あります。</p>`:'')
- +`<button class="set" id="vob">読み上げと秒読み：${SET.rd||SET.cd?'入':'切'}</button><button class="set" id="fx" aria-pressed="${!!SET.fx}">勝利・昇級の演出と終局のまとめ：${SET.fx?'入':'切'}</button><p class="note">強い相手に勝つほど点が多く増え、負けると減ります。ヒント・待った・途中からの指し直し・対局中の解析を使った対局と、途中の局面から始めた対局は、段級位に入れません。10手未満での投了と時間切れ負け、途中でやめた対局は記録しません。成績はこの端末の中だけに保存されます。</p><button class="set" id="nwb">更新のお知らせを見る</button>`;
- if(!$('sta').open){$('sta').showModal();$('sta').scrollTop=0}}
-$('sta').onclick=e=>{if(e.target.id==='stx')$('sta').close();if(e.target.id==='vob'){$('sta').close();vset()}if(e.target.id==='hbb'){$('sta').close();hm=0;hibi()}if(e.target.id==='gmb'){$('sta').close();games()}if(e.target.id==='fkb'){$('sta').close();fuku()}if(e.target.id==='tsb'){$('sta').close();tsume()}if(e.target.id==='zkb'){$('sta').close();zukan()}if(e.target.id==='nwb'){$('sta').close();news(NEWS)}if(e.target.id==='fx'){SET.fx=SET.fx?0:1;keep();e.target.textContent='勝利・昇級の演出と終局のまとめ：'+(SET.fx?'入':'切');e.target.setAttribute('aria-pressed',!!SET.fx)}};
+ +`<button class="set" id="bkb">記録の書き出し・読み込み</button><button class="set" id="vob">読み上げと秒読み：${SET.rd||SET.cd?'入':'切'}</button><button class="set" id="fx" aria-pressed="${!!SET.fx}">勝利・昇級の演出と終局のまとめ：${SET.fx?'入':'切'}</button><p class="note">強い相手に勝つほど点が多く増え、負けると減ります。ヒント・待った・途中からの指し直し・対局中の解析を使った対局と、途中の局面から始めた対局は、段級位に入れません。10手未満での投了と時間切れ負け、途中でやめた対局は記録しません。成績はこの端末の中だけに保存されます。機種変更の前には「記録の書き出し・読み込み」でファイルに残せます。</p><button class="set" id="nwb">更新のお知らせを見る</button>`;
+ tdot();if(!$('sta').open){$('sta').showModal();$('sta').scrollTop=0}}
+$('sta').onclick=e=>{if(e.target.dataset.tr){trn=+e.target.dataset.tr;const y=$('sta').scrollTop;stats();$('sta').scrollTop=y;return}if(e.target.id==='bkb'){$('sta').close();backup();return}if(e.target.id==='stx')$('sta').close();if(e.target.id==='vob'){$('sta').close();vset()}if(e.target.id==='hbb'){$('sta').close();hm=0;hibi()}if(e.target.id==='gmb'){$('sta').close();games()}if(e.target.id==='fkb'){$('sta').close();fuku()}if(e.target.id==='tsb'){$('sta').close();tsume()}if(e.target.id==='zkb'){$('sta').close();zukan()}if(e.target.id==='nwb'){$('sta').close();news(NEWS)}if(e.target.id==='fx'){SET.fx=SET.fx?0:1;keep();e.target.textContent='勝利・昇級の演出と終局のまとめ：'+(SET.fx?'入':'切');e.target.setAttribute('aria-pressed',!!SET.fx)}};
 $('rk').onclick=()=>{unview();tick();pause();stats()};badge();
+// 段級位の推移の線。横は対局の順、横線は段級位の境目。触ったところの1局を下に出す
+let trn=30,trv=null;
+function trend(L){trv=null;const n=L.h.length;if(n<2)return L.n||L.as.some(v=>v)?'<h3>段級位の推移</h3><p class="note">ヒントや待ったなどを使わない対局が2局たまると、ここに点の上がり下がりが線で出ます。</p>':'';
+ const a=trn?L.h.slice(-trn):L.h,N=RECORD.RANKS,F=RECORD.floor,v=a.map(x=>x[1]),lo=Math.min(...v)-12,hi=Math.max(...v)+12,X0=38,X1=292,Y0=8,Y1=142,x=i=>X0+4+i/(a.length-1)*(X1-X0-4),y=r=>Y1-(r-lo)/(hi-lo)*(Y1-Y0),q=N.map((_,k)=>k).filter(k=>F(k)<hi&&(F(k+1)>lo||k===N.length-1)),st=Math.ceil(q.length/6);trv={a,x,y};
+ let h='';for(const k of q){const b=Math.max(lo,F(k)),t=k===N.length-1?hi:Math.min(hi,F(k+1));if(F(k)>lo)h+=`<path d="M${X0} ${y(F(k))}H${X1+4}" stroke="#7a332b"/>`;if((q.at(-1)-k)%st===0&&y(b)-y(t)>=13)h+=`<text x="0" y="${(y(b)+y(t))/2+4}">${N[k]}</text>`}
+ const f=d=>d?+d.slice(5,7)+'/'+ +d.slice(8):'';
+ return`<div class="tr"><h3>段級位の推移</h3>${n>30?`<div class="seg">${[[30,'最近30局'],[0,'すべて']].map(([k,t])=>`<button data-tr="${k}" class="${trn===k?'on':''}" aria-pressed="${trn===k}">${t}</button>`).join('')}</div>`:''}</div><svg id="rg" viewBox="0 0 300 164" role="img" tabindex="0" aria-label="段級位の推移。${a.length}局で${Math.round(v[0])}点から${Math.round(v.at(-1))}点">${h}<path d="M${a.map((p,i)=>`${x(i).toFixed(1)} ${y(p[1]).toFixed(1)}`).join('L')}" fill="none" stroke="#ffd98a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><g id="rgc"></g><text x="${X0}" y="160">${f(a[0][0])}</text><text class="d2" x="${X1+4}" y="160">${f(a.at(-1)[0])}</text></svg><p id="rgt" aria-live="polite"></p>`}
+function tdot(i){if(!trv)return;const{a,x,y}=trv;trv.i=i=Math.max(0,Math.min(a.length-1,i??a.length-1));const p=a[i],q=a[i-1],d=q?Math.round(p[1])-Math.round(q[1]):0;$('rgc').innerHTML=`<path d="M${x(i)} 8V142" stroke="#dcb9a0" stroke-opacity=".6"/><circle cx="${x(i)}" cy="${y(p[1])}" r="5" fill="#ffd98a" stroke="#2c0c0a" stroke-width="2"/>`;$('rgt').textContent=`${p[0]?p[0].replace(/-0?/,'年').replace(/-0?/,'月')+'日　':''}${RECORD.RANKS[p[2]]}　${Math.round(p[1])}点${q?`（${d>0?'+':d<0?'−':'±'}${Math.abs(d)}）`:''}`}
+const tpt=e=>{const g=e.target.closest('#rg');if(!g||!trv)return;const r=g.getBoundingClientRect(),n=trv.a.length-1,x0=trv.x(0);tdot(Math.round(((e.clientX-r.left)/r.width*300-x0)/(trv.x(n)-x0)*n))};
+$('sta').addEventListener('pointerdown',tpt);$('sta').addEventListener('pointermove',tpt);$('sta').addEventListener('keydown',e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k&&e.target.id==='rg'){e.preventDefault();tdot(trv.i+k)}});
+// ---- 記録の書き出し・読み込み。中身の確認と合わせ方は backup.js
+// 手順がすべて指せる手か（読み込むファイルの対局と問題を確かめる）
+function lawful(g){if(g.sp&&!ENDGAMES.some(p=>p.split(' ')[2]===g.sp))return false;B.set(start0(g.hc,g));E.setpos();for(const m of g.mv){if(!lmoves().includes(m))return false;E.play(m)}return true}
+let bf=null;
+const BR=[['段級位',s=>RECORD.RANKS[s.k]],['指した対局',s=>s.n+'局'],['過去の対局',s=>s.games+'局'],['復習の問題',s=>s.fuku+'問'],['囲い・戦法の図鑑',s=>s.zukan+'種'],['詰将棋の早解き',s=>s.tsume?`最高${s.tsume}問`:'−'],['指した日',s=>s.days+'日']];
+const bn=()=>`shogi-kiroku-${day()}.txt`,bfile=t=>new File([t],bn(),{type:'text/plain'}),jd=d=>d.replace(/-0?/,'年').replace(/-0?/,'月')+'日';
+function backup(t){bf=null;const s=KIROKU.sum(KIROKU.now()),l=KIROKU.last(),m=KIROKU.mae(day());let sh=false;try{sh=!!navigator.canShare&&navigator.canShare({files:[bfile('x')]})}catch{}
+ $('bku').innerHTML=`<div class="top"><h2>記録の書き出し</h2><button data-b="x">閉じる</button></div>${t?`<p class="say" role="status">${t}</p>`:''}<p>成績や過去の対局を、1つのファイルに残せます。機種変更のときや、記録が消えたときに読み込むと、元に戻せます。</p><table>${BR.map(([n,f])=>`<tr><td>${n}</td><td>${f(s)}</td></tr>`).join('')}</table><button class="wide go" data-b="d">ファイルに保存</button>${sh?'<button class="wide" data-b="s">ほかのアプリへ渡す</button>':''}<p class="note">${l?`前回の書き出し：${jd(l)}。`:'まだ書き出していません。'}設定と、指しかけの対局も入ります。アプリが自動でどこかへ送ることはありません。</p><h3>読み込む</h3><p>書き出したファイルを選んでください。読み込む前に、中身を見比べられます。</p><button class="wide" data-b="f">ファイルを選ぶ</button><input type="file" id="bfi" accept=".txt,.json,text/plain,application/json" hidden>${m?`<h3>読み込みの取り消し</h3><p>${jd(m.d)}に読み込む前の状態に戻せます。そのあとに指した分は消えます。</p><button class="wide" data-b="u">読み込む前に戻す</button>`:''}`;
+ if(!$('bku').open)$('bku').showModal();$('bku').scrollTop=0;$('bfi').onchange=async e=>{const f=e.target.files[0];if(!f)return;let r;try{r=f.size>3e7?{err:'ファイルが大きすぎます。このアプリの記録のファイルではないようです。'}:KIROKU.read(await f.text(),lawful)}catch{r={err:'ファイルを読めませんでした。'}}goto(cur);if(r.err)backup(r.err);else compare(r)}}
+function compare(r){bf=r;const a=KIROKU.sum(KIROKU.now()),b=KIROKU.sum(r.data);
+ $('bku').innerHTML=`<div class="top"><h2>読み込む前の確認</h2><button data-b="b">やめる</button></div><p>${r.d?jd(r.d)+'に書き出した記録です。':'書き出した日は分かりません。'}</p><table><tr><th></th><th>この端末</th><th>ファイル</th></tr>${BR.map(([n,f])=>`<tr><td>${n}</td><td>${f(a)}</td><td>${f(b)}</td></tr>`).join('')}</table><button class="wide go" data-b="m">この端末の記録と合わせる</button><p class="note">両方の対局・問題・図鑑・こよみが残ります。同じ対局は1つにまとめます。段級位と勝敗の数は、二重に数えないよう、指した対局が多い方を使います。</p><button class="wide" data-b="o">ファイルの記録に置きかえる</button><p class="note">書き出したときの状態に戻します。設定と指しかけの対局も入れかわります。機種変更のときに向いています。</p><p class="note">どちらも、30日以内なら読み込む前に戻せます。</p>`;$('bku').scrollTop=0}
+// 保存を書きかえたら、すぐ開き直す。いまの画面の内容で上書きしないよう、save() を止めてから
+function reopen(ok,t){if(!ok){backup('端末の空きが足りず、読み込めませんでした。記録は元のままです。');return}gone=true;halt();paused=true;try{sessionStorage.setItem('shogi-yomi',t)}catch{}location.reload()}
+$('bku').onclick=async e=>{const b=e.target.closest('button'),k=b&&b.dataset.b;if(!k)return;
+ if(k==='x')$('bku').close();else if(k==='b')backup();else if(k==='f')$('bfi').click();
+ else if(k==='d'){save();const u=URL.createObjectURL(bfile(KIROKU.pack(day()))),a=document.createElement('a');a.href=u;a.download=bn();document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);KIROKU.mark(day());backup(`「${bn()}」に書き出しました。端末の「ダウンロード」や「ファイル」に入ります。`)}
+ else if(k==='s'){save();try{await navigator.share({files:[bfile(KIROKU.pack(day()))]});KIROKU.mark(day());backup('ファイルを渡しました。')}catch(x){if(x.name!=='AbortError')backup('この端末では渡せませんでした。「ファイルに保存」を使ってください。')}}
+ else if(k==='m'){if(bf){save();reopen(KIROKU.write(KIROKU.merge(KIROKU.now(),bf.data),day()),'m')}}
+ else if(k==='o'){if(bf&&twice(b,'本当に置きかえる？')){save();reopen(KIROKU.write(KIROKU.over(KIROKU.now(),bf.data),day()),'o')}}
+ else if(k==='u'&&twice(b,'本当に戻す？'))reopen(KIROKU.undo(day()),'u')};
+function yomi(){let t=null;try{t=sessionStorage.getItem('shogi-yomi');sessionStorage.removeItem('shogi-yomi')}catch{}t={m:'ファイルの記録と合わせました。',o:'ファイルの記録に置きかえました。',u:'読み込む前の状態に戻しました。'}[t];if(t){pause();backup(t)}}
 // ---- 更新のお知らせ。どこまで見たかは shogi-news に残す（閉じたときに「見た」とする）
 function news(a){$('nwt').innerHTML=a.map(n=>`<h3>${n.d}</h3><ul>${n.t.map(t=>`<li>${t}</li>`).join('')}</ul>`).join('');$('nws').showModal();$('nws').scrollTop=0}
 const seen=()=>{try{localStorage.setItem('shogi-news',NEWS[0].v)}catch{}};$('nx').onclick=()=>$('nws').close();$('nws').onclose=seen;
@@ -678,7 +715,7 @@ function begin(c,again){VOICE.stop();untip();shape0();S={...c,mv:[],over:null,tu
  cur=S.mv.length;sel=null;hintM=0;A=null;save();next()}
 async function boot(d){try{const w=await WebAssembly.instantiate(bytes,env);E=w.instance.exports;B=new Int32Array(E.memory.buffer,E.buf(),128);O=new Int32Array(E.memory.buffer,E.out(),608);spawn()}catch(x){say('このブラウザでは思考エンジンを起動できませんでした。');return}
  let old=false;try{old=!!localStorage.getItem(KEY)}catch{}HIBI.seed([...RECORD.load().g.map(g=>g.d),...GAMES.load().map(g=>g.d)]);let s=d&&d.S;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
- if(s&&Array.isArray(s.mv)&&LV[s.lv]&&HC[s.hc]){S=s;cur=S.mv.length;paused=!!T()&&!S.over;tickAt=performance.now();next();if(S.over&&S.gid==null&&!S.sp){const q=RECORD.load().g.at(-1);if(q&&q.ply===S.mv.length&&q.sty===S.sty&&q.lv===S.lv){stash(q.w);if(S.gid)GAMES.put(S.gid,{d:q.d});save()}}}else begin({lv:2,sd:0,hc:'平手'});newsBoot(old)}
+ if(s&&Array.isArray(s.mv)&&LV[s.lv]&&HC[s.hc]){S=s;cur=S.mv.length;paused=!!T()&&!S.over;tickAt=performance.now();next();if(S.over&&S.gid==null&&!S.sp){const q=RECORD.load().g.at(-1);if(q&&q.ply===S.mv.length&&q.sty===S.sty&&q.lv===S.lv){stash(q.w);if(S.gid)GAMES.put(S.gid,{d:q.d});save()}}}else begin({lv:2,sd:0,hc:'平手'});newsBoot(old);KIROKU.mae(day());yomi()}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S:HOLD?HOLD.S:S}));if(hot?.ready)hot.ready(boot);else boot(hot?.data);
 }
 if('serviceWorker' in navigator){if(navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}

@@ -15,10 +15,12 @@ r("draw();const m0=","""// ホーム画面に追加：ブラウザが追加で�
 if('serviceWorker'in navigator&&'caches'in self){const CN='bunko-1',F=[...new Set(BK.map(b=>typeof b[6]==='string'?b[6]+'.json':`b/${String(b[6]).padStart(3,'0')}.json`))],e=$('of');let run=0;
  const left=async()=>{const c=await caches.open(CN),h=new Set((await c.keys()).map(q=>q.url));return F.filter(f=>!h.has(new URL(f,location).href))};
  const tell=n=>{e.textContent=n?`圏外でも読めるように保存する（のこり${n}／${F.length}。全部で約60MB、Wi-Fiがおすすめ）`:'✓ 全部の本を保存しました。圏外でも読めます';e.disabled=!n};
- const get=async l=>{if(run)return;run=1;const c=await caches.open(CN);let n=l.length;try{for(const f of l){e.textContent=`保存しています… のこり${n}`;await c.add(new Request(f,{cache:'no-cache'}));n--}}catch(x){say('途中で止まりました。つながる所で、もう一度押すと続きから保存します')}run=0;tell((await left()).length)};
+ const get=async l=>{if(run)return;run=1;let ok=1;const c=await caches.open(CN);let n=l.length;try{for(const f of l){e.textContent=`保存しています… のこり${n}`;await c.add(new Request(f,{cache:'no-cache'}));n--}}catch(x){ok=0;say('途中で止まりました。つながる所で、もう一度押すと続きから保存します')}run=0;tell((await left()).length);return ok};
  e.onclick=async()=>{navigator.storage?.persist?.();get(await left())};
  // 今月の書き下ろし（w/）は同じファイルに書き足されるので、毎回とり直す
- navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{const l=await left();e.hidden=false;tell(l.length);const w=F.find(f=>f[0]==='w'),s=l.filter(f=>f[0]!=='b');if(w&&!s.includes(w))s.push(w);if(navigator.onLine)get(l.length&&l.some(f=>f[0]==='b')&&l.filter(f=>f[0]==='b').length<45?[...new Set([...l,...s])]:s)}).catch(()=>{})}
+ // 科学の教科書（m/）を書き直すと man.js の文字数が変わる。前に保存したときと違う本だけ、とり直す
+ let R={};try{R=JSON.parse(localStorage.getItem('bunko-mrev')||'{}')}catch(x){}
+ navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{const l=await left();e.hidden=false;tell(l.length);const w=F.find(f=>f[0]==='w'),s=l.filter(f=>f[0]!=='b');if(w&&!s.includes(w))s.push(w);const m=self.MN.filter(a=>R[a[0]]!==a[3]);for(const a of m){const q=`m/${a[0]}.json`;if(!s.includes(q))s.push(q)}if(navigator.onLine&&await get(l.length&&l.some(f=>f[0]==='b')&&l.filter(f=>f[0]==='b').length<45?[...new Set([...l,...s])]:s)){for(const a of m)R[a[0]]=a[3];try{localStorage.setItem('bunko-mrev',JSON.stringify(R))}catch(x){}}}).catch(()=>{})}
 draw();const m0=""")
 open(O+'index.html','w',encoding='utf8').write(s)
 for f in('index.js','new.js','man.js'):shutil.copy(A+f,O+f)

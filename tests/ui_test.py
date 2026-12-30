@@ -233,17 +233,18 @@ async def main():
    await g.wait_for_timeout(100)
   assert await g.evaluate("(()=>{const e=document.querySelector('#shp b'),r=document.createRange();r.selectNodeContents(e);const q=r.getBoundingClientRect();return q.left>=0&&q.right<=innerWidth&&e.textContent==='ダイヤモンド美濃'})()");await g.wait_for_timeout(400);await g.screenshot(path='/tmp/s_dia.png');await g.wait_for_timeout(2500)
   # 終局のまとめ
-  await win_clock("S.sh=[['ダイヤモンド美濃',0,20],['ゴキゲン中飛車',0,9]]");await cheer('shape');await shot('shape');assert 'あなたの形：ゴキゲン中飛車・ダイヤモンド美濃' in await g.inner_text('#fin');await dfit('fin');await g.tap('#f1')
+  await win_clock("S.sh=[['ダイヤモンド美濃',0,20],['ゴキゲン中飛車',0,9],['割り打ちの銀',0,30],['ふんどしの桂',0,31],['角の両取り',0,32],['垂れ歩',0,33],['たたきの歩',1,34]]");await cheer('shape');await shot('shape');assert 'あなたの形：ゴキゲン中飛車・ダイヤモンド美濃' in await g.inner_text('#fin');assert '指した手筋：ふんどしの桂・割り打ちの銀・角の両取り\n' in await g.inner_text('#fin');await dfit('fin');await g.tap('#f1')
   # 図鑑：一覧、組み方の手順、知らせの入・切
   await g.tap('#rk');await g.screenshot(path='/tmp/s_sta.png');await g.tap('#zkb');assert not await g.is_visible('#sta') and await g.locator('.zg button').count()==await g.evaluate('SHAPES.L.length');await dfit('zuk');await g.screenshot(path='/tmp/s_zuk.png')
   for i in range(await g.evaluate('SHAPES.L.length')):
-   await g.evaluate("i=>document.querySelector(`[data-z='${i}']`).click()",i);assert '完成した形' in await g.inner_text('#zuk')
-   if i in(4,28,35,37,40):await g.screenshot(path=f'/tmp/s_z{i}.png');await dfit('zuk')
+   await g.evaluate("i=>document.querySelector(`[data-z='${i}']`).click()",i);te=await g.evaluate('i=>SHAPES.L[i].k===2',i);t=await g.inner_text('#zuk');assert ('手筋の手' if te else '完成した形') in t and ('−' not in t)
+   assert not te or await g.locator('#zd svg rect[fill="#fff3c4"]').count()>0
+   if i in(4,28,35,37,40,43,47,51,55,58):await g.screenshot(path=f'/tmp/s_z{i}.png');await dfit('zuk')
    await g.tap('#z0');assert '始まりの形' in await g.inner_text('#zuk')
    for k in range(await g.evaluate('i=>SHAPES.L[i].d.length',i)):
     await g.tap('#z2');t=await g.inner_text('#zuk');assert 'undefined' not in t and 'NaN' not in t,t
     if i==37 and k==9:print(t);await g.screenshot(path='/tmp/s_step.png')
-   assert '完成した形' in await g.inner_text('#zuk') and await g.is_disabled('#z2');await g.tap('#z1');await g.tap('#zb')
+   assert (te or '完成した形' in await g.inner_text('#zuk')) and await g.is_disabled('#z2');await g.tap('#z1');await g.tap('#zb')
   await g.tap('#shs');await g.tap('#zx');await g.reload();await g.wait_for_timeout(500);n=(await ZU())['四間飛車'][0];await start('0','0');await g.tap('[data-i="70"]');await g.tap('[data-i="66"]');await g.wait_for_timeout(300);assert not await g.is_visible('#shp') and (await ZU())['四間飛車'][0]==n+1
   await g.tap('#rk');await g.tap('#zkb');await g.tap('#shs');assert '入' in await g.inner_text('#shs');await g.tap('#zx')
   await g.evaluate("localStorage.setItem('shogi-zukan','{oops')");await g.tap('#rk');await g.tap('#zkb');assert '0／' in await g.inner_text('#zuk');await g.tap('#zx');print('図鑑 OK')
@@ -386,6 +387,8 @@ async def main():
   await g.tap('#t9');assert not await g.is_visible('#tsm') and (await S())['mv']==live['mv'];await fixed('詰将棋のあと')
   await g.tap('#rk');assert '詰将棋の早解き（最高 7問）' in await g.inner_text('#sta');await g.tap('#tsb');assert await g.is_visible('#tsi');await g.tap('#t9')
   await g.evaluate("localStorage.setItem('shogi-tsume','{oops')");await topen();await g.tap('#t9');print('詰将棋の早解き OK')
+  # ---- 手筋の知らせと図鑑
+  await __import__('ui_tesuji').run(b)
   # ---- 間違えた手の復習
   await __import__('ui_review').run(g)
   # ---- 読み上げと秒読み

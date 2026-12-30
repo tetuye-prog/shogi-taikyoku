@@ -16,6 +16,7 @@
 - ヒントモード（`shogi-set` の `hm`、index.html の `coach()`）。自分の番ごとに候補2つを調べ、`HM` に入れて盤の矢印（`marks`）と下の欄（`panel`）に出す。相手の読みの記憶に影響しないよう専用の Worker（`hask`）を使う。理由の文は通常のヒントと同じ `reason()`。持ち主の希望で、ヒントは対局中つねに出しておく（2026-12-25）。指したあとは直前のヒントを `LH` に残し、`cand()` がどちらを出すか決める。使うと `S.ast=1`
 - 設定（駒音 `snd`、勝利（`cheer()`）・昇級の演出と終局のまとめ `fx`）は `shogi-set` に保存
 - `docs/shapes.js` 囲い・戦法41種の判定と図鑑の中身（条件・組み方・説明）。記録は `shogi-zukan`、対局ごとの済みは `S.sh`（1局に1回。待ったでも消さない）、知らせの入・切は `shogi-set` の `shp`
+- `docs/tesuji.js` 手筋18種の判定（`TESUJI.find`）と図鑑の例。`SHAPES.L` の末尾に種類 `k:2` で加わり、記録・知らせ・`S.sh` は囲い・戦法と同じ仕組み（例は `st` の局面から始まり、`at` 手目が手筋の手）。1手ごとに指す前後の盤と相手の合法手から決め、すぐ取られる両取りは数えない。並びは、同時にできたときに知らせる順。画面側は index.html の `tesuji()`・`shape()`・`tkeys()`、ヒントの文は `reason()` が先頭に足す
 - `docs/games.js` 過去の対局の保存（画面なし）。保存は `shogi-games`（200局まで。`f:1` は消さない）。終局時に `record()` が `stash()` で残し、`S.gid` に番号が入る。10手以上でやめた対局は `quit()` が w=3 で残す。見ている間は、指しかけの対局を `HOLD` によけて過去の1局を `S` に入れる（`replay()`／`unview()`）。`HOLD` があるときは `save()` が何もしない
 - `docs/review.js` 間違えた手の復習（次の一手）の保存と出題日の計算（画面なし）。保存は `shogi-fuku`（300問まで。局面までの手順ごと持つので、元の対局を消しても残る）。問題を作るのは index.html の `fscan()`（短く読んで候補を選び、長く読み直して確かめる。差が小さいものは2回）。作り終えた対局は `shogi-games` の `q:1`。解くときは過去の対局と同じく `HOLD` によけて、`S.qz=1` の局面を `S` に入れる（`quiz()`／`unview()`）。調べものは専用の Worker（`rask`）で、`S.qz` のときはヒントモードを動かさない。最善手以外も `qplay()` がその場で読んで、同じくらい良ければ正解にする
 - `docs/voice.js` 読み上げの文・秒読みの区切り・声を出す処理（画面なし）。端末内の日本語の声（`localService`）だけを使う。外部へ送る声は使わない。声がなければ秒読みは電子音（`beep()`）。画面側は index.html の `recite()`・`voiced()`・`countdown()`・`vset()`。設定は `shogi-set` の `rd`（0切 1相手 2両方）・`cd`・`vs`。読み間違いを避けるため、マスと駒はカタカナで渡す
@@ -58,7 +59,7 @@
 1. `tests/engine_test.c` の perft が正解と一致すること
 2. `python3 tests/ui_test.py` でエラーがなく、画面が固定されていること
 3. 成績・段級位を変えたら `node tests/record.mjs`、過去の対局の保存を変えたら `node tests/games.mjs`、復習の保存を変えたら `node tests/review.mjs`（画面だけなら `python3 tests/ui_review.py`）。読み上げ・秒読みを変えたら `node tests/voice.mjs`（画面だけなら `python3 tests/ui_voice.py`）。今日の3つを変えたら `node tests/hibi.mjs`（画面だけなら `python3 tests/ui_hibi.py`）。記録の書き出し・推移を変えたら `node tests/backup.mjs`（画面だけなら `python3 tests/ui_backup.py`）。入玉宣言を変えたら `node tests/nyugyoku.mjs`（画面だけなら `python3 tests/ui_nyugyoku.py`）。ヒントの文を変えたら `node tests/explain.mjs`
-4. 途中の局面を変えたら `node tests/openings.mjs`（画面だけなら `python3 tests/ui_openings.py`）。詰将棋を変えたら `node tests/check_tsume.mjs`。囲い・戦法（shapes.js）を変えたら `node tests/shapes.mjs`（組み方が合法で、最後の手でちょうど完成することを検算）
+4. 途中の局面を変えたら `node tests/openings.mjs`（画面だけなら `python3 tests/ui_openings.py`）。詰将棋を変えたら `node tests/check_tsume.mjs`。囲い・戦法（shapes.js）を変えたら `node tests/shapes.mjs`（組み方が合法で、最後の手でちょうど完成することを検算）。手筋を変えたら `node tests/tesuji.mjs`（例の手が良い手で得をするか、先後を入れかえても判定されるかを検算。画面だけなら `python3 tests/ui_tesuji.py`）
 5. 戦型を変えたら `node tests/strategies.mjs shape` と、前の版の strategies.js を取り出して `vs`（配置を変えた戦型どうしの勝敗）
 6. `CHANGELOG.md` に日付と変更点を利用者向けの言葉で書き、`docs/news.js` の先頭にも短くまとめて足す
 7. 強さを変えたら自己対局で前の版と比べること

@@ -58,8 +58,8 @@ const at=(p,c,q)=>{const s=c^q.o;return q.h?p.h[s][q.h]>0:p.b[s?80-q.i:q.i]===(q
 const hit=(p,c,n,s)=>s.c.find(a=>n<=a.max&&a.q.every(v=>v.some(q=>at(p,c,q))));
 // いま c 側にできている形の番号
 const find=(p,c,n)=>L.flatMap((s,i)=>hit(p,c,n,s)?[i]:[]);
-// 組み方の k 手目までを並べた盤（図鑑の図）。last は最後に動いた2マス、by は最後に指した側
-function board(s,k=s.d.length){const b=Array(81).fill(0),h=[Array(8).fill(0),Array(8).fill(0)],o=[2,3,4,5,8,5,4,3,2];o.forEach((t,i)=>{b[i]=t|16;b[18+i]=17;b[54+i]=1;b[72+i]=t});b[10]=23;b[16]=22;b[64]=6;b[70]=7;let last=[],by=0;
+// 組み方の k 手目までを並べた盤（図鑑の図）。st があれば平手でなくその局面から（手筋の例。tesuji.js）。last は最後に動いた2マス、by は最後に指した側
+function board(s,k=s.d.length){const b=s.st?[...s.st.b]:Array(81).fill(0),h=s.st?s.st.h.map(a=>[...a]):[Array(8).fill(0),Array(8).fill(0)],o=[2,3,4,5,8,5,4,3,2];if(!s.st){o.forEach((t,i)=>{b[i]=t|16;b[18+i]=17;b[54+i]=1;b[72+i]=t});b[10]=23;b[16]=22;b[64]=6;b[70]=7}let last=[],by=0;
  s.d.slice(0,k).forEach((m,j)=>{by=s.alt?j&1:0;const dr=/^[A-Z]/.test(m),t=sq(m.slice(dr?1:2)),f=dr?-1:sq(m);if(b[t])h[by][b[t]&7||8]++;if(dr){const v=T.indexOf(m[0]);b[t]=v|by<<4;h[by][v]--}else{b[t]=b[f]+(m[4]?8:0);b[f]=0}last=dr?[t]:[f,t]});return{b,h,last,by}}
 // 図で目立たせるマス（条件に当たる駒の場所）
 function keys(s){const p=board(s),a=hit(p,p.by,0,s);return a?a.q.map(v=>v.find(q=>at(p,p.by,q))).filter(q=>!q.h).map(q=>p.by^q.o?80-q.i:q.i):[]}

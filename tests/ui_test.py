@@ -34,7 +34,7 @@ async def main():
   for i in range(27):
    await g.tap('#new');await g.tap('#ok');seen.append((await S())['sty'])
   print('distinct in first 25:',len(set(seen[:25])),seen[:4])
-  await g.tap('[data-i="56"]');await g.tap('[data-i="47"]');await g.wait_for_timeout(1500);await g.tap('#res');await g.tap('#res');print(await msg())
+  await g.tap('[data-i="56"]');await g.tap('[data-i="47"]');await g.wait_for_timeout(1500);await g.tap('#res');await g.tap('#rsy');await g.tap('#win');await g.wait_for_selector('#fin[open]');await g.tap('#f1');print(await msg())
   await g.tap('#new');await g.select_option('#hc','角落ち');await g.tap('#ok');await g.wait_for_timeout(1500);print('角落ち',(await S())['sty'],await msg())
   await g.tap('#new');await g.select_option('#md','1');await g.screenshot(path='/tmp/y1.png');await g.tap('#ok');await g.wait_for_timeout(500);print(await msg());await g.screenshot(path='/tmp/y2.png')
   # 勝利の画面が出て、どの大きさでもはみ出さず、押すと閉じる
@@ -182,11 +182,11 @@ async def main():
   async def rook(): # 決まった手順（▲７六歩△３四歩のあと、互いに飛車を往復）で10手の局面を作る
    q=lambda c:(c//9+2)*11+c%9+1;mv=[q(a)<<8|q(b) for a,b in((56,47),(24,33))+((70,69),(10,11),(69,70),(11,10))*2]
    print('進める前の手数',len((await S())['mv']));await load(f"S.mv={mv};S.tu=[];S.over=null");assert len(await g.query_selector_all('#list button'))==10
-  await rook();print('手数',len((await S())['mv']));await g.tap('#res');await g.tap('#res');q=await LOG();assert q['as'][1]==r['as'][1]+1 and q['r']==r['r'] and q['n']==r['n'],q
-  await shot('ast');assert '計算に入れません' in await g.inner_text('#fin');await dfit('fin')
+  await rook();print('手数',len((await S())['mv']));await g.tap('#res');await g.tap('#rsy');q=await LOG();assert q['as'][1]==r['as'][1]+1 and q['r']==r['r'] and q['n']==r['n'],q
+  await g.tap('#win');await shot('ast');assert '計算に入れません' in await g.inner_text('#fin');await dfit('fin')
   # もう一局は同じ条件で始まり、記録もまっさらから
   await g.tap('#f2');await g.wait_for_timeout(300);s=await S();assert s['mv']==[] and s['lv']==1 and not s['ast'] and not s['done'];await g.tap('[data-i="56"]');await g.tap('[data-i="47"]');await g.wait_for_timeout(1500);await rook()
-  await g.tap('#res');await g.tap('#res');q2=await LOG();assert q2['n']==q['n']+1 and q2['r']<q['r'] and q2['run']==0 and q2['lv']['1'][1]==1,q2;await shot('lose');assert not await g.is_visible('#win');print(await g.inner_text('#fin'));await g.tap('#f1')
+  await g.tap('#res');await g.tap('#rsy');q2=await LOG();assert q2['n']==q['n']+1 and q2['r']<q['r'] and q2['run']==0 and q2['lv']['1'][1]==1,q2;await g.tap('#win');await shot('lose');assert not await g.is_visible('#win');print(await g.inner_text('#fin'));await g.tap('#f1')
   # いちばん多い表示：長い戦型名と昇段でも、まとめが1画面に収まる
   await setlog({**q2,'r':1435,'k':9,'best':9,'n':50});await win_clock("S.lv=5;S.sty='四間飛車・美濃囲い'");await cheer('dan');await shot('dan');t=await g.inner_text('#fin');assert '昇段しました' in t and '初段' in t,t;await dfit('fin');await g.tap('#f1')
   # ---- おまかせと、間の強さ
@@ -283,7 +283,7 @@ async def main():
   assert all(len(x['mv'])>=1 and x['over'] for x in await GM());assert not any(x['w']==1 and len(x['mv'])<10 and '詰み' not in x['over'] for x in await GM())
   await setlog({'r':340,'k':0,'n':0});await start('0','0');await g.evaluate("localStorage.removeItem('shogi-games')");await opn();assert 'まだ対局がありません' in await g.inner_text('#gms');await dfit('gms');await g.tap('#gx')
   # 投了・時間切れ勝ち・10手以上でやめた対局が残り、すぐやめた対局は残らない
-  await rook();await g.tap('#res');await g.tap('#res');await g.wait_for_selector('#fin[open]');await g.tap('#f1');a=await GM();assert len(a)==1 and a[0]['w']==1 and len(a[0]['mv'])==10 and a[0]['d'] and a[0]['id']==(await S())['gid'],a
+  await rook();await g.tap('#res');await g.tap('#rsy');await g.wait_for_selector('#fin[open]');await g.tap('#f1');a=await GM();assert len(a)==1 and a[0]['w']==1 and len(a[0]['mv'])==10 and a[0]['d'] and a[0]['id']==(await S())['gid'],a
   # 終わった対局を解析すると、結果も一緒に残る
   await g.tap('#open');await g.tap('#ana');await g.wait_for_function("GAMES.load()[0].an",timeout=20000);await g.tap('#close')
   await win_clock();await cheer('gm');await g.wait_for_selector('#fin[open]');await g.tap('#f1');assert [x['w'] for x in await GM()]==[0,1]
@@ -387,6 +387,8 @@ async def main():
   await g.tap('#t9');assert not await g.is_visible('#tsm') and (await S())['mv']==live['mv'];await fixed('詰将棋のあと')
   await g.tap('#rk');assert '詰将棋の早解き（最高 7問）' in await g.inner_text('#sta');await g.tap('#tsb');assert await g.is_visible('#tsi');await g.tap('#t9')
   await g.evaluate("localStorage.setItem('shogi-tsume','{oops')");await topen();await g.tap('#t9');print('詰将棋の早解き OK')
+  # ---- 投了
+  await __import__('ui_toryo').run(b)
   # ---- ヒントモードで指した手への感想
   await __import__('ui_kansou').run(b)
   # ---- 手筋の知らせと図鑑

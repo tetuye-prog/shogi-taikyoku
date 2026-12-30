@@ -47,16 +47,16 @@ async def run(b):
  # 開き直しても続きから指せる。図鑑には、用意された形を数えない
  await g.reload();await g.wait_for_timeout(700);assert (await S())['op']['n']==n and s['op']['a'][1] in await msg();assert not any(v[0] for v in ((await J('shogi-zukan')) or {}).values()) or len(s['sh'])>0
  # すぐ投了したものは一覧に残らない。終わると、同じ局面と次の局面を選べる
- g0=len(await J('shogi-games') or []);await g.tap('#res');await g.tap('#res');await g.wait_for_timeout(300);assert len(await J('shogi-games') or [])==g0
+ g0=len(await J('shogi-games') or []);await g.tap('#res');await g.tap('#rsy');await g.tap('#win');await g.wait_for_selector('#fin[open]');await g.tap('#f1');assert len(await J('shogi-games') or [])==g0
  assert await g.inner_text('#hint')=='もう一度' and await g.inner_text('#res')=='次の局面';p=(await S())['mv'][:n];await g.tap('#hint');await mine();s=await S();assert s['mv'][:n]==p and s['me']==1 and not s['over'] and s['op']['n']==n
- await g.tap('#res');await g.tap('#res');await g.wait_for_timeout(200);await g.tap('#res');await g.wait_for_timeout(200);s=await S();assert s['mv'][:n]!=p and s['op'] and s['me']==1
+ await g.tap('#res');await g.tap('#rsy');await g.tap('#win');await g.wait_for_selector('#fin[open]');await g.tap('#f1');await g.tap('#res');await g.wait_for_timeout(200);s=await S();assert s['mv'][:n]!=p and s['op'] and s['me']==1
  # 持ち時間つき。用意された手には時間を使っていない
  await start('2','0','2');await g.wait_for_timeout(500);s=await S();assert await g.locator('.clk').count()==2 and not any(s['tu'][:s['op']['n']]);await mine();await fixed('時計');await g.screenshot(path='/tmp/o_clk.png')
  # 6手進めて10手以上にし、相手の時間切れで終える。まとめ・一覧・見直し・復習
  await start('1','0','0');await mine()
  for _ in range(5):await move()
  n=(await S())['op']['n'];L0=await J('shogi-log')
- if not (await S())['over']:await g.tap('#res');await g.tap('#res')
+ if not (await S())['over']:await g.tap('#res');await g.tap('#rsy')
  await g.wait_for_selector('#fin[open]',timeout=9000);t=await g.inner_text('#fin');print(t);assert '途中の局面から始めた対局は' in t and '計算に入れません' in t
  L1=await J('shogi-log');assert sum(L1['as'])==sum((L0 or {'as':[0]})['as'])+1 and L1['n']==0,L1
  assert await g.evaluate("(()=>{const d=document.getElementById('fin');return d.scrollHeight<=d.clientHeight&&d.scrollWidth<=d.clientWidth})()");await g.screenshot(path='/tmp/o_fin.png');assert not await g.is_visible('#f4');await g.tap('#f1')

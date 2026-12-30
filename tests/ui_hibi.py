@@ -42,7 +42,7 @@ async def run(b):
  async def load(js):
   s=await J(g,'shogi-v1');await g.goto('http://127.0.0.1:8123/manifest.webmanifest');await g.evaluate('([s,f])=>{new Function("S",f)(s);localStorage.setItem("shogi-v1",JSON.stringify(s))}',[s,js]);await g.goto('http://127.0.0.1:8123/');await g.wait_for_timeout(600)
  await load(f'S.mv={mv}');await open_(g);assert '続きを指す' in await txt(g);await g.tap('[data-h="1"]');assert not await g.is_visible('#hib') and not await g.is_visible('#dlg')
- await g.tap('#res');await g.tap('#res');await g.wait_for_selector('#fin[open]');t=await g.inner_text('#fin');assert '今日の3つ：2つ済み・3日連続' in t,t
+ await g.tap('#res');await g.tap('#rsy');await g.wait_for_selector('#fin[open]');t=await g.inner_text('#fin');assert '今日の3つ：2つ済み・3日連続' in t,t
  for w,h in SIZES:await g.set_viewport_size({'width':w,'height':h});await g.wait_for_timeout(60);assert await g.evaluate("(()=>{const d=document.getElementById('fin');return d.scrollHeight<=d.clientHeight})()")
  await g.screenshot(path='/tmp/h_fin.png');await g.tap('#f1');assert (await J(g,'shogi-hibi'))['d']['2026-12-28']==[3,1]
  # 3つそろうと赤い印になる。古い日も残る。壊れた記録でも開ける

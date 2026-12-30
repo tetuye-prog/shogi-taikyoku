@@ -32,7 +32,7 @@ async def run(g):
  await g.tap('#rk');assert '間違えた手の復習'==await g.inner_text('#fkb');await g.tap('#fkb');t=await fuk();assert 'まだ対局がありません' in t and not bad(t);await dfit('none');await g.tap('#u0')
  # ---- 終わった対局から：「この対局を復習」で問題ができる。中止しても困らない
  s=await S();s.update(mv=MV[:90],lv=3,me=0,sd=0,hc='平手',tm=0,over=None,done=0,ast=0,sh=[],tu=[]);await away("v=>localStorage.setItem('shogi-v1',v)",json.dumps(s))
- await g.tap('#res');await g.tap('#res');await g.wait_for_selector('#fin[open]',timeout=8000);assert await g.is_visible('#f4') and await g.evaluate("(()=>{const d=document.getElementById('fin');return d.scrollHeight<=d.clientHeight&&d.scrollWidth<=d.clientWidth&&document.getElementById('f4').scrollWidth<=document.getElementById('f4').clientWidth})()");await g.screenshot(path='/tmp/f_fin.png')
+ await g.tap('#res');await g.tap('#rsy');await g.wait_for_selector('#fin[open]',timeout=8000);assert await g.is_visible('#f4') and await g.evaluate("(()=>{const d=document.getElementById('fin');return d.scrollHeight<=d.clientHeight&&d.scrollWidth<=d.clientWidth&&document.getElementById('f4').scrollWidth<=document.getElementById('f4').clientWidth})()");await g.screenshot(path='/tmp/f_fin.png')
  await g.tap('#f4');await g.wait_for_timeout(1500);assert '問題を作っています' in await fuk();await dfit('make');await g.tap('#u5');assert await F()==[] and '1局あります' in await fuk() and not (await g.evaluate('GAMES.load()[0].q'))
  await g.tap('#u6');await g.wait_for_selector('#u1',timeout=120000);t=await fuk();print(t);assert not bad(t) and 'できました' in t and 'すべて調べ終えて' in t;await dfit('made')
  a=await F();assert 1<=len(a)<=4 and all(p['mv']==MV[:len(p['mv'])] and p['x']==MV[len(p['mv'])]!=p['m'] and len(p['mv'])%2==0 for p in a) and await g.evaluate('GAMES.load()[0].q')==1

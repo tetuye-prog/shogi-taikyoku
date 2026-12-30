@@ -38,8 +38,7 @@ async def run(b):
  await g.tap('#open');await g.tap('#b0');await g.wait_for_timeout(400);assert not await said();await g.tap('#b2');await g.wait_for_timeout(100);assert await said()==['先手、ナナロク、フ'];await g.tap('#b2');await g.wait_for_timeout(100);assert await said()==[t[1]];await g.tap('#b1');await g.wait_for_timeout(100);assert not await said();await g.tap('#close')
  assert await g.evaluate(FIX)
  # 投了すると結果を読む。駒落ちは「下手・上手」を仮名で渡す
- await g.tap('#res');await g.tap('#res');await g.wait_for_timeout(150);t=await said();assert len(t)==1 and '投了。あなたの負けです' in t[0],t;await g.wait_for_timeout(1300)
- if await g.is_visible('#fin'):await g.tap('#f1')
+ await g.tap('#res');await g.tap('#rsy');await g.wait_for_timeout(150);t=await said();assert len(t)==1 and '投了。あなたの負けです' in t[0],t;await g.tap('#win');await g.wait_for_selector('#fin[open]');await g.tap('#f1')
  await start(sd='1',hc='香落ち');await g.wait_for_timeout(300);await said();await mv(24,33);await g.wait_for_timeout(1500);t=await said();print(t);assert len(t)==2 and all(x[:4] in('シタテ、','ウワテ、') for x in t)
  # 秒読み（1手10秒）：最後の5秒を数え、時間切れを読む
  await setv(('rd',0),('cd',1));await g.tap('#vx');await start(tm='3');await said();await g.wait_for_timeout(4000);assert not await said();await g.wait_for_timeout(5700);t=await said();print(t);assert t==['ゴオ','ヨン','サン','ニイ','イチ'],t

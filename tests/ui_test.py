@@ -387,6 +387,8 @@ async def main():
   await g.tap('#t9');assert not await g.is_visible('#tsm') and (await S())['mv']==live['mv'];await fixed('詰将棋のあと')
   await g.tap('#rk');assert '詰将棋の早解き（最高 7問）' in await g.inner_text('#sta');await g.tap('#tsb');assert await g.is_visible('#tsi');await g.tap('#t9')
   await g.evaluate("localStorage.setItem('shogi-tsume','{oops')");await topen();await g.tap('#t9');print('詰将棋の早解き OK')
+  # ---- ヒントモードで指した手への感想
+  await __import__('ui_kansou').run(b)
   # ---- 手筋の知らせと図鑑
   await __import__('ui_tesuji').run(b)
   # ---- 間違えた手の復習

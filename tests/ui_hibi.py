@@ -1,4 +1,5 @@
 # 今日の3つ・連続の日数・こよみの画面の確認。ui_test.py から呼ばれる。単独でも動く: python3 tests/ui_hibi.py
+import ui_menu
 import asyncio
 SIZES=((360,640),(412,800),(360,700))
 FIX="(()=>{scrollTo(0,500);return scrollY===0&&document.documentElement.scrollHeight<=innerHeight&&document.querySelector('.row').getBoundingClientRect().bottom<=innerHeight&&document.documentElement.scrollWidth<=innerWidth})()"

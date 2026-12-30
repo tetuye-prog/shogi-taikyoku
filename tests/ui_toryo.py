@@ -1,4 +1,5 @@
 # 投了の流れ（確認→知らせ→結果→もう一局）の確認。ui_test.py から呼ばれる。単独でも動く: python3 tests/ui_toryo.py
+import ui_menu
 import asyncio
 SIZES=((360,640),(412,800),(360,700))
 async def run(b):

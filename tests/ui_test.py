@@ -1,5 +1,6 @@
 # 画面の通し確認（要: playwright と chromium）: python3 tests/ui_test.py
 # 旧保存の読み込み、戦型の抽選、終盤モード、KIF、画面の固定を確かめる
+import ui_menu
 import asyncio,http.server,threading,functools
 from playwright.async_api import async_playwright as P
 h=functools.partial(http.server.SimpleHTTPRequestHandler,directory=__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'../docs'));h.log_message=lambda*a:0
@@ -256,7 +257,7 @@ async def main():
    for w,h in((360,640),(360,740),(412,800),(360,700)):
     await g.set_viewport_size({'width':w,'height':h});await g.wait_for_timeout(100)
     if h==640:await g.screenshot(path=f'/tmp/h_{tag}640.png')
-    q=await g.evaluate("(()=>{const a=document.getElementById('info').getBoundingClientRect(),l=document.getElementById('hw').getBoundingClientRect();return[l.bottom<=a.bottom+.5,document.getElementById('bd').getBoundingClientRect().width,[...document.querySelectorAll('#hp button,header button')].every(e=>e.scrollWidth<=e.clientWidth)]})()")
+    q=await g.evaluate("(()=>{const a=document.getElementById('info').getBoundingClientRect(),l=document.getElementById('hw').getBoundingClientRect();return[l.bottom<=a.bottom+.5,document.getElementById('bd').getBoundingClientRect().width,[...document.querySelectorAll('#hp button,.row button')].every(e=>e.scrollWidth<=e.clientWidth)]})()")
     print('ヒントモード',tag,w,h,await g.evaluate(FIX),q);assert await g.evaluate(FIX) and q[0] and q[2]
   await start('0','0');await g.tap('#hmb');assert '段級位には入りません' in await msg();print(await coached('a'));assert '②' in await g.inner_text('#hp') and (await S())['ast']==1;await hfit('a')
   await g.tap('#hp [data-c="1"]');await g.wait_for_timeout(5000);print(await coached('b'));await g.tap('#hint');t=await g.inner_text('#tip');print(t);assert '②' in t and '①' in t;await g.screenshot(path='/tmp/h_tip.png');await g.tap('#tipx')

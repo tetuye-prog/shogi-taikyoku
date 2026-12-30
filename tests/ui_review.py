@@ -1,4 +1,5 @@
 # 「間違えた手の復習」の画面の確認。ui_test.py から呼ばれる。これだけを動かすなら python3 tests/ui_review.py
+import ui_menu
 import asyncio,json
 # コンピューター同士で作った対局。87手目（あなたの番）に7手の詰みがあるのに、別の手を指している
 MV=[23376,6693,25947,9498,29030,11576,29543,12090,23367,8994,22862,12604,18267,13375,24661,7463,21834,16202,27466,10033,84532,8740,13386,14917,20549,51536,23377,13632,17722,12605,51519,7733,19014,7208,17968,13642,12348,6694,15430,6951,17994,9274,81716,10292,18996,86107,20827,10549,52520,10033,52050,51527,21053,14909,52307,52048,26472,15679,23375,12581,13375,13631,53051,53040,15167,86117,52821,9777,85809,12337,16187,52784,80688,9520,52808,53052,87345,12337,53019,52774,18492,6436,72486,12582,53031,9777,51497,12604,75558,52785,52808]
@@ -42,14 +43,14 @@ async def run(g):
  if await g.evaluate("document.getElementById('hmb').getAttribute('aria-pressed')")=='false':await g.tap('#hmb') # ヒントモードが入でも、問題の答えは出ない
  await g.evaluate("k=>localStorage.setItem('shogi-fuku',JSON.stringify([k]))",k)
  await g.tap('#new');await g.select_option('#md','3');assert '今日の分は1問' in await g.inner_text('#m2') and not await g.is_visible('#lv');await g.tap('#ok');await g.tap('#u1');await g.wait_for_timeout(300)
- assert '詰みを逃しました' in await msg() and not await g.is_visible('#hp') and not await g.is_visible('.row') and not await g.is_visible('header') and not await g.is_visible('#paus');await qfit('mate')
+ assert '詰みを逃しました' in await msg() and not await g.is_visible('#hp') and not await g.is_visible('.row') and not await g.is_visible('#menu') and not await g.is_visible('#paus');await qfit('mate')
  await g.wait_for_timeout(1500);assert not await g.is_visible('#hp') and await g.locator('#bd g[pointer-events=none]').count()==0
  await mv(k['x']);await g.wait_for_function("/もう一度|早く|損です/.test(document.getElementById('msg').textContent)",timeout=40000);print(await msg());assert '実戦と同じ手' in await msg();await qfit('wrong');p=(await F())[0];assert p['t']==1 and p['o']==0 and p['l']==0
  await mv(k['m']);await done();assert '正解です' in await msg(),await msg();assert (await F())[0]['t']==1;await qfit('ok');await why();q=await S();assert q['mv']==live['mv'] and q['tm']==1 and not q['over']
  await g.tap('#qr [data-q="next"]');t=await fuk();assert '1問のうち0問' in t and '間違えた1問をもう一度' in t and '次は' in t and not bad(t);await dfit('res')
  # 間違えた分をもう一度。1回で正解しても、同じ日には進まない
  nx=(await F())[0]['nx'];await g.tap('#u3');await g.wait_for_timeout(200);await mv(k['m']);await done();p=(await F())[0];assert p['l']==0 and p['nx']==nx and p['o']==1;await g.tap('#qr [data-q="end"]');assert '1問のうち1問' in await fuk();await g.tap('#u0')
- assert (await S())['mv']==live['mv'] and await g.is_visible('#paus') and await g.is_visible('header') and await g.is_visible('.row');await g.tap('#go');await g.wait_for_timeout(1500);assert await g.is_visible('#hp') and await g.locator('#list button').count()==2;await g.tap('#hmb')
+ assert (await S())['mv']==live['mv'] and await g.is_visible('#paus') and await g.is_visible('#menu');await g.tap('#go');await g.wait_for_timeout(1500);assert await g.is_visible('#hp') and await g.locator('#list button').count()==2;await g.tap('#hmb')
  # ---- 形勢を損ねた局面：最善手でなくても、同じくらい良い手なら正解。後手・駒落ちでも同じ。あとで解く・答えを見る・消す
  today=await g.evaluate("(()=>{const d=new Date();return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(v=>String(v).padStart(2,0)).join('-')})()")
  I=lambda v:(int(v[1])-1)*9+9-int(v[0]);Q=lambda c:(c//9+2)*11+c%9+1;M=lambda a,b:Q(I(a))<<8|Q(I(b))

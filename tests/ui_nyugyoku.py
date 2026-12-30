@@ -1,4 +1,5 @@
 # 入玉宣言の画面の確認。ui_test.py から呼ばれる。単独でも動く: python3 tests/ui_nyugyoku.py
+import ui_menu
 import asyncio,json,os
 D=os.path.dirname(os.path.abspath(__file__))
 FIX="(()=>{scrollTo(0,500);const r=[...document.querySelectorAll('.row button')].filter(e=>e.offsetWidth);return scrollY===0&&document.documentElement.scrollHeight<=innerHeight&&r.every(e=>{const q=e.getBoundingClientRect();return q.bottom<=innerHeight&&q.right<=innerWidth&&e.scrollWidth<=e.clientWidth&&q.height<50})&&document.documentElement.scrollWidth<=innerWidth&&document.getElementById('msg').scrollHeight<=document.getElementById('msg').clientHeight+1})()"

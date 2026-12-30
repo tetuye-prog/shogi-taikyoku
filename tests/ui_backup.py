@@ -1,4 +1,5 @@
 # 段級位の推移と、記録の書き出し・読み込みの画面の確認。ui_test.py から呼ばれる。単独でも動く: python3 tests/ui_backup.py
+import ui_menu
 import asyncio,json
 SIZES=((360,640),(412,800),(360,700));U='http://127.0.0.1:8123/'
 async def run(b):

@@ -1,5 +1,6 @@
 # 「読み上げと秒読み」の画面の確認。ui_test.py から呼ばれる。これだけを動かすなら python3 tests/ui_voice.py
 # 確認用の環境には声が入っていないので、読ませた文を記録する偽の声に置きかえる（実際の音は確かめられない）
+import ui_menu
 import asyncio,json
 URL='http://127.0.0.1:8123/'
 FAKE="""(()=>{const V=%s;self.SAID=[];self.CUT=0;self.BEEP=0;

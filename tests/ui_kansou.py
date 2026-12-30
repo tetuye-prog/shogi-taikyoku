@@ -1,4 +1,5 @@
 # ヒントモードで指した手への感想の画面の確認。ui_test.py から呼ばれる。単独でも動く: python3 tests/ui_kansou.py
+import ui_menu
 import asyncio
 SIZES=((360,640),(360,740),(412,800),(360,700))
 FIX="(()=>{scrollTo(0,500);return scrollY===0&&document.documentElement.scrollHeight<=innerHeight&&document.querySelector('.row').getBoundingClientRect().bottom<=innerHeight&&document.documentElement.scrollWidth<=innerWidth})()"

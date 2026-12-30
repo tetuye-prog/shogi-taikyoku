@@ -204,9 +204,10 @@ if('serviceWorker'in navigator&&'caches'in self){const CN='bunko-1',F=[...new Se
  const get=async l=>{if(run)return;run=1;let ok=1;const c=await caches.open(CN);let n=l.length;try{for(const f of l){e.textContent=`保存しています… のこり${n}`;await c.add(new Request(f,{cache:'no-cache'}));n--}}catch(x){ok=0;say('途中で止まりました。つながる所で、もう一度押すと続きから保存します')}run=0;tell((await left()).length);return ok};
  e.onclick=async()=>{navigator.storage?.persist?.();get(await left())};
  // 今月の書き下ろし（w/）は同じファイルに書き足されるので、毎回とり直す
- // 科学の教科書（m/）を書き直すと man.js の文字数が変わる。前に保存したときと違う本だけ、とり直す
+ // 科学の教科書（m/）を書き直すと下の印（中身から計算）が変わる。前に保存したときと違う本だけ、とり直す
+ const MH={"202612251": "10bb40cc", "202612261": "bd079711", "202612271": "7d4575f2", "202612281": "e557a09d", "202612291": "0c37f07c", "202612301": "05e0f4a6", "202612311": "225be092"};
  let R={};try{R=JSON.parse(localStorage.getItem('bunko-mrev')||'{}')}catch(x){}
- navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{const l=await left();e.hidden=false;tell(l.length);const w=F.find(f=>f[0]==='w'),s=l.filter(f=>f[0]!=='b');if(w&&!s.includes(w))s.push(w);const m=self.MN.filter(a=>R[a[0]]!==a[3]);for(const a of m){const q=`m/${a[0]}.json`;if(!s.includes(q))s.push(q)}if(navigator.onLine&&await get(l.length&&l.some(f=>f[0]==='b')&&l.filter(f=>f[0]==='b').length<45?[...new Set([...l,...s])]:s)){for(const a of m)R[a[0]]=a[3];try{localStorage.setItem('bunko-mrev',JSON.stringify(R))}catch(x){}}}).catch(()=>{})}
+ navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{const l=await left();e.hidden=false;tell(l.length);const w=F.find(f=>f[0]==='w'),s=l.filter(f=>f[0]!=='b');if(w&&!s.includes(w))s.push(w);const m=self.MN.filter(a=>R[a[0]]!==MH[a[0]]);for(const a of m){const q=`m/${a[0]}.json`;if(!s.includes(q))s.push(q)}if(navigator.onLine&&await get(l.length&&l.some(f=>f[0]==='b')&&l.filter(f=>f[0]==='b').length<45?[...new Set([...l,...s])]:s)){for(const a of m)R[a[0]]=MH[a[0]];try{localStorage.setItem('bunko-mrev',JSON.stringify(R))}catch(x){}}}).catch(()=>{})}
 draw();const m0=/^#b(\d+)$/.exec(location.hash);if(m0)open(m0[1]);
 self.HON={B,get st(){return{sc:SC(),top:vw.scrollTop,si,pg,np,pw,lh,n:S.length,w:$('tx').offsetWidth,h:$('tx').offsetHeight}},nx,here,show,zoom,D,Y,chop,vis};
 }

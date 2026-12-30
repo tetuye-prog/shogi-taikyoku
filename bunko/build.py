@@ -1,6 +1,6 @@
 # 縁がわ文庫のアプリ版（docs/bunko/）を、ゲーム棚の g/hondana から作り直す。使い方：python3 bunko/build.py <g/hondana のフォルダ>
 # 入力に要るもの：index.html index.js new.js man.js w/ m/（b/ は変わらないので要らない）。終わったら python3 bunko/test.py で確かめる
-import sys,os,shutil,json
+import sys,os,shutil,json,hashlib
 A=sys.argv[1].rstrip('/')+'/';O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../docs/bunko/')
 s=open(A+'index.html',encoding='utf8').read()
 def r(a,b):
@@ -18,10 +18,12 @@ if('serviceWorker'in navigator&&'caches'in self){const CN='bunko-1',F=[...new Se
  const get=async l=>{if(run)return;run=1;let ok=1;const c=await caches.open(CN);let n=l.length;try{for(const f of l){e.textContent=`保存しています… のこり${n}`;await c.add(new Request(f,{cache:'no-cache'}));n--}}catch(x){ok=0;say('途中で止まりました。つながる所で、もう一度押すと続きから保存します')}run=0;tell((await left()).length);return ok};
  e.onclick=async()=>{navigator.storage?.persist?.();get(await left())};
  // 今月の書き下ろし（w/）は同じファイルに書き足されるので、毎回とり直す
- // 科学の教科書（m/）を書き直すと man.js の文字数が変わる。前に保存したときと違う本だけ、とり直す
+ // 科学の教科書（m/）を書き直すと下の印（中身から計算）が変わる。前に保存したときと違う本だけ、とり直す
+ const MH=%MH%;
  let R={};try{R=JSON.parse(localStorage.getItem('bunko-mrev')||'{}')}catch(x){}
- navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{const l=await left();e.hidden=false;tell(l.length);const w=F.find(f=>f[0]==='w'),s=l.filter(f=>f[0]!=='b');if(w&&!s.includes(w))s.push(w);const m=self.MN.filter(a=>R[a[0]]!==a[3]);for(const a of m){const q=`m/${a[0]}.json`;if(!s.includes(q))s.push(q)}if(navigator.onLine&&await get(l.length&&l.some(f=>f[0]==='b')&&l.filter(f=>f[0]==='b').length<45?[...new Set([...l,...s])]:s)){for(const a of m)R[a[0]]=a[3];try{localStorage.setItem('bunko-mrev',JSON.stringify(R))}catch(x){}}}).catch(()=>{})}
+ navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{const l=await left();e.hidden=false;tell(l.length);const w=F.find(f=>f[0]==='w'),s=l.filter(f=>f[0]!=='b');if(w&&!s.includes(w))s.push(w);const m=self.MN.filter(a=>R[a[0]]!==MH[a[0]]);for(const a of m){const q=`m/${a[0]}.json`;if(!s.includes(q))s.push(q)}if(navigator.onLine&&await get(l.length&&l.some(f=>f[0]==='b')&&l.filter(f=>f[0]==='b').length<45?[...new Set([...l,...s])]:s)){for(const a of m)R[a[0]]=MH[a[0]];try{localStorage.setItem('bunko-mrev',JSON.stringify(R))}catch(x){}}}).catch(()=>{})}
 draw();const m0=""")
+r('%MH%',json.dumps({f[:-5]:hashlib.md5(open(A+'m/'+f,'rb').read()).hexdigest()[:8] for f in sorted(os.listdir(A+'m'))}))
 open(O+'index.html','w',encoding='utf8').write(s)
 for f in('index.js','new.js','man.js'):shutil.copy(A+f,O+f)
 for d in('w','m'):

@@ -251,12 +251,12 @@ async def main():
   # ---- ヒントモード：自分の番のたびに、候補・理由・進行がいつも出る
   async def coached(tag,wait=9000):
    await g.wait_for_function("document.querySelector('#hw')&&!/調べて/.test(document.querySelector('#hw').textContent)",timeout=wait)
-   t=await g.inner_text('#hp');assert '①' in t and 'undefined' not in t and 'NaN' not in t,t;await g.screenshot(path=f'/tmp/h_{tag}.png');return t
+   t=await g.inner_text('#hp');assert '①' in t and 'このあと：' not in t and 'undefined' not in t and 'NaN' not in t,t;await g.screenshot(path=f'/tmp/h_{tag}.png');return t
   async def hfit(tag):
    for w,h in((360,640),(360,740),(412,800),(360,700)):
     await g.set_viewport_size({'width':w,'height':h});await g.wait_for_timeout(100)
     if h==640:await g.screenshot(path=f'/tmp/h_{tag}640.png')
-    q=await g.evaluate("(()=>{const a=document.getElementById('info').getBoundingClientRect(),l=document.getElementById('hl').getBoundingClientRect();return[l.bottom<=a.bottom+.5,document.getElementById('bd').getBoundingClientRect().width,[...document.querySelectorAll('#hp button,header button')].every(e=>e.scrollWidth<=e.clientWidth)]})()")
+    q=await g.evaluate("(()=>{const a=document.getElementById('info').getBoundingClientRect(),l=document.getElementById('hw').getBoundingClientRect();return[l.bottom<=a.bottom+.5,document.getElementById('bd').getBoundingClientRect().width,[...document.querySelectorAll('#hp button,header button')].every(e=>e.scrollWidth<=e.clientWidth)]})()")
     print('ヒントモード',tag,w,h,await g.evaluate(FIX),q);assert await g.evaluate(FIX) and q[0] and q[2]
   await start('0','0');await g.tap('#hmb');assert '段級位には入りません' in await msg();print(await coached('a'));assert '②' in await g.inner_text('#hp') and (await S())['ast']==1;await hfit('a')
   await g.tap('#hp [data-c="1"]');await g.wait_for_timeout(5000);print(await coached('b'));await g.tap('#hint');t=await g.inner_text('#tip');print(t);assert '②' in t and '①' in t;await g.screenshot(path='/tmp/h_tip.png');await g.tap('#tipx')
@@ -272,7 +272,7 @@ async def main():
   # 持ち時間つき：一時停止しても出たまま
   await start('3','0');await coached('clk');await hfit('clk');await g.tap('#h0 .clk');assert await g.is_visible('#hp') and '①' in await g.inner_text('#hp');await g.screenshot(path='/tmp/h_pause.png');await g.tap('#go');await coached('clk2')
   # 終盤の寄せ合い：詰みの手順が出る
-  await g.tap('#new');await g.select_option('#md','1');await g.select_option('#ln','5');await g.tap('#ok');t=await coached('end',20000);print(t);assert '勝ち' in t and '詰みまで' in t;await hfit('end')
+  await g.tap('#new');await g.select_option('#md','1');await g.select_option('#ln','5');await g.tap('#ok');t=await coached('end',20000);print(t);assert '勝ち' in t and '詰みます' in t;await hfit('end')
   # 後手番
   await g.tap('#new');await g.select_option('#md','0');await g.select_option('#sd','1');await g.tap('#ok');await g.wait_for_timeout(1500);await coached('gote')
   await g.tap('#hmb');assert not await g.is_visible('#hp') and await g.inner_text('#hint')=='ヒント';await g.wait_for_timeout(300);assert await g.evaluate(FIX);print('ヒントモード OK')

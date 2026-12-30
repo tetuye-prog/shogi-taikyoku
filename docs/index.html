@@ -35,7 +35,7 @@ header{display:flex;align-items:center;gap:8px;padding:2px 4px 8px}h1{font-size:
 #pro.on{display:grid}#pro button{background:var(--wood);color:#2a1206;width:104px;height:140px;font-weight:700;padding:4px}#pro svg{width:88px;height:92px;display:block;margin:auto}
 /* ヒントモード。候補2つと、理由・その後の進行をいつも出す */
 #hp{cursor:pointer}#hp[hidden]{display:none}#hp .cs{display:grid;grid-template-columns:1fr 1fr;gap:6px}#hp button{min-height:40px;padding:2px 6px;font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden}#hp button small{font-size:12px;margin-left:4px;color:var(--dim)}#hp button.on{background:#1f7a8c;border-color:#7fd0df;font-weight:700}#hp button.on small{color:#fff}
-#hp p{margin:4px 2px 0;font-size:14px;line-height:20px;overflow:hidden}#hw{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}#hp #hl{margin-top:0;white-space:nowrap;text-overflow:ellipsis;color:#ffb9a3}.hm #info{min-height:170px}
+#hp p{margin:4px 2px 0;font-size:14px;line-height:20px;overflow:hidden}#hw{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}.hm #info{min-height:170px}
 /* 囲い・戦法の完成の知らせ。盤の操作はじゃましない */
 #shp{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);pointer-events:none;text-align:center;padding:8px 8px 12px;background:linear-gradient(90deg,#2c0c0a00,#2c0c0aeb 14% 86%,#2c0c0a00);animation:band .22s ease-out}#shp[hidden]{display:none}#shp.me{background:linear-gradient(90deg,#8f170a00,#8f170af0 14% 86%,#8f170a00)}
 #shp small{display:block;font-size:14px;font-weight:700;color:#ffe9b0}#shp b{display:block;font:400 clamp(28px,9.5vw,44px)/1.25 var(--koma);color:#fff;white-space:nowrap}@keyframes band{from{opacity:0;transform:translateY(-50%) scaleY(.2)}}
@@ -446,7 +446,7 @@ const how=s=>s>29000?'勝ち':s<-29000?'負け筋':Math.abs(s)<200?'互角':Math
 const csel=h=>{if(h!==LH||h.tap)return h.c[h.sel]?h.sel:0;return Math.max(0,h.c.findIndex(c=>c.m===h.m))};
 const did=h=>{const i=h.c.findIndex(c=>c.m===h.m);return i<0?`${h.nm}と指しました。おすすめの①は${h.c[0].nm}でした。`:`${h.nm}は${'①②'[i]}のおすすめどおりです。`};
 function panel(){hkv();const e=$('hp'),on=SET.hm&&!S.qz&&!S.over&&cur===S.mv.length,h=cand();e.hidden=!on||!h&&!HM;if(e.hidden)return;if(!h){e.innerHTML='<p>おすすめの手を探しています…</p>';return}const v=csel(h),q=h.c[v],past=h===LH;
- e.innerHTML=`<div class="cs">${h.c.map((c,i)=>`<button data-c="${i}" class="${i===v?'on':''}" aria-pressed="${i===v}">${'①②'[i]} ${c.nm}<small>${how(c.s)}</small></button>`).join('')}</div><p id="hw">${past?did(h):''}${q.why?q.why.join(''):past&&HM?'':'理由を調べています…'}</p><p id="hl">${q.line.length>1?`${q.end?'詰みまで':past?'読み筋':'このあと'}：${q.line.slice(1).join(' ')}`:''}</p>`}
+ e.innerHTML=`<div class="cs">${h.c.map((c,i)=>`<button data-c="${i}" class="${i===v?'on':''}" aria-pressed="${i===v}">${'①②'[i]} ${c.nm}<small>${how(c.s)}</small></button>`).join('')}</div><p id="hw">${past?did(h):''}${q.why?q.why.join(''):past&&HM?'':'理由を調べています…'}</p>`}
 function detail(){const h=cand();if(!h)return;const v=csel(h),q=h.c[v],past=h===LH,y=$('tip').hidden?0:$('tip').scrollTop;tip(`${'①②'[v]} ${q.nm}（${how(q.s)}）`,(past?did(h):'')+(q.why?q.why.join(''):past&&HM?'':'理由を調べています…'),`${q.flow||''}${past?'　これは、いま指した手のときのヒントです。':'　盤の青い矢印がおすすめの手、赤い点線は相手の次の予想です。'}`);$('tip').scrollTop=y}
 $('hp').onclick=e=>{tipk=0;const b=e.target.closest('button'),h=cand();if(!h)return;if(b&&+b.dataset.c!==csel(h)){h.sel=+b.dataset.c;h.tap=1;draw()}else detail()};
 // 盤の矢印。選んでいる候補は濃く、もう一方は薄く。打つ手は半透明の駒で示す

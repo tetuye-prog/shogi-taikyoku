@@ -28,4 +28,4 @@ function say(t,sp=1,cut=false){if(!t||!voice())return false;try{if(cut||keep.len
 // スマホでは、最初の1回は画面を押したときに声を出さないと、その後も出ない。音なしで1回だけ鳴らしておく
 function unlock(){if(ready||!voice())return;ready=true;try{if(keep.length)return;const u=new SpeechSynthesisUtterance(' ');u.volume=0;S().speak(u)}catch{}}
 try{S()?.getVoices()}catch{}
-return{yomi,which,count,voice,say,stop,unlock}})();
+return{yomi,which,count,voice,say,stop,unlock,busy:()=>keep.length>0}})();

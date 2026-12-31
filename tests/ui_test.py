@@ -404,6 +404,8 @@ async def main():
   await __import__('ui_nyugyoku').run(b)
   # ---- 今日の3つ
   await __import__('ui_hibi').run(b)
+  # ---- 棋譜の読み込みと自動再生
+  await __import__('ui_kifu').run(b)
   # ---- 段級位の推移と、記録の書き出し・読み込み
   await __import__('ui_backup').run(b)
   await start('0')

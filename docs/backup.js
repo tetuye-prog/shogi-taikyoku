@@ -4,7 +4,7 @@
 const KEYS=['shogi-log','shogi-games','shogi-fuku','shogi-zukan','shogi-hibi','shogi-tsume','shogi-set','shogi-bag','shogi-v1'],[LOG,GMS,FUK,ZUK,HIB,TSU,SETK,BAG,NOW]=KEYS,APP='shogi-taikyoku',MAE='shogi-mae',KAKI='shogi-kaki',KEEP=30;
 const D=/^\d{4}-\d\d-\d\d$/,obj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b,date=d=>typeof d==='string'&&D.test(d)?d:'';
 const raw=k=>{try{return localStorage.getItem(k)}catch{return null}},get=k=>{try{return JSON.parse(raw(k))}catch{return null}};
-const SETS={snd:1,fx:1,shp:1,hm:1,rd:2,cd:1,vs:2},len=d=>Math.round(Date.parse(d+'T00:00:00Z')/864e5);
+const SETS={snd:1,fx:1,shp:1,hm:1,rd:2,cd:1,vs:2,ap:2},len=d=>Math.round(Date.parse(d+'T00:00:00Z')/864e5);
 const tsu=o=>{o=obj(o)?o:{};const n=v=>int(v,0,1e6)?v:0;return{n:n(o.n),best:n(o.best),d:date(o.d),last:Array.isArray(o.last)?o.last.filter(v=>int(v,0,1e6)).slice(-10):[]}};
 // 指しかけの対局。1つでもおかしければ使わない（null）
 function game(s,legal){

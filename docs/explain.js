@@ -36,7 +36,7 @@ self.EXPLAIN=x=>{const{p0,p1,m}=x,me=p0.s,op=1-me,A=[],to=x.to(m),d=x.drop(m),fr
   else if(T.length===1&&T[0]!==8&&held)A.push(`次に相手の${NM[T[0]]}を取る狙いがあります。`)}
  if(x.pro(m)&&!mate)A.push(`${P}が成って${NM[t1]}になり、${t0===7||t0===6?'働きが大きく強まります':'金と同じ動きで攻めに使えます'}。`);
  // 5 形を整える手
- if(!mate&&!x.check0&&A.length<2){const mob=(l,b,t)=>l.filter(r=>!r.drop&&(b[r.from]&15)===t).length,own0=x.moves(p0,me),rk=p0.b.indexOf(7|me<<4),ork=p0.b.findIndex(v=>(v&23)===(7|op<<4)&&(v&15)!==8);
+ if(!mate&&!x.check0&&A.length<3){const mob=(l,b,t)=>l.filter(r=>!r.drop&&(b[r.from]&15)===t).length,own0=x.moves(p0,me),rk=p0.b.indexOf(7|me<<4),ork=p0.b.findIndex(v=>(v&23)===(7|op<<4)&&(v&15)!==8);
   const open=[6,7].find(t=>t!==t0&&mob(mine,p1.b,t)-mob(own0,p0.b,t)>=2),dk=i=>cheb(i,mk);
   if(t0===8){const far=ork>=0&&Math.abs(to%9-ork%9)>Math.abs(fr%9-ork%9);A.push(far?'玉を相手の飛車から遠ざけて、戦いが始まる前に安全にしておく手です。':'玉の位置を整えて、攻められにくくする手です。')}
   else if(d){if(cheb(to,ok)<=2)A.push(`相手の玉の近くに${P}を打ち、寄せの足がかりにします。`);else if(dk(to)<=2)A.push(`自分の玉の近くに${P}を打ち、守りを補強します。`);else if(t0===1)A.push('歩を打って相手の駒の利きを止めたり、攻めの拠点を作ったりする手です。')}
@@ -48,7 +48,7 @@ self.EXPLAIN=x=>{const{p0,p1,m}=x,me=p0.s,op=1-me,A=[],to=x.to(m),d=x.drop(m),fr
    else if((t0===4||t0===5)&&row(fr)===8)A.push(`${P}を一段上げて、使いやすい位置に整えます。`)}
   if(!cap&&mine.some(r=>!r.drop&&r.from===to&&r.pro&&r.gain>=150)&&t1<8&&held)A.push(`次に${P}が成り込む狙いもあります。`)}
  if(!A.length)A.push('はっきりした狙いが一つある手ではありませんが、読み比べた中で、いちばん形勢を保てる手です。');
- const R=A.slice(0,3);
+ const R=A.slice(0,x.max||3);
  // 6 形勢とほかの手との比較
  if(!mate){const s=x.score,a=Math.abs(s);
   if(x.second&&!x.only){const q=s-x.second.score;if(x.second.score<-29000&&!lost)R.push('ほかの手では自分の玉が詰まされてしまうので、この一手です。');else if(q>=500)R.push('ほかの手だと形勢を大きく損ねるので、ここは大事な一手です。');else if(q<60)R.push(`${x.name(x.second.m,p0)}もほぼ同じくらい良い手です。`)}

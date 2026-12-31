@@ -252,7 +252,7 @@ async def main():
   # ---- ヒントモード：自分の番のたびに、候補・理由・進行がいつも出る
   async def coached(tag,wait=9000):
    await g.wait_for_function("document.querySelector('#hw')&&!/調べて/.test(document.querySelector('#hw').textContent)",timeout=wait)
-   t=await g.inner_text('#hp');assert '①' in t and 'このあと：' not in t and 'undefined' not in t and 'NaN' not in t,t;await g.screenshot(path=f'/tmp/h_{tag}.png');return t
+   t=await g.inner_text('#hp');assert '①' in t and 'このあと：' not in t and '玉のそばの金銀は' in t and 'undefined' not in t and 'NaN' not in t,t;await g.screenshot(path=f'/tmp/h_{tag}.png');return t
   async def hfit(tag):
    for w,h in((360,640),(360,740),(412,800),(360,700)):
     await g.set_viewport_size({'width':w,'height':h});await g.wait_for_timeout(100)

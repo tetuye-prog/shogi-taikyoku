@@ -15,7 +15,7 @@ async def run(b):
  async def fit(t):
   for w,h in SIZES:
    await g.set_viewport_size({'width':w,'height':h});await g.wait_for_timeout(80);await g.screenshot(path=f'/tmp/k_{t}{h}.png')
-   q=await g.evaluate("(()=>{const r=i=>document.getElementById(i).getBoundingClientRect(),a=r('info'),k=r('hk'),l=r('hw');return[l.height>0&&l.bottom<=a.bottom+.5,k.height>=20&&k.top>=a.top-.5&&k.bottom<=r('hp').top+.5]})()");assert await g.evaluate(FIX) and all(q),(t,w,h,q)
+   q=await g.evaluate("(()=>{const r=i=>document.getElementById(i).getBoundingClientRect(),a=r('info'),k=r('hk'),l=r('hw');return[l.height>0&&l.bottom<=a.bottom+.5,k.height>=20&&document.querySelector('#hk span').scrollHeight<=61&&(e=>e.scrollHeight<=e.clientHeight+1)(document.querySelector('#hk span'))&&document.getElementById('hw').scrollHeight<=101&&k.top>=a.top-.5&&k.bottom<=r('hp').top+.5]})()");assert await g.evaluate(FIX) and all(q),(t,w,h,q)
  # 指す前は出ない。指すとすぐ出て、相手が指し、次のヒントが出ても残る
  await put('');await g.wait_for_timeout(4500);assert not await g.is_visible('#hk');await go('7776');await g.wait_for_timeout(100);assert '７六歩' in await g.inner_text('#hk')
  await done();t=await g.inner_text('#hk');print(t);assert any(w in t for w in('最善','良い手','惜しい')),t

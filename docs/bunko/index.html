@@ -205,7 +205,7 @@ if('serviceWorker'in navigator&&'caches'in self){const CN='bunko-1',F=[...new Se
  e.onclick=async()=>{navigator.storage?.persist?.();get(await left())};
  // 今月の書き下ろし（w/）は同じファイルに書き足されるので、毎回とり直す
  // 科学の教科書（m/）を書き直すと下の印（中身から計算）が変わる。前に保存したときと違う本だけ、とり直す
- const MH={"202612251": "10bb40cc", "202612261": "bd079711", "202612271": "7d4575f2", "202612281": "e557a09d", "202612291": "0c37f07c", "202612301": "05e0f4a6", "202612311": "225be092", "202701011": "32e9e51c"};
+ const MH={"202612251": "c86586aa", "202612261": "225684c9", "202612271": "d42ef5ec", "202612281": "e8d91533", "202612291": "78ce1549", "202612301": "0bf49782", "202612311": "5d28c509", "202701011": "32e9e51c"};
  let R={};try{R=JSON.parse(localStorage.getItem('bunko-mrev')||'{}')}catch(x){}
  navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{const l=await left();e.hidden=false;tell(l.length);const w=F.find(f=>f[0]==='w'),s=l.filter(f=>f[0]!=='b');if(w&&!s.includes(w))s.push(w);const m=self.MN.filter(a=>R[a[0]]!==MH[a[0]]);for(const a of m){const q=`m/${a[0]}.json`;if(!s.includes(q))s.push(q)}if(navigator.onLine&&await get(l.length&&l.some(f=>f[0]==='b')&&l.filter(f=>f[0]==='b').length<45?[...new Set([...l,...s])]:s)){for(const a of m)R[a[0]]=MH[a[0]];try{localStorage.setItem('bunko-mrev',JSON.stringify(R))}catch(x){}}}).catch(()=>{})}
 draw();const m0=/^#b(\d+)$/.exec(location.hash);if(m0)open(m0[1]);

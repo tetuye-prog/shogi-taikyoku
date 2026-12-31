@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>ぷくり餅屋</title>
+<meta name="claude:search" content="ぷくり餅屋は、炭火の網で餅を焼き、ぷくりとふくらんだところを客に出す料理のゲーム。大きくふくらむほど値が上がり、待ちすぎるとはじける。正月の門前で十日の商い、日がわりの網、終わりのない商い。スマホの縦持ちに対応。An original real-time mochi grilling game: flip, puff and serve before it bursts.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Potta+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+:root{color-scheme:light;--su:#2a1a18;--sh:#c8321f;--ka:#fff8ea;--ki:#f6b93b;--mu:#e9d9bf;--t:"Potta One","Hiragino Maru Gothic ProN",cursive}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{margin:0;background:#2a1a18;color:var(--su);font:500 15px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid var(--sh);outline-offset:1px}
+#a{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#h{position:absolute;left:8px;right:8px;top:6px;height:46px;display:flex;gap:7px;align-items:stretch}#h>div{background:var(--ka);border-radius:10px;padding:4px 10px;font-weight:800;line-height:1.15;white-space:nowrap;display:grid;align-content:center}#h small{font-size:12px;display:block;color:#7a5c4b}#h b{font-size:17px;font-variant-numeric:tabular-nums}#mb{flex:1;position:relative;overflow:hidden}#mb i{position:absolute;left:0;bottom:0;height:7px;background:var(--sh);width:0}#mb.ok i{background:#2f8f5b}#pa{background:var(--sh);color:#fff;border-radius:10px;font-weight:800;min-width:54px}
+#u{position:absolute;display:flex;gap:6px;align-items:stretch}#u button{flex:1;background:var(--ka);border-radius:12px;font-weight:800;font-size:clamp(11px,3.2vw,12.5px);white-space:nowrap;line-height:1.15;padding:2px;display:grid;justify-items:center;align-content:center;box-shadow:0 3px 0 #0006}#u button canvas{width:46px;height:36px}#u button.on{background:var(--ki);box-shadow:0 0 0 3px #fff,0 3px 0 3px #0006}#u button.fa{flex:1.25;background:var(--sh);color:#fff}#u button:active{transform:translateY(2px)}
+#ms{position:absolute;left:8px;right:8px;text-align:center;pointer-events:none;z-index:2}#ms span{display:inline-block;background:#fff8eaf2;border-radius:14px;padding:3px 13px;font-weight:800;box-shadow:0 2px 0 #0005}#ms span:empty{display:none}
+#o{position:absolute;inset:0;z-index:5;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:12px;background:#2a1a18b8}#o[hidden]{display:none}#o.ti{background:none;justify-content:flex-end;padding-bottom:16px}
+.p{background:var(--ka);border-radius:16px;padding:16px;width:min(100%,430px)}.p h2{font:400 25px/1.3 var(--t);margin:0 0 6px;color:var(--sh)}.p h3{font-size:16.5px;margin:13px 0 4px}.p p{margin:7px 0}.p ul{margin:6px 0;padding-left:1.2em}.p li{margin:5px 0}
+.g{display:block;width:100%;min-height:54px;border-radius:14px;background:var(--sh);color:#fff;font-size:19px;font-weight:800;margin-top:11px;box-shadow:0 3px 0 #7d1c10}.n{display:block;width:100%;min-height:46px;border-radius:12px;background:var(--mu);font-weight:800;margin-top:8px;line-height:1.3;padding:4px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.c{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:#fff;border-radius:12px;padding:9px 11px;margin-top:8px;min-height:58px;line-height:1.4;box-shadow:inset 0 0 0 2px var(--mu)}.c>span{flex:1}.c b{font-size:17px}.c small{display:block;font-size:13.5px;color:#6b5145}.c em{font-style:normal;font-weight:800;color:var(--sh);white-space:nowrap}.c.on{box-shadow:inset 0 0 0 3px var(--sh)}.c canvas{width:52px;height:52px;flex:none}button.c:active{background:#fff1cf}
+.big{font-size:40px;line-height:1.1;letter-spacing:5px;color:#e79a12;text-align:center}.big s{color:#e3d4bb;text-decoration:none}.mo{font-size:27px;text-align:center;font-weight:800;line-height:1.3}table{width:100%;border-collapse:collapse}td{padding:5px 2px;border-bottom:1px solid var(--mu);font-size:14.5px}td:last-child{text-align:right;font-weight:800;white-space:nowrap}
+h1{position:absolute;left:0;right:0;top:9%;margin:0;text-align:center;font:400 clamp(46px,16vw,74px)/1.1 var(--t);color:var(--sh);text-shadow:0 0 0 #fff,3px 3px 0 #fff,-3px 3px 0 #fff,3px -3px 0 #fff,-3px -3px 0 #fff,0 7px 0 #2a1a1833;pointer-events:none;z-index:4}h1[hidden]{display:none}#a.of #h,#a.of #u,#a.of #ms{display:none}
+@media(orientation:landscape) and (max-height:560px){#o.ti{align-items:flex-end;justify-content:center}#o.ti .p{max-width:320px}h1{right:340px;font-size:44px}}
+</style></head><body>
+<div id="a"><canvas id="c" aria-label="餅を焼く網と、お客さん"></canvas>
+<div id="h"><div><small id="l1"></small><b id="ti"></b></div><div id="mb"><small id="gl"></small><b id="co"></b><i></i></div><button id="pa">休む</button></div><h1 id="tt">ぷくり餅屋</h1><div id="ms" role="status"><span></span></div>
+<div id="u"></div><div id="o" hidden></div></div>
+<script src="rule.js"></script>
+<script src="ui.js"></script>
+</body></html>

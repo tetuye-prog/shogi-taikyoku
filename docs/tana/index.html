@@ -21,14 +21,16 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;
 #p{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--su);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}#p[hidden],#s[hidden]{display:none}
 #b{flex:none;display:flex;align-items:center;gap:10px;height:44px;color:#fff;padding:0 6px}#b button{height:38px;padding:0 14px;border-radius:10px;background:var(--ki);color:var(--su);font-weight:700;white-space:nowrap}#b span{font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #f{flex:1;position:relative}#f iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:var(--su)}#f>p{position:absolute;inset:0;display:grid;place-content:center;margin:0;color:#fff}
-header button{min-height:44px;padding:0 14px;border-radius:22px;background:#fff;font-weight:700;font-size:15px}
+#hb{display:flex;gap:7px}#dk{display:grid;place-content:center;min-height:44px;padding:0 14px;border-radius:22px;background:#fff;color:var(--su);font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap}header button{white-space:nowrap;min-height:44px;padding:0 14px;border-radius:22px;background:#fff;font-weight:700;font-size:15px}
 .nw{position:absolute;inset:0;z-index:3;overflow-y:auto;display:grid;align-items:center;justify-items:center;padding:16px;background:#1f1b24cc}.nw>div{background:#fff;color:var(--su);border-radius:14px;padding:18px;width:min(100%,440px)}.nw h2{font:400 24px/1.25 var(--t);margin:0 0 6px}.nw h3{font-size:16px;margin:12px 0 2px}.nw h3 u{text-decoration:none;background:var(--ak);color:#fff;border-radius:10px;font-size:13px;padding:1px 8px;margin-right:7px}.nw ul{margin:0;padding-left:1.2em}.nw li{margin:3px 0}.nw p{margin:0;color:#6a5f55;font-size:14px}.nw button{display:block;width:100%;min-height:50px;margin-top:16px;border-radius:12px;background:var(--ki);font:400 18px var(--t)}
 #hm{display:block;width:100%;min-height:50px;border-radius:12px;background:var(--ak);color:#fff;font:700 17px/1.3 inherit;font-weight:700;margin:0 0 10px}#hm[hidden]{display:none}#of{margin:0 0 8px;font-size:14px;font-weight:700;line-height:1.5}#w{position:fixed}#w[hidden]{display:none}
 @media(max-height:480px){#b{height:34px}#b button{height:30px}}
 </style></head><body>
-<div id="s"><div><header><h1>ゲーム棚</h1><button id="nb">お知らせ</button></header><button id="hm" hidden>ホーム画面に追加する</button><p id="of" role="status"></p><nav id="k" aria-label="種類"></nav><main id="g"></main></div></div>
+<div id="s"><div><header><h1>ゲーム棚</h1><span id="hb"><a id="dk" href="../doki/">同期</a><button id="nb">お知らせ</button></span></header><button id="hm" hidden>ホーム画面に追加する</button><p id="of" role="status"></p><nav id="k" aria-label="種類"></nav><main id="g"></main></div></div>
 <div id="w" class="nw" role="dialog" aria-label="お知らせ" hidden></div>
 <div id="p" hidden><div id="b"><button id="x">← 棚へ</button><span id="h"></span></div><div id="f"></div></div>
+<script>self.DOKI_KEYS=["biidoro-v1", "bokka-v1", "fude-v1", "hoshiakari-v1", "houkimaru-v1", "kaeru-v1", "kamihi-v1", "kasha-v1", "kawasemi-v1", "kingyo-v1", "kirihara-v1", "koori-v1", "kuina-v1", "nibune-v1", "oke-v1", "sanga-v1", "sekai-v1", "sekitei-v1", "seven-bells-1", "shionari-1", "shiro-v1", "tanada-v1", "todai-v1", "tomoshi-v1", "tonbo-v1", "tsukuroi-v1", "yuki-v1"]</script>
+<script src="doki.js" data-app="tana"></script>
 <script src="games.js"></script>
 <script>
 {
@@ -43,9 +45,10 @@ const ups=g=>g.up||[],day=v=>`${Math.floor(v/100)%100}月${v%100}日`,TOP=Math.m
 function news(from,all){const vs=[...new Set(GAMES.flatMap(g=>[g.add||0,...ups(g).map(u=>u.v)]))].filter(v=>v>from).sort((a,b)=>b-a).slice(0,all?14:5);if(!vs.length)return;const h=vs.map(v=>`<p style="margin-top:14px">${day(v)}</p>`+GAMES.filter(g=>g.add===v).map(g=>`<h3><u>新作</u>${esc(g.t)}</h3><div>${esc(g.d)}</div>`).join('')+GAMES.flatMap(g=>ups(g).filter(u=>u.v===v).map(u=>`<h3><u>改善</u>${esc(g.t)}</h3>${ul(u.t)}`)).join('')).join('');
  $('w').innerHTML=`<div><h2>${all?'お知らせ':'新しくなりました'}</h2>${h}<button>閉じる</button></div>`;$('w').hidden=false;$('w').scrollTop=0;$('w').querySelector('button').onclick=()=>{$('w').hidden=true;sv.seen=TOP;keep()}}
 $('nb').onclick=()=>news(0,1);
-function start(id){const g=find(id),f=document.createElement('iframe');$('f').innerHTML='<p>準備しています…</p>';f.title=g.t;f.allow='autoplay; fullscreen';f.src=`g/${id}/index.html`;f.onload=()=>{$('f').querySelector(':scope>p')?.remove();try{f.contentWindow.focus()}catch{}};$('f').append(f)}
+function start(id){const n=++nth;$('f').innerHTML='<p>準備しています…</p>';(self.DOKI?DOKI.before():Promise.resolve()).then(()=>{if(n===nth&&now===id)start2(id)})}let nth=0;
+function start2(id){const g=find(id),f=document.createElement('iframe');$('f').innerHTML='<p>準備しています…</p>';f.title=g.t;f.allow='autoplay; fullscreen';f.src=`g/${id}/index.html`;f.onload=()=>{$('f').querySelector(':scope>p')?.remove();try{f.contentWindow.focus()}catch{}};$('f').append(f)}
 function open(id){const g=find(id);if(!g)return close();if(now===id)return;now=id;sv.last=[id,...sv.last.filter(x=>x!==id)].slice(0,20);keep();$('h').textContent=g.t;const u=fresh(g);if(u.length){$('f').innerHTML=`<div class="nw"><div><h2>改善しました</h2>${u.slice(0,5).map(x=>`<p style="margin-top:10px">${day(x.v)}</p>${ul(x.t)}`).join('')}<button>遊ぶ</button></div></div>`;$('f').querySelector('button').onclick=()=>{sv.g[id]=ups(g)[0].v;keep();start(id)}}else start(id);$('s').hidden=true;$('p').hidden=false}
-function close(){now=null;$('f').innerHTML='';$('p').hidden=true;$('s').hidden=false;draw()}
+function close(){nth++;if(now)self.DOKI?.after();now=null;$('f').innerHTML='';$('p').hidden=true;$('s').hidden=false;draw()}
 const go=id=>{if(location.hash.slice(1)===(id||''))route();else location.hash=id||''},route=()=>{const id=location.hash.slice(1);id?open(id):close()};
 $('g').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.id)};$('k').onclick=e=>{const b=e.target.closest('button');if(b){kind=b.dataset.k;draw()}};$('x').onclick=()=>go('');addEventListener('hashchange',route);
 addEventListener('message',e=>{if(e.source===$('f').querySelector('iframe')?.contentWindow&&typeof e.data?.open==='string'&&find(e.data.open))go(e.data.open)});

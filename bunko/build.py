@@ -8,7 +8,9 @@ def r(a,b):
 r('<link rel="stylesheet" href="https://fonts','<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#20336b"><meta name="robots" content="noindex"><link rel="icon" href="icon-192.png">\n<link rel="stylesheet" href="https://fonts')
 r('<h2 id="lt"></h2>','<button id="of" hidden></button><h2 id="lt"></h2>')
 r('<button id="ct" hidden>','<button id="hm" hidden>ホーム画面に追加する</button><button id="ct" hidden>')
-r('#mo{display:block','#hm{width:100%;min-height:50px;border-radius:10px;padding:8px 14px;margin:12px 0 0;background:#ffc93c;color:var(--ink);font-weight:700}#of{width:100%;min-height:50px;border-radius:10px;padding:8px 14px;margin:0 0 6px;background:var(--kon2);color:#fff;font-weight:700;text-align:left;line-height:1.5}#mo{display:block')
+r('<script src="index.js"></script>','<script src="doki.js" data-app="bunko"></script>\n<script src="index.js"></script>')
+r('<button id="of" hidden></button>','<button id="of" hidden></button><a id="dk" href="../doki/">端末の同期</a>')
+r('#mo{display:block','#hm{width:100%;min-height:50px;border-radius:10px;padding:8px 14px;margin:12px 0 0;background:#ffc93c;color:var(--ink);font-weight:700}#of{width:100%;min-height:50px;border-radius:10px;padding:8px 14px;margin:0 0 6px;background:var(--kon2);color:#fff;font-weight:700;text-align:left;line-height:1.5}#dk{display:inline-grid;align-content:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--kon2);color:#fff;font-weight:700;text-decoration:none}#mo{display:block')
 r("draw();const m0=","""// ホーム画面に追加：ブラウザが追加できると知らせてきたときだけボタンを出す（追加済みや、アプリの中の簡易表示では出ない）
 {let ev;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;$('hm').hidden=false});addEventListener('appinstalled',()=>$('hm').hidden=true);$('hm').onclick=async()=>{if(!ev)return;const e=ev;ev=null;$('hm').hidden=true;e.prompt();await e.userChoice}}
 // 圏外で読む：全部の本を端末に保存する。毎晩ふえる分は、つながっている時に開くと自動で足す
@@ -26,6 +28,7 @@ draw();const m0=""")
 r('%MH%',json.dumps({f[:-5]:hashlib.md5(open(A+'m/'+f,'rb').read()).hexdigest()[:8] for f in sorted(os.listdir(A+'m'))}))
 open(O+'index.html','w',encoding='utf8').write(s)
 for f in('index.js','new.js','man.js'):shutil.copy(A+f,O+f)
+shutil.copy(os.path.join(O,'../../doki/doki.js'),O+'doki.js') # 端末の同期
 for d in('w','m'):
     os.makedirs(O+d,exist_ok=True)
     for f in os.listdir(A+d):json.load(open(A+d+'/'+f,encoding='utf8'));shutil.copy(A+d+'/'+f,O+d+'/'+f)

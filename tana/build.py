@@ -3,6 +3,14 @@
 import sys,os,shutil,json,hashlib,re
 A=sys.argv[1].rstrip('/')+'/';H=os.path.dirname(os.path.abspath(__file__));O=os.path.join(H,'../docs/tana/')
 s=open(A+'index.html',encoding='utf8').read()
+# 端末の同期（doki/）：ゲームが使う保存の名前を集める。音の入切だけの保存は入れない
+def keys():
+    r=[]
+    for i in sorted(os.listdir(A+'g')):
+        if i=='hondana':continue
+        t=''.join(open(A+f'g/{i}/'+f,encoding='utf8').read() for f in sorted(os.listdir(A+'g/'+i)) if f.endswith(('.js','.html')) and f!='three.min.js');k=re.findall(r"\bKEY ?= ?'([A-Za-z][\w-]+)'",t)
+        assert k or i=='yoban',('保存の名前が見つからない。KEY=\'…\' の形で書くか、doki/doki.js の T に足す',i);r+=k
+    return sorted(set(r))
 def r(a,b):
     global s;assert s.count(a)==1,('差しこむ場所が見つからない。棚の作りが変わったので、この道具を直す',a,s.count(a));s=s.replace(a,b)
 r('<link rel="stylesheet" href="https://fonts','<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ffd12e"><meta name="robots" content="noindex"><link rel="icon" href="icon-192.png">\n<link rel="stylesheet" href="https://fonts')
@@ -31,6 +39,12 @@ async function fonts(m){const c=await caches.open('tanafont-1'),had=new Set((awa
  let n=w.length;await pool(w,6,async u=>{try{const r=await fetch(u);if(r.ok)await c.put(u,r);else bad++}catch{bad++}n--;if(n%10===0)say(`ゲームは保存できました。字の形を保存しています… のこり${n}`)});if(!bad)LS.set('tana-fonts',m.v)}
 if('serviceWorker'in navigator&&'caches'in self)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(save).catch(()=>say('この画面では保存できません。Chromeで開いてください'));else say('この画面では保存できません。Chromeで開いてください')}
 </script></body></html>''')
+r('<script src="games.js"></script>','<script>self.DOKI_KEYS='+json.dumps(keys())+'</script>\n<script src="doki.js" data-app="tana"></script>\n<script src="games.js"></script>')
+r('<button id="nb">お知らせ</button>','<span id="hb"><a id="dk" href="../doki/">同期</a><button id="nb">お知らせ</button></span>')
+r('header button{','#hb{display:flex;gap:7px}#dk{display:grid;place-content:center;min-height:44px;padding:0 14px;border-radius:22px;background:#fff;color:var(--su);font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap}header button{white-space:nowrap;')
+# ゲームを開く前に続きを受けとり、棚にもどったら送る
+r("function start(id){const g=find(id),","function start(id){const n=++nth;$('f').innerHTML='<p>準備しています…</p>';(self.DOKI?DOKI.before():Promise.resolve()).then(()=>{if(n===nth&&now===id)start2(id)})}let nth=0;\nfunction start2(id){const g=find(id),")
+r("function close(){now=null;","function close(){nth++;if(now)self.DOKI?.after();now=null;")
 if os.path.isdir(O):shutil.rmtree(O)
 os.makedirs(O);open(O+'index.html','w',encoding='utf8').write(s)
 g=open(A+'games.js',encoding='utf8').read()
@@ -43,7 +57,7 @@ for i in ids:
     if i in('hondana','shogi'):continue
     shutil.copytree(A+'g/'+i,O+'g/'+i)
 for f in('icon-192.png','icon-512.png','manifest.webmanifest'):shutil.copy(os.path.join(H,f),O+f)
-shutil.copy(os.path.join(H,'sw.js'),O+'sw.js')
+shutil.copy(os.path.join(H,'sw.js'),O+'sw.js');shutil.copy(os.path.join(H,'../doki/doki.js'),O+'doki.js')
 F={};X={};V=hashlib.sha256()
 for d,_,fs in sorted(os.walk(O)):
     for f in sorted(fs):

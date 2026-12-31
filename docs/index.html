@@ -179,9 +179,10 @@ main{height:100%;padding-block:8px max(8px,env(safe-area-inset-bottom));display:
 <dialog id="fuk" aria-label="間違えた手の復習"></dialog>
 <dialog id="win" aria-label="あなたの勝ち"><div id="ray"></div><div id="wf"></div><div id="wk" aria-hidden="true"></div><div id="wt">あなたの勝ち！</div><p id="ws"></p><p id="wn">画面を押すと進みます</p></dialog>
 <dialog id="nws" aria-label="更新のお知らせ"><h2>新しくなったところ</h2><div id="nwt"></div><button id="nx" class="go">閉じる</button></dialog>
-<dialog id="mnu" aria-label="メニュー"><div class="top"><h2>メニュー</h2><button id="mnx">閉じる</button></div><button id="new" class="go">新しい対局</button><button id="hmb" aria-pressed="false">ヒントモード：切</button><button id="open">棋譜・解析</button><button id="rk">成績と記録（<b id="rkn">10級</b>）</button><button id="snd" aria-pressed="true">駒音：入</button></dialog>
+<dialog id="mnu" aria-label="メニュー"><div class="top"><h2>メニュー</h2><button id="mnx">閉じる</button></div><button id="new" class="go">新しい対局</button><button id="hmb" aria-pressed="false">ヒントモード：切</button><button id="open">棋譜・解析</button><button id="rk">成績と記録（<b id="rkn">10級</b>）</button><button id="snd" aria-pressed="true">駒音：入</button><button id="dok">端末の同期</button></dialog>
 <dialog id="rsg" aria-label="投了の確認"><h2>投了しますか？</h2><p id="rst"></p><div class="two"><button id="rsn">対局を続ける</button><button id="rsy" class="go">投了する</button></div></dialog>
 <dialog id="fin" aria-label="対局の結果"><div id="fint"></div><div class="two"><button id="f1">盤を見る</button><button id="f2" class="go">もう一局</button></div><div class="two sub"><button id="f3">成績を見る</button><button id="f4">この対局を復習</button></div></dialog>
+<script src="doki.js" data-app="shogi"></script>
 <script src="engine.js"></script>
 <script src="strategies.js"></script>
 <script src="explain.js"></script>
@@ -787,6 +788,8 @@ function backup(t){bf=null;const s=KIROKU.sum(KIROKU.now()),l=KIROKU.last(),m=KI
 function compare(r){bf=r;const a=KIROKU.sum(KIROKU.now()),b=KIROKU.sum(r.data);
  $('bku').innerHTML=`<div class="top"><h2>読み込む前の確認</h2><button data-b="b">やめる</button></div><p>${r.d?jd(r.d)+'に書き出した記録です。':'書き出した日は分かりません。'}</p><table><tr><th></th><th>この端末</th><th>ファイル</th></tr>${BR.map(([n,f])=>`<tr><td>${n}</td><td>${f(a)}</td><td>${f(b)}</td></tr>`).join('')}</table><button class="wide go" data-b="m">この端末の記録と合わせる</button><p class="note">両方の対局・問題・図鑑・こよみが残ります。同じ対局は1つにまとめます。段級位と勝敗の数は、二重に数えないよう、指した対局が多い方を使います。</p><button class="wide" data-b="o">ファイルの記録に置きかえる</button><p class="note">書き出したときの状態に戻します。設定と指しかけの対局も入れかわります。機種変更のときに向いています。</p><p class="note">どちらも、30日以内なら読み込む前に戻せます。</p>`;$('bku').scrollTop=0}
 // 保存を書きかえたら、すぐ開き直す。いまの画面の内容で上書きしないよう、save() を止めてから
+// 端末の同期（doki/）：受けとった記録で読みなおす前に、いまの対局の保存を止める
+if(self.DOKI)DOKI.onreload=()=>{gone=true};$('dok').onclick=()=>{save();location.href='doki/'};
 function reopen(ok,t){if(!ok){backup('端末の空きが足りず、読み込めませんでした。記録は元のままです。');return}gone=true;halt();paused=true;try{sessionStorage.setItem('shogi-yomi',t)}catch{}location.reload()}
 $('bku').onclick=async e=>{const b=e.target.closest('button'),k=b&&b.dataset.b;if(!k)return;
  if(k==='x')$('bku').close();else if(k==='b')backup();else if(k==='f')$('bfi').click();

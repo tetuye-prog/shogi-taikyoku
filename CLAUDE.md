@@ -44,6 +44,13 @@
 - `docs/tana/` は将棋とは別の、圏外でも遊べるゲーム集（公開先は `/shogi-taikyoku/tana/`）。`tana/build.py` の生成物なので直接編集しない。作り直しと確認は `tana/build.py` と `tana/test.py`。一覧の `files.json` を見て、画面が変わった分だけを端末に保存する
 - 将棋の改良では触らない。`docs/tana/` と `tana/` だけを変えたときは、将棋の `CACHE`・`docs/news.js`・`CHANGELOG.md`・将棋の確認は不要。保存場所の名前は `tana` で始まる
 
+## 端末の同期（将棋・縁がわ文庫・ゲーム棚で共通）
+- 置き場所は持ち主のGoogleドライブのスプレッドシート1つ（持ち主の希望、2026-12-31。ミニPC案は取りやめ）。Google側のコードは `docs/doki/code.txt`（Apps Script。利用者が画面からコピーして貼る）。変えても、貼り直してもらうまで古いまま動くので、返事の形は古い分とも合うようにする
+- 画面側の元は `doki/doki.js`。`docs/doki.js`・`docs/bunko/doki.js`・`docs/tana/doki.js`・`docs/doki/doki.js` は写し（4つとも写し、`tana/build.py`・`bunko/build.py` も実行する）。設定の画面は `docs/doki/index.html`
+- 送るのは `doki.js` の `K` にある保存だけ。**将棋の保存の名前を増やしたら `K.shogi` にも足す**（`shogi-set` のような端末ごとの好みは入れない）。ゲームの分は `tana/build.py` が `KEY='…'` から集める。混ぜると壊れる長い物語は `NAME` に足すと、どちらを残すか人が選ぶ
+- 受けとった分は `doki-new` に置き、つぎに開いたとき、画面が動きだす前に入れる
+- かぎやつなぎ先のURLは、このリポジトリに書かない。確認は `python3 doki/test.py`（Google側は `doki/mock.mjs` の代役で動かす）
+
 ## エンジン
 - 反復深化のアルファベータ探索、静止探索、置換表、df-pnによる詰み探索。詰みを見つけたら `shortest` で最短手順を探す（`tests/hint_mate.mjs` で確認。詰みの検証はほかの重い処理と同時に動かさない）
 - 評価は「駒の損得」＋「両玉との距離で重み付けした利き」＋「戦型ごとの駒の配置点（序盤のみ。think の sty=5 が strategies.js の形、-1 が配置点なし）」

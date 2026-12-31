@@ -47,7 +47,7 @@ async def run(b):
  o['data']['shogi-games'].append({**o['data']['shogi-games'][0],'id':777,'mv':[5,6,7]});o['data']['shogi-games'][0]['sty']='<img src=x onerror=alert(1)>';o['data']['shogi-v1']['mv']=[1,2,3];o['data']['shogi-set']={'snd':0}
  mine=await J(h,'shogi-v1');await pick(h,json.dumps(o));await h.tap('[data-b="m"]');await reloaded(h,'合わせました');assert await h.evaluate('[RECORD.load().n,GAMES.load().length,FUKU.load().length]')==[60,2,1] and (await J(h,'shogi-v1'))['mv']==mine['mv'];await h.tap('[data-b="x"]')
  await h.tap('#rk');await h.tap('#gmb');assert not await h.locator('#gms img').count() and await h.locator('.gm').count()==2;await h.locator('.gm').first.tap();assert await h.is_visible('#rec');await h.tap('#close');await h.tap('#gx')
- assert await h.evaluate("(()=>{scrollTo(0,500);return scrollY===0&&document.documentElement.scrollHeight<=innerHeight&&document.querySelector('.row').getBoundingClientRect().bottom<=innerHeight})()")
+ assert await h.evaluate("(()=>{scrollTo(0,500);return scrollY===0&&document.documentElement.scrollHeight<=innerHeight&&['.row','#info'].every(q=>document.querySelector(q).getBoundingClientRect().bottom<=innerHeight)})()")
  # ---- ほかのアプリへ渡せる端末では、ボタンが出る。やめたときは書き出したことにしない
  g=await page(init="navigator.canShare=()=>true;navigator.share=async o=>{if(!window.OK)throw new DOMException('x','AbortError');window.F=await o.files[0].text()}");await open_(g);await g.tap('[data-b="s"]');await g.wait_for_timeout(100);assert 'まだ書き出していません' in await txt(g);await g.evaluate('window.OK=1');await g.tap('[data-b="s"]');await g.wait_for_timeout(200);assert '渡しました' in await txt(g) and json.loads(await g.evaluate('F'))['app']=='shogi-taikyoku';await fit(g)
  assert not er,er

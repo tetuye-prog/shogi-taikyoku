@@ -8,7 +8,7 @@ s=http.server.ThreadingHTTPServer(('127.0.0.1',8123),h);threading.Thread(target=
 
 import asyncio
 
-FIX="(()=>{scrollTo(0,500);return scrollY===0&&document.documentElement.scrollHeight<=innerHeight&&document.querySelector('.row').getBoundingClientRect().bottom<=innerHeight&&document.documentElement.scrollWidth<=innerWidth})()"
+FIX="(()=>{scrollTo(0,500);return scrollY===0&&document.documentElement.scrollHeight<=innerHeight&&['.row','#info'].every(q=>document.querySelector(q).getBoundingClientRect().bottom<=innerHeight)&&document.documentElement.scrollWidth<=innerWidth})()"
 async def main():
  async with P() as p:
   b=await p.chromium.launch();er=[]

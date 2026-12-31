@@ -1,7 +1,7 @@
 # 途中の局面から始める対局の画面の確認。ui_test.py から呼ばれる。単独でも動く: python3 tests/ui_openings.py
 import ui_menu
 import asyncio
-FIX="(()=>{scrollTo(0,500);return scrollY===0&&document.documentElement.scrollHeight<=innerHeight&&document.querySelector('.row').getBoundingClientRect().bottom<=innerHeight&&document.documentElement.scrollWidth<=innerWidth&&document.getElementById('msg').scrollHeight<=document.getElementById('msg').clientHeight+1})()"
+FIX="(()=>{scrollTo(0,500);return scrollY===0&&document.documentElement.scrollHeight<=innerHeight&&['.row','#info'].every(q=>document.querySelector(q).getBoundingClientRect().bottom<=innerHeight)&&document.documentElement.scrollWidth<=innerWidth&&document.getElementById('msg').scrollHeight<=document.getElementById('msg').clientHeight+1})()"
 SIZES=((360,640),(412,800),(360,700))
 async def run(b):
  c=await b.new_context(viewport={'width':360,'height':700},has_touch=True,is_mobile=True);g=await c.new_page();er=[];g.on('pageerror',lambda e:er.append(str(e)))

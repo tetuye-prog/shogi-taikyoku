@@ -2,7 +2,7 @@
 import ui_menu
 import asyncio
 SIZES=((360,640),(412,800),(360,700))
-FIX="(()=>{scrollTo(0,500);return scrollY===0&&document.documentElement.scrollHeight<=innerHeight&&document.querySelector('.row').getBoundingClientRect().bottom<=innerHeight&&document.documentElement.scrollWidth<=innerWidth})()"
+FIX="(()=>{scrollTo(0,500);return scrollY===0&&document.documentElement.scrollHeight<=innerHeight&&['.row','#info'].every(q=>document.querySelector(q).getBoundingClientRect().bottom<=innerHeight)&&document.documentElement.scrollWidth<=innerWidth})()"
 async def run(b):
  # 日付を決めて開く（日替わりの課題は7日で一巡する）
  async def page(day,store={}):

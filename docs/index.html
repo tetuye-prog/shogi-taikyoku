@@ -44,17 +44,17 @@ header{display:flex;align-items:center;gap:8px;padding:2px 4px 8px}h1{font-size:
 .dai .clk{width:74px;flex:none;text-align:left;font:700 13px/1.2 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;min-height:0;white-space:nowrap}.clk span{display:block;width:66px;margin-top:2px;border-radius:5px;font-size:18px;line-height:24px;text-align:center;font-variant-numeric:tabular-nums}
 .clk .run{background:#2a1206;color:#fff1d6}.clk .low{background:#b3200c;color:#fff}
 #paus{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:var(--deep);border-radius:4px;text-align:center;padding:16px}#paus[hidden]{display:none}#paus b{font:400 26px var(--koma)}#paus p{margin:0;font-size:14px;color:var(--dim)}#paus button{min-width:160px;min-height:52px}
-.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.row button{padding:0 4px}.row.five{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#ny.go{font-weight:700}#res.go,#menu{padding:0;font-size:15px;white-space:nowrap}.row.five #menu,.row.five #res.go{font-size:13px}
+.row{margin-bottom:8px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.row button{padding:0 4px}.row.five{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#ny.go{font-weight:700}#res.go,#menu{padding:0;font-size:15px;white-space:nowrap}.row.five #menu,.row.five #res.go{font-size:13px}
 </style>
 <main><section id="play">
 <header><h1>将棋対局</h1></header>
+<div class="row"><button id="undo">待った</button><button id="hint">ヒント</button><button id="ny" hidden>入玉</button><button id="res">投了</button><button id="menu" aria-haspopup="dialog">メニュー</button></div>
 <div id="qh"></div>
 <div class="dai" id="h1"></div>
 <div id="wrap"><svg id="bd" viewBox="0 0 960 1030" role="group" aria-label="将棋盤"></svg><div id="pro" role="dialog" aria-label="成りますか"></div><div id="shp" role="status" hidden></div><div id="paus" hidden><b>一時停止中</b><p>時計は止まっています。</p><button id="go" class="go">再開する</button></div></div>
 <div class="dai" id="h0"></div>
 <div id="info"><p id="msg" role="status">準備しています…</p><button id="hk" hidden aria-label="いま指した手の感想。押すと全文"></button><div id="hp" hidden></div></div>
 <div id="tip" role="region" aria-label="ヒントの理由" hidden><button id="tipx">閉じる</button><b id="tiph"></b><p id="tipt"></p><p id="tipl" class="note"></p></div>
-<div class="row"><button id="undo">待った</button><button id="hint">ヒント</button><button id="ny" hidden>入玉</button><button id="res">投了</button><button id="menu" aria-haspopup="dialog">メニュー</button></div>
 <div id="qr"></div>
 </section>
 <style>
@@ -129,10 +129,10 @@ label{display:block;margin:12px 0 4px;font-size:14px;color:var(--dim)}dialog sel
 @media(max-width:899px) and (min-height:520px){
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}body{position:fixed;inset:0}
 main{height:100%;padding-block:8px max(8px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
-#play{flex:none;width:min(100%,calc((100dvh - 252px)*.93));margin:0 auto}.qz #play{width:min(100%,calc((100dvh - 302px)*.93))}#bd,.dai{touch-action:none}
+#play{flex:none;width:min(100%,calc((100dvh - 260px)*.93));margin:0 auto}.qz #play{width:min(100%,calc((100dvh - 302px)*.93))}#bd,.dai{touch-action:none}
 #msg{height:54px;min-height:0;padding:5px 4px;font-size:15px;line-height:1.45;overflow:hidden}
 #close,#mnu #open{display:block}header{display:contents}#rec{display:none}h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.hm #info{height:205px;min-height:0;overflow:hidden}#hk{display:block;width:100%;min-height:0;margin:0 0 3px;padding:0 6px;border:0;border-left:4px solid #d9a441;border-radius:3px;text-align:left;font-size:14px;line-height:20px}#hk span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}#hk[hidden]{display:none}#hk b{color:#ffd98a}#hk[data-k="0"],#hk[data-k="1"]{border-color:#5fbf8a}#hk[data-k="3"],#hk[data-k="4"]{border-color:#ff7a5c}.hm #msg{height:auto;max-height:44px;padding:0 4px 2px;line-height:21px;font-size:14px}.hm .dai{height:36px}.hm .dai button{height:36px;min-height:0}.hm .dai button svg{height:34px}.hm .dai .clk{font-size:11px;line-height:12px}.hm .clk span{margin-top:1px;font-size:16px;line-height:20px}.hm .dai b{line-height:1.2}.hm #hp button{min-height:34px}.hm main{padding-top:4px}.hm:not(.rev) #play{width:100%}.hm:not(.rev) #wrap,.hm:not(.rev) .dai{width:min(100%,calc((100dvh - 340px)*.93));margin-inline:auto}.hm #wrap{margin-block:6px}
+.hm #info{height:205px;min-height:0;overflow:hidden}#hk{display:block;width:100%;min-height:0;margin:0 0 3px;padding:0 6px;border:0;border-left:4px solid #d9a441;border-radius:3px;text-align:left;font-size:14px;line-height:20px}#hk span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}#hk[hidden]{display:none}#hk b{color:#ffd98a}#hk[data-k="0"],#hk[data-k="1"]{border-color:#5fbf8a}#hk[data-k="3"],#hk[data-k="4"]{border-color:#ff7a5c}.hm #msg{height:auto;max-height:44px;padding:0 4px 2px;line-height:21px;font-size:14px}.hm .dai{height:36px}.hm .dai button{height:36px;min-height:0}.hm .dai button svg{height:34px}.hm .dai .clk{font-size:11px;line-height:12px}.hm .clk span{margin-top:1px;font-size:16px;line-height:20px}.hm .dai b{line-height:1.2}.hm #hp button{min-height:34px}.hm main{padding-top:4px}.hm:not(.rev) #play{width:100%}.hm:not(.rev) #wrap,.hm:not(.rev) .dai{width:min(100%,calc((100dvh - 346px)*.93));margin-inline:auto}.hm #wrap{margin-block:6px}.hm .row{margin-bottom:6px}
 #tip{position:fixed;left:8px;right:8px;top:var(--tt);bottom:8px;margin:0;overflow-y:auto;overscroll-behavior:contain;z-index:2}.rev #tip{display:none}
 .rev header,.rev #info,.rev .row{display:none}.rev #play{width:min(100%,calc((100dvh - 340px)*.93))}
 .rev #rec{display:block;flex:1;align-self:stretch;overflow-y:auto;overscroll-behavior:contain;padding:0 10px 12px}.rev #rec>h2{display:none}
@@ -148,7 +148,7 @@ main{height:100%;padding-block:8px max(8px,env(safe-area-inset-bottom));display:
 <div class="two" id="vwb" hidden><button id="vf" aria-pressed="false"></button><button id="vd">この対局を消す</button></div>
 <textarea id="kiftxt" aria-label="KIF棋譜" readonly hidden style="width:100%;height:120px;margin-top:8px;font-size:16px"></textarea>
 <div id="ares" hidden><h2 style="margin-top:20px">形勢の流れ</h2><div class="ends"><span id="top">先手優勢</span><span id="evn"></span></div><svg id="gr" viewBox="0 0 300 110" preserveAspectRatio="none" role="img" aria-label="形勢グラフ"></svg><div class="ends"><span id="bot">後手優勢</span></div><div id="bads"></div></div>
-<p class="note" id="vwn">「ここから指す」は、見ている局面から同じ相手と指します（段級位には入りません）。</p><p class="note">対局はこのブラウザに自動保存されます。千日手と入玉宣言を判定します。どちらかの玉が相手の陣地に入ると、盤の下に「入玉」のボタンが出て、宣言の条件を見られます。500手で決着がつかないときは引き分けです。</p>
+<p class="note" id="vwn">「ここから指す」は、見ている局面から同じ相手と指します（段級位には入りません）。</p><p class="note">対局はこのブラウザに自動保存されます。千日手と入玉宣言を判定します。どちらかの玉が相手の陣地に入ると、盤の上に「入玉」のボタンが出て、宣言の条件を見られます。500手で決着がつかないときは引き分けです。</p>
 </section></main>
 <dialog id="dlg"><h2>新しい対局</h2>
 <label for="md">モード</label><select id="md"><option value="0">通常対局</option><option value="4">途中の局面から</option><option value="1">終盤の寄せ合い</option><option value="2">詰将棋の早解き</option><option value="3">間違えた手の復習</option><option value="5">今日の3つ</option></select>

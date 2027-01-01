@@ -263,9 +263,9 @@ async def main():
   await g.tap('#hp [data-c="1"]');await g.wait_for_timeout(5000);print(await coached('b'));await g.tap('#hint');t=await g.inner_text('#tip');print(t);assert '②' in t and '①' in t;await g.screenshot(path='/tmp/h_tip.png');await g.tap('#tipx')
   # 調べている途中でも指せる。相手の番にも、つぎを探している間も消えない（指した手との照らし合わせが出る）。待ったでも出し直す
   await g.tap('[data-i="56"]');await g.evaluate("self.LOG=[];self.IV=setInterval(()=>LOG.push([0,!document.getElementById('hp').hidden&&!!document.querySelector('#hp .cs')]),15)")
-  await g.tap('[data-i="47"]');await g.wait_for_timeout(150);t=await g.inner_text('#hp');assert await g.is_visible('#hp') and ('おすすめどおり' in t or 'おすすめの①は' in t),t;await hfit('past');await g.screenshot(path='/tmp/h_past.png');await g.wait_for_timeout(2600);assert len((await S())['mv'])==2 and await g.is_visible('#hp')
+  await g.tap('[data-i="47"]');await g.wait_for_timeout(1200);assert len((await S())['mv'])==0 and await g.is_visible('#hp [data-t="y"]');await hfit('try');await g.tap('#hp [data-t="y"]');await g.wait_for_timeout(150);t=await g.inner_text('#hp');assert await g.is_visible('#hp') and ('おすすめどおり' in t or 'おすすめの①は' in t),t;await hfit('past');await g.screenshot(path='/tmp/h_past.png');await g.wait_for_timeout(2600);assert len((await S())['mv'])==2 and await g.is_visible('#hp')
   L=await g.evaluate("(clearInterval(IV),LOG)");print('途切れ',[x for x in L if not x[1]][:3],len(L));assert all(x[1] for x in L) and len(L)>50
-  await g.tap('[data-i="61"]');await g.tap('[data-i="52"]');await g.wait_for_timeout(1700);assert len((await S())['mv'])==4;await coached('c')
+  await g.tap('[data-i="61"]');await g.tap('[data-i="52"]');await g.tap('#hp [data-t="y"]');await g.wait_for_timeout(1700);assert len((await S())['mv'])==4;await coached('c')
   await g.tap('#undo');await g.wait_for_timeout(100);assert len((await S())['mv'])==2;await coached('d')
   # 過去の局面では出さず、戻ると出る。開き直しても入のまま
   await g.tap('#open');await g.tap('#b1');assert not await g.is_visible('#hp');await g.tap('#close');await g.wait_for_timeout(300);assert await g.is_visible('#hp')

@@ -16,4 +16,8 @@ assert.equal(KOMA(A,0),'駒の損得はありません。');assert.equal(MAMORI(
 const B=Z();B.b=[...A.b];B.h[0][6]=2;B.h[1][1]=2;assert.equal(KOMA(B,0),'駒の損得は、角1枚の得、歩1枚の損です。');assert.equal(KOMA(B,1),'駒の損得は、歩1枚の得、角1枚の損です。');
 const C=Z();C.b=[...A.b];C.b[77]=4;assert.deepEqual(KAWARI(A,C,0,1,{6:0,7:5},{6:7,7:null}),['相手の歩を1枚取りました。','玉のそばの金銀が、1枚から2枚に増えました。','角の動ける所が、0か所から7か所に増えました。']);
 eq({s:-150,br:['角を守ります。','形勢はほぼ互角です。']},2,'惜しい手','その理由は、次のとおりです。角を守ります。');eq({bs:0,s:-400},3,'疑問手','指す前の形勢はほぼ互角でした');
+// 点数：100点は最善の手だけ。損が大きいほど下がり、見出しの境目とそろう
+assert(K({best:1}).p===100&&K({best:1,s:-900}).p===100&&K({s:100}).p===99&&K({only:true}).p===100&&K({s:-29990}).p===0);let pr=100;
+for(let d=0;d<4000;d++){const p=TENSU(d),k=K({bs:1000,s:1000-d});assert(Number.isInteger(p)&&p<=pr&&p>=5,d+':'+p);pr=p;if(d<=1900){const z=d<50?[95,99]:d<150?[80,94]:d<350?[60,79]:d<800?[30,59]:[5,29];assert(k.p===p&&p>=z[0]&&p<=z[1]&&k.k===(d<50?0:d<150?1:d<350?2:d<800?3:4),d+' '+JSON.stringify(k))}}
+for(const bs of[-29990,-2500,0,2500,29990])for(const s of[-29990,-2500,0,2500,29990]){const r=K({bs,s});assert(r.p>=0&&r.p<100||s>29000,JSON.stringify(r))}
 console.log('感想の文 OK');

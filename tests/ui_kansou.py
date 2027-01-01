@@ -10,7 +10,10 @@ async def run(b):
   await g.goto('http://127.0.0.1:8123/manifest.webmanifest');await g.evaluate("o=>{localStorage.setItem('shogi-set',JSON.stringify({hm:1,snd:0}));localStorage.setItem('shogi-v1',JSON.stringify(o))}",{'lv':lv,'sd':0,'hc':'平手','me':0,'sty':'','mv':mv(moves),'over':None,'tu':[],'el':0,'ast':0,'done':0,'sh':[],**x})
   await g.goto('http://127.0.0.1:8123/');await g.wait_for_timeout(500)
   if await g.is_visible('#nws'):await g.tap('#nx')
- async def go(m):await g.tap(f'[data-i="{I(m[:2])}"]');await g.tap(f'[data-i="{I(m[2:4])}"]')
+ async def try_(m):await g.tap(f'[data-i="{I(m[:2])}"]');await g.tap(f'[data-i="{I(m[2:4])}"]')
+ async def go(m):
+  await try_(m)
+  if await g.is_visible('#hp [data-t="y"]'):await g.tap('#hp [data-t="y"]')
  done=lambda:g.wait_for_function("(e=>!e.hidden&&e.dataset.k!=='')(document.getElementById('hk'))",timeout=15000)
  async def fit(t):
   for w,h in SIZES:
@@ -30,6 +33,26 @@ async def run(b):
  # 飛車を振った早い手など、続けて指しても前の感想が混ざらない。切にすると消える
  await put('');await go('2726');await g.wait_for_timeout(1600);await go('2625');await g.wait_for_timeout(150);assert '２五歩' in await g.inner_text('#hk');await done();assert '２五歩' in await g.inner_text('#hk')
  await g.tap('#hmb');assert not await g.is_visible('#hk') and await g.is_visible('#msg');await go('6978');await g.wait_for_timeout(300);assert not await g.is_visible('#hk')
+ # ---- 仮の手：指しても「決定」を押すまでは進まない。点数が100点満点で出る
+ S=lambda:g.evaluate("JSON.parse(localStorage.getItem('shogi-v1'))")
+ pt=lambda:g.evaluate("+document.querySelector('#hk i').textContent");yes='#hp [data-t="y"]';no='#hp [data-t="n"]'
+ await put('7776 3334 2726 8384');await try_('8855');await done();assert await g.is_visible(yes) and len((await S())['mv'])==4;bad=await pt();t=await g.inner_text('#hk');assert 0<=bad<60 and '／100点' in t,t;await g.wait_for_function("/その理由は/.test(document.getElementById('hk').textContent)",timeout=15000);await fit('try');await g.screenshot(path='/tmp/k_try.png')
+ await g.wait_for_timeout(2500);assert len((await S())['mv'])==4 and '相手が考えて' not in await g.inner_text('#msg')
+ # 全文にも点数が出る。「戻す」で元の局面に戻り、ほかの手を試せる。良い手は点が高い
+ await g.tap('#hk');assert f'{bad}点' in await g.inner_text('#tiph') and '100点満点' in await g.inner_text('#tipl');await g.tap('#tipx')
+ await g.tap(no);assert not await g.is_visible('#hk') and not await g.is_visible(yes) and len((await S())['mv'])==4;await try_('2625');await done();good=await pt();assert good>bad and good>=60,(good,bad)
+ # 「戻す」を押さず、そのまま別の駒を動かしても試し直せる。試した駒を押すと、その駒を選び直す。同じ手の点数は変わらない
+ await try_('8855');await g.wait_for_timeout(200);assert '５五角' in await g.inner_text('#hk') and await pt()==bad;await g.tap(f'[data-i="{I("55")}"]');assert not await g.is_visible(yes);await g.tap(f'[data-i="{I("66")}"]');await g.wait_for_timeout(100);assert '６六角' in await g.inner_text('#hk')
+ # 待ったは仮の手だけを戻す。過去の局面を見ても、戻れば続きから。切にすると消える。開き直すと仮の手はなくなる
+ await g.tap('#undo');assert len((await S())['mv'])==4 and not await g.is_visible(yes);await try_('2625');await g.tap('#open');await g.tap('#b1');assert not await g.is_visible('#hk');await g.tap('#close');await g.wait_for_timeout(200);assert await g.is_visible(yes)
+ await g.reload();await g.wait_for_timeout(600);assert not await g.is_visible(yes) and len((await S())['mv'])==4
+ # 決定すると相手が指す。点数は残る
+ await try_('2625');await done();a=await pt();await g.tap(yes);await g.wait_for_timeout(100);assert await pt()==a and len((await S())['mv'])>=5;await g.wait_for_timeout(1800);assert len((await S())['mv'])==6 and await pt()==a and not await g.is_visible(yes)
+ # 打つ手・取る手・成る手。持ち駒から選び直せる
+ await put('7776 3334');await try_('8822');await g.tap('#pro button');await g.wait_for_timeout(150);assert '２二角成' in await g.inner_text('#hk') and await g.locator('#h0 [data-t="6"]').count()==1;await g.tap(yes);await g.wait_for_timeout(2500);assert len((await S())['mv'])==4
+ await g.tap('#h0 [data-t="6"]');await g.tap(f'[data-i="{I("55")}"]');await g.wait_for_timeout(100);assert '５五角打' in await g.inner_text('#hk') and await g.locator('#h0 [data-t="6"]').count()==0;await g.tap(f'[data-i="{I("55")}"]');assert await g.locator('#h0 .on[data-t="6"]').count()==1;await g.tap(f'[data-i="{I("45")}"]');await g.wait_for_timeout(100);assert '４五角打' in await g.inner_text('#hk');await g.tap('#hmb');assert not await g.is_visible(yes) and len((await S())['mv'])==4
+ # 投了すると仮の手は指されない。ヒントモードが切なら、すぐ指す
+ await g.tap('#hmb');await try_('5958');await g.tap('#res');await g.tap('#rsy');assert len((await S())['mv'])==4 and '投了' in (await S())['over']
  assert not er,er;await c.close();print('感想 OK')
 if __name__=='__main__':
  import http.server,threading,functools,os;from playwright.async_api import async_playwright as P

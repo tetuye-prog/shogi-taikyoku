@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>銀翼ツバメ</title>
+<meta name="claude:search" content="縦に進む空のシューティングゲーム。機銃で空の敵を、投下で地上の敵をうつ。五つの空の終わりに空中砦がいる。昔のゲームセンターふうの粗い点の絵。Retro vertical scrolling shooter with air guns and ground bombs.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#101830;--bt:#34406a;--ac:#f8c838;--pn:#182448ee}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:16px/1.55 DotGothic16,"Hiragino Sans",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#a{position:fixed;inset:0;display:flex;flex-direction:column}
+#h{flex:none;display:flex;align-items:center;gap:12px;padding:5px 8px;min-height:44px;font-size:15px;line-height:1.2;white-space:nowrap}#h .s{flex:1}#h small{font-size:13px;opacity:.8;margin-right:4px}#pa{min-height:38px;padding:0 12px;border-radius:8px;background:var(--bt)}
+#v{flex:1;display:grid;place-items:center;overflow:hidden;position:relative}#c{display:block;image-rendering:pixelated;touch-action:none}
+#u{flex:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 12px 14px;min-height:150px;touch-action:none}
+#pad{position:relative;width:142px;height:142px;flex:none;border-radius:50%;background:#ffffff14;touch-action:none}#pad b{position:absolute;width:46px;height:46px;display:grid;place-items:center;border-radius:8px;background:var(--bt);font-size:18px;pointer-events:none;font-weight:400}#pad b.on{background:var(--ac);color:#000}
+#pad [data-d=l]{left:2px;top:48px}#pad [data-d=r]{right:2px;top:48px}#pad [data-d=u]{left:48px;top:2px}#pad [data-d=d]{left:48px;bottom:2px}#pad.lr{width:158px;height:92px;border-radius:18px}#pad.lr b{width:72px;height:80px;top:6px;font-size:26px}#pad.lr [data-d=l]{left:5px}#pad.lr [data-d=r]{right:5px}
+#bt{display:flex;gap:10px;flex:1;justify-content:flex-end}#bt button{width:78px;height:78px;border-radius:50%;background:var(--ac);color:#000;font-size:16px;line-height:1.15;touch-action:none;box-shadow:0 5px 0 #0007}#bt button.on{transform:translateY(4px);box-shadow:none}
+#o{position:fixed;inset:0;z-index:5;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:14px;background:#000a}#o[hidden]{display:none}#o.ti{justify-content:flex-end;background:none;padding-bottom:18px}
+.p{width:min(100%,420px);background:var(--pn);border:3px solid #fff;padding:14px}.p h2{margin:0 0 6px;font-size:24px;line-height:1.25;font-weight:400;color:var(--ac)}.p h3{margin:12px 0 2px;font-size:17px;font-weight:400;color:var(--ac)}.p p{margin:6px 0}.p ul{margin:6px 0;padding-left:1.2em}.p li{margin:4px 0}
+.g{display:block;width:100%;min-height:52px;background:var(--ac);color:#000;font-size:20px;margin-top:10px}.n{display:block;width:100%;min-height:46px;background:var(--bt);margin-top:8px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sel{outline:3px solid var(--ac);outline-offset:-3px}button:disabled{opacity:.4}
+@media(orientation:landscape) and (max-height:560px){#a{display:grid;grid-template:auto 1fr/170px 1fr 190px}#h{grid-column:1/4;min-height:38px;padding:2px 8px}#v{grid-column:2;grid-row:2}#u{display:contents}#pad{grid-column:1;grid-row:2;align-self:end;margin:8px}#bt{grid-column:3;grid-row:2;align-self:end;margin:8px;flex-wrap:wrap}}
+h1{position:absolute;left:0;right:0;top:26px;margin:0;text-align:center;font-weight:400;font-size:clamp(50px,17vw,84px);line-height:1.08;color:#fff;text-shadow:4px 4px 0 #000,-2px -2px 0 var(--ac),2px -2px 0 var(--ac),-2px 2px 0 var(--ac);pointer-events:none}h1[hidden]{display:none}
+#u{min-height:104px;padding:6px 14px 12px}#u::before{content:"ここや画面で、指をすべらせて移動";font-size:14px;opacity:.75;max-width:11em}#bt button{width:88px;height:88px;font-size:20px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="a"><div id="h"><div><small>得点</small><span id="sc"></span></div><div><small>空</small><span id="ar"></span></div><div><small>残り</small><span id="lf"></span></div><span class="s"></span><button id="pa">休む</button></div><div id="v"><canvas id="c" aria-label="ゲームの画面"></canvas><h1 id="tt">銀翼<br>ツバメ</h1></div><div id="u"></div></div><div id="o" hidden></div>
+<script>
+// 昔のゲーム機ふうの土台（画面、操作、音、保存）。同じ写しを各ゲームのフォルダに置いている
+const $=i=>document.getElementById(i);
+const RT={keys:{},hit:{},paused:true,mute:false,t:0,
+ // opt: w,h 画面の点の数／pad 十字キーを出すか／btn [[名,文字],…]／step 1/60秒ごと／draw 描く
+ init(o){this.o=o;const c=$('c');c.width=o.w;c.height=o.h;this.x=c.getContext('2d');this.x.imageSmoothingEnabled=false;this.fit();addEventListener('resize',()=>this.fit());
+  const u=$('u');if(o.btn)u.innerHTML=(o.pad?`<div id="pad" class="${o.pad}" aria-label="移動"><i></i><b data-d="l">◀</b><b data-d="r">▶</b>${o.pad==='lr'?'':'<b data-d="u">▲</b><b data-d="d">▼</b>'}</div>`:'')+`<div id="bt">${o.btn.map(([k,t])=>`<button data-k="${k}">${t}</button>`).join('')}</div>`;
+  const pad=$('pad');if(pad){let id=null;const set=e=>{const r=pad.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,K=this.keys;K.l=K.r=K.u=K.d=0;if(o.pad==='lr'){dx<0?K.l=1:K.r=1}else if(Math.hypot(dx,dy)>9){const a=Math.atan2(dy,dx),q=Math.PI/8;if(Math.abs(a)<3*q-.18)K.r=1;if(Math.abs(a)>5*q+.18)K.l=1;if(a>q+.18&&a<7*q-.18)K.d=1;if(a<-q-.18&&a>-7*q+.18)K.u=1}show()},show=()=>pad.querySelectorAll('b').forEach(b=>b.classList.toggle('on',!!this.keys[b.dataset.d])),off=e=>{if(e.pointerId!==id)return;id=null;this.keys.l=this.keys.r=this.keys.u=this.keys.d=0;show()};
+   pad.onpointerdown=e=>{e.preventDefault();id=e.pointerId;try{pad.setPointerCapture(id)}catch{}set(e);this.wake()};pad.onpointermove=e=>{if(e.pointerId===id)set(e)};pad.onpointerup=pad.onpointercancel=off}
+  for(const b of document.querySelectorAll('#bt button')){const k=b.dataset.k;b.onpointerdown=e=>{e.preventDefault();this.keys[k]=1;this.hit[k]=1;b.classList.add('on');this.wake()};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>{this.keys[k]=0;b.classList.remove('on')}}
+  const M={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',a:'l',d:'r',w:'u',s:'d',z:'a',' ':'a',x:'b',Z:'a',X:'b'};
+  addEventListener('keydown',e=>{const k=M[e.key];if(e.key==='p'||e.key==='Escape'){$('pa')?.click();return}if(!k||!$('o').hidden)return;e.preventDefault();if(!e.repeat)this.hit[k]=1;this.keys[k]=1;this.wake()});addEventListener('keyup',e=>{const k=M[e.key];if(k)this.keys[k]=0});
+  document.addEventListener('contextmenu',e=>e.preventDefault());
+  const stop=()=>{this.keys={};if(!this.paused&&o.onhide)o.onhide()};document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();this.ac?.suspend()}else this.ac?.resume()});addEventListener('blur',()=>{this.keys={}});
+  let last=0,acc=0;const f=t=>{requestAnimationFrame(f);const dt=Math.min(.1,(t-last)/1000||0);last=t;if(!this.paused){acc+=dt;while(acc>=1/60){acc-=1/60;this.tick();if(this.paused){acc=0;break}}}o.draw(this.x)};requestAnimationFrame(f)},
+ tick(){this.t++;this.o.step();this.hit={}},
+ fit(){const v=$('v').getBoundingClientRect(),c=$('c'),s=Math.min(v.width/this.o.w,v.height/this.o.h);c.style.width=Math.floor(this.o.w*s)+'px';c.style.height=Math.floor(this.o.h*s)+'px'},
+ // 重ねる画面。html の中の data-g="名" のボタンを押すと f(名)
+ show(html,f,cls=''){const o=$('o');o.className=cls;o.innerHTML=html;o.hidden=false;o.scrollTop=0;this.paused=true;this.keys={};o.onclick=e=>{const b=e.target.closest('[data-g]');if(b){this.wake();f(b.dataset.g,b)}}},
+ hide(){$('o').hidden=true;this.paused=false;this.hit={}},
+ load(k,d){try{const s=JSON.parse(localStorage.getItem(k));if(s&&typeof s==='object')return{...d,...s}}catch{}return d},
+ save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},
+ // ---- 音。短い効果音 sfx と、くりかえす曲 bgm（音の並びは文字。- は休み）
+ wake(){if(!this.ac){try{this.ac=new(window.AudioContext||window.webkitAudioContext)();this.g=this.ac.createGain();this.g.gain.value=this.mute?0:.5;this.g.connect(this.ac.destination)}catch{}}if(this.ac?.state==='suspended')this.ac.resume()},
+ setMute(m){this.mute=m;if(this.g)this.g.gain.value=m?0:.5},
+ tone(f,t,d,v=.1,w='square',f2){const a=this.ac;if(!a||this.mute)return;const o=a.createOscillator(),g=a.createGain();o.type=w;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(this.g);o.start(t);o.stop(t+d+.02)},
+ noise(d,v=.15,lp=1800){const a=this.ac;if(!a||this.mute)return;if(!this.nb){this.nb=a.createBuffer(1,a.sampleRate,a.sampleRate);const b=this.nb.getChannelData(0);for(let i=0,h=0;i<b.length;i++){if(i%3===0)h=Math.random()*2-1;b[i]=h}}const s=a.createBufferSource(),g=a.createGain(),l=a.createBiquadFilter();s.buffer=this.nb;l.frequency.value=lp;g.gain.setValueAtTime(v,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);s.connect(l);l.connect(g);g.connect(this.g);s.start();s.stop(a.currentTime+d)},
+ sfx(list,w='square',v=.09){const a=this.ac;if(!a)return;let t=a.currentTime;for(const[f,d,f2]of list){if(f)this.tone(f,t,d,v,w,f2);t+=d*.8}},
+ hz(n){const m=/^([a-g])(#?)(\d)$/.exec(n);return m?440*2**(({c:0,d:2,e:4,f:5,g:7,a:9,b:11}[m[1]]+(m[2]?1:0)+(m[3]-4)*12-9)/12):0},
+ bgm(s){clearInterval(this.mt);this.cur=s;if(!s)return;const P=s.p.map(x=>x.trim().split(/\s+/));let i=0,nx=0;this.mt=setInterval(()=>{const a=this.ac;if(!a||a.state!=='running'||this.paused&&!s.always){nx=0;return}if(nx<a.currentTime)nx=a.currentTime+.05;while(nx<a.currentTime+.2){P.forEach((p,j)=>{const n=p[i%p.length],f=this.hz(n);if(f)this.tone(f,nx,s.d*(j?1.1:1.7),s.v?.[j]??[.045,.07,.03][j],s.w?.[j]??['square','triangle','square'][j])});i++;nx+=s.d}},60)},
+ // ---- 絵。文字の絵を canvas にする。half なら左半分だけ書いて左右対称に
+ spr(rows,pal,half){const h=rows.length,w=rows[0].length*(half?2:1),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');rows.forEach((r,y)=>[...r].forEach((k,i)=>{if(pal[k]){x.fillStyle=pal[k];x.fillRect(i,y,1,1);if(half)x.fillRect(w-1-i,y,1,1)}}));return c},
+ flip(s){const c=document.createElement('canvas');c.width=s.width;c.height=s.height;const x=c.getContext('2d');x.scale(-1,1);x.drawImage(s,-s.width,0);return c},
+ tint(s,col){const c=document.createElement('canvas');c.width=s.width;c.height=s.height;const x=c.getContext('2d');x.drawImage(s,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,c.width,c.height);return c},
+ rot(s,n){const c=document.createElement('canvas');c.width=s.width;c.height=s.height;const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(n*Math.PI/2);x.drawImage(s,-s.width/2,-s.height/2);return c},
+ // なめらかに描いた絵を、決まった色だけの網点の絵に変える
+ dither(x,w,h,pal,am=48){const B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],P=pal.map(p=>[1,3,5].map(i=>parseInt(p.slice(i,i+2),16))),I=x.getImageData(0,0,w,h),d=I.data,M=new Map();for(let y=0;y<h;y++)for(let i=0;i<w;i++){const k=(y*w+i)*4;if(d[k+3]<128){d[k+3]=0;continue}const o=(B[(y%4)*4+i%4]/15-.5)*am,r=d[k]+o,g=d[k+1]+o,b=d[k+2]+o,q=(r>>2)*65536+(g>>2)*256+(b>>2);let m=M.get(q);if(!m){let e=1e9;for(const p of P){const v=(r-p[0])**2*.9+(g-p[1])**2*1.3+(b-p[2])**2*.7;if(v<e){e=v;m=p}}M.set(q,m)}d[k]=m[0];d[k+1]=m[1];d[k+2]=m[2];d[k+3]=255}x.putImageData(I,0,0)},
+ rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+};
+</script>
+<script src="game.js"></script>
+</body></html>

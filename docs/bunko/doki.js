@@ -6,7 +6,7 @@ const A=document.currentScript?.dataset.app||'all',LS=localStorage,SET='doki-set
 const get=(k,d=null)=>{try{return JSON.parse(LS.getItem(k))??d}catch{return d}},raw=k=>{try{return LS.getItem(k)}catch{return null}},put=(k,v)=>{try{v==null?LS.removeItem(k):LS.setItem(k,typeof v==='string'?v:JSON.stringify(v));return true}catch{return false}};
 // ---- どの記録を同期するか。音の入切や字の大きさなど、端末ごとの好みは入れない
 const T='seven-bells-1 biidoro-v1 bokka-v1 fude-v1 hoshiakari-v1 houkimaru-v1 kaeru-v1 kamihi-v1 kasha-v1 kawasemi-v1 kingyo-v1 kirihara-v1 koori-v1 kuina-v1 kuina-v1-fuyu nibune-v1 oke-v1 sanga-v1 sekai-v1 sekitei-v1 sekitei-log sekitei-niwa shionari-1 shiro-v1 tanada-v1 todai-v1 tomoshi-v1 tonbo-v1 tsukuroi-v1 yuki-v1 yukemuriHi yukemuriTop yukemuriSave yukemuriFuda yukemuriKi'.split(' ');
-const K={shogi:['shogi-log','shogi-games','shogi-fuku','shogi-zukan','shogi-hibi','shogi-tsume','shogi-bag','shogi-v1'],bunko:['hondana-v1'],tana:[...T,...(self.DOKI_KEYS||[])].filter((k,i,a)=>a.indexOf(k)===i)};
+const K={shogi:['shogi-log','shogi-games','shogi-fuku','shogi-zukan','shogi-hibi','shogi-tsume','shogi-waza','shogi-bag','shogi-v1'],bunko:['hondana-v1'],tana:[...T,...(self.DOKI_KEYS||[])].filter((k,i,a)=>a.indexOf(k)===i)};
 const ME=A==='all'?[...K.shogi,...K.bunko,...K.tana]:K[A]||[];
 const NAME={'seven-bells-1':'七つの鐘','hoshiakari-v1':'星あかり郵便','kirihara-v1':'霧はらい戦記','shionari-1':'汐鳴シティ','kuina-v1':'くいな村（秋）','kuina-v1-fuyu':'くいな村（冬）','sanga-v1':'山河一周 風よけ列車'};
 // 長い物語は混ぜると壊れるので、両方で進んでいたら人に選んでもらう。1局だけの途中は、新しいほうを使う

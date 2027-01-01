@@ -1,7 +1,7 @@
 // 記録の書き出し・読み込み（画面なし）。全部の記録を1つのファイルの文字にし、読み込むときは中身を1つずつ確かめる
 // ファイル={app:'shogi-taikyoku', v:1, d 書き出した日, data:{保存の名前: 中身}}。前回の書き出しは shogi-kaki、読み込む前の状態は shogi-mae（30日）に残す
 {
-const KEYS=['shogi-log','shogi-games','shogi-fuku','shogi-zukan','shogi-hibi','shogi-tsume','shogi-set','shogi-bag','shogi-v1'],[LOG,GMS,FUK,ZUK,HIB,TSU,SETK,BAG,NOW]=KEYS,APP='shogi-taikyoku',MAE='shogi-mae',KAKI='shogi-kaki',KEEP=30;
+const KEYS=['shogi-log','shogi-games','shogi-fuku','shogi-zukan','shogi-hibi','shogi-tsume','shogi-set','shogi-bag','shogi-v1','shogi-waza'],[LOG,GMS,FUK,ZUK,HIB,TSU,SETK,BAG,NOW,WAZ]=KEYS,APP='shogi-taikyoku',MAE='shogi-mae',KAKI='shogi-kaki',KEEP=30;
 const D=/^\d{4}-\d\d-\d\d$/,obj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b,date=d=>typeof d==='string'&&D.test(d)?d:'';
 const raw=k=>{try{return localStorage.getItem(k)}catch{return null}},get=k=>{try{return JSON.parse(raw(k))}catch{return null}};
 const SETS={snd:1,fx:1,shp:1,hm:1,rd:2,cd:1,vs:2,ap:2},len=d=>Math.round(Date.parse(d+'T00:00:00Z')/864e5);
@@ -18,7 +18,7 @@ function game(s,legal){
 function clean(d,legal){d=obj(d)?d:{};const r={};
  if(obj(d[LOG]))r[LOG]=RECORD.fix(d[LOG]);if(Array.isArray(d[GMS]))r[GMS]=GAMES.fix(d[GMS]).filter(legal);
  if(Array.isArray(d[FUK]))r[FUK]=FUKU.fix(d[FUK]).filter(p=>legal({...p,mv:[...p.mv,p.x]})&&legal({...p,mv:[...p.mv,...p.pv]}));
- if(obj(d[ZUK]))r[ZUK]=SHAPES.fix(d[ZUK]);if(obj(d[HIB]))r[HIB]=HIBI.fix(d[HIB]);if(obj(d[TSU]))r[TSU]=tsu(d[TSU]);
+ if(obj(d[ZUK]))r[ZUK]=SHAPES.fix(d[ZUK]);if(obj(d[HIB]))r[HIB]=HIBI.fix(d[HIB]);if(obj(d[TSU]))r[TSU]=tsu(d[TSU]);if(obj(d[WAZ]))r[WAZ]=WAZA.fix(d[WAZ]);
  if(obj(d[SETK])){r[SETK]={};for(const k in SETS)if(int(d[SETK][k],0,SETS[k]))r[SETK][k]=d[SETK][k]}
  if(obj(d[BAG])){r[BAG]={};for(const k in d[BAG])if(/^[a-z]+\d*$/.test(k)&&Array.isArray(d[BAG][k]))r[BAG][k]=d[BAG][k].filter(v=>typeof v==='string'||Number.isFinite(v))}
  const s=game(d[NOW],legal);if(s)r[NOW]=s;return r}
@@ -32,14 +32,14 @@ function read(t,legal){let o;try{o=JSON.parse(String(t).replace(/^\uFEFF/,''),(k
 const plays=L=>L.n+[L.as,...Object.values(L.end)].flat().reduce((a,b)=>a+b,0);
 // 記録の量（見比べるための数）
 function sum(d){const L=RECORD.fix(d[LOG]),Z=SHAPES.fix(d[ZUK]),H=HIBI.fix(d[HIB]);
- return{k:L.k,n:plays(L),games:GAMES.fix(d[GMS]).length,fuku:FUKU.fix(d[FUK]).length,zukan:Object.values(Z).filter(z=>z[0]).length,tsume:tsu(d[TSU]).best,days:Object.values(H.d).filter(v=>v[0]).length}}
+ return{k:L.k,n:plays(L),games:GAMES.fix(d[GMS]).length,fuku:FUKU.fix(d[FUK]).length,zukan:Object.values(Z).filter(z=>z[0]).length,tsume:tsu(d[TSU]).best,waza:Object.keys(WAZA.fix(d[WAZ])).length,days:Object.values(H.d).filter(v=>v[0]).length}}
 // 2つの記録を合わせる。a がこの端末。同じ対局・同じ問題は1つにする。勝敗の数と段級位は、同じ対局を二重に数えないよう多い方を使う。設定と指しかけの対局は a のまま
 function merge(a,b){const r={...b,...a},x=RECORD.fix(a[LOG]),y=RECORD.fix(b[LOG]),L=plays(y)>plays(x)?y:x;L.best=Math.max(x.best,y.best);r[LOG]=L;
  const ids=new Map();for(const g of[...GAMES.fix(b[GMS]),...GAMES.fix(a[GMS])]){const p=ids.get(g.id);ids.set(g.id,p?{...p,...g,f:p.f||g.f,q:p.q||g.q}:g)}r[GMS]=GAMES.trim(GAMES.fix([...ids.values()]),GAMES.MAX);
  const qs=new Map();for(const p of[...FUKU.fix(b[FUK]),...FUKU.fix(a[FUK])]){const q=qs.get(p.id);if(!q||p.t>=q.t)qs.set(p.id,p)}r[FUK]=FUKU.trim(FUKU.fix([...qs.values()]),FUKU.MAX);
  const za=SHAPES.fix(a[ZUK]),zb=SHAPES.fix(b[ZUK]);for(const k in zb){const p=za[k],q=zb[k];za[k]=p?[Math.max(p[0],q[0]),Math.max(p[1],q[1]),[p[2],q[2]].filter(Boolean).sort()[0]||'']:q}r[ZUK]=za;
  const ha=HIBI.fix(a[HIB]),hb=HIBI.fix(b[HIB]);for(const k in hb.d){const p=ha.d[k]||[0,0],q=hb.d[k];ha.d[k]=[p[0]|q[0],Math.max(p[1],q[1])]}r[HIB]=HIBI.fix(ha);
- const ta=tsu(a[TSU]),tb=tsu(b[TSU]),m=tb.best>ta.best?tb:ta,n=tb.n>ta.n?tb:ta;r[TSU]={n:n.n,best:m.best,d:m.d,last:n.last};return r}
+ const ta=tsu(a[TSU]),tb=tsu(b[TSU]),m=tb.best>ta.best?tb:ta,n=tb.n>ta.n?tb:ta;r[TSU]={n:n.n,best:m.best,d:m.d,last:n.last};r[WAZ]=WAZA.merge(a[WAZ],b[WAZ]);return r}
 // b で置きかえる。ファイルにない設定と指しかけの対局は、いまのものを残す
 const over=(a,b)=>{const r={...b};for(const k of[SETK,BAG,NOW])if(!(k in r)&&k in a)r[k]=a[k];return r};
 // 保存に書く。1つでも入りきらなければ、全部を元に戻して false。day を渡すと、書く前の状態を shogi-mae に残す

@@ -394,6 +394,7 @@ async def main():
   await __import__('ui_kansou').run(b)
   # ---- 手筋の知らせと図鑑
   await __import__('ui_tesuji').run(b)
+  await __import__('ui_waza').run(b)
   # ---- 間違えた手の復習
   await __import__('ui_review').run(g)
   # ---- 読み上げと秒読み

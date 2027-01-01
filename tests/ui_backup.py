@@ -39,7 +39,7 @@ async def run(b):
  # ---- 新しい端末で置きかえると、全部もどる。指しかけの対局も続きから指せる
  h=await page();await open_(h);await pick(h,f);t=await txt(h);assert '読み込む前の確認' in t and '60局' in t and '0局' in t,t;await fit(h);await h.screenshot(path='/tmp/b_cmp.png')
  await h.tap('[data-b="b"]');assert '記録の書き出し' in await txt(h);await pick(h,f);await h.tap('[data-b="o"]');assert '本当に置きかえる' in await txt(h) and await h.evaluate('RECORD.load().n')==0;await h.tap('[data-b="o"]');await reloaded(h,'置きかえました');await fit(h);await h.evaluate("document.getElementById('bku').scrollTop=9999");await h.screenshot(path='/tmp/b_done.png')
- for k in('shogi-log','shogi-games','shogi-fuku','shogi-zukan','shogi-hibi','shogi-tsume'):assert await J(h,k)==await J(g,k),k
+ for k in('shogi-log','shogi-games','shogi-fuku','shogi-zukan','shogi-hibi','shogi-tsume','shogi-waza'):assert await J(h,k)==await J(g,k),k
  await h.tap('[data-b="x"]');assert (await J(h,'shogi-v1'))['mv']==v1['mv'];await h.tap('[data-i="60"]');await h.tap('[data-i="51"]');await h.wait_for_timeout(2500);assert len((await J(h,'shogi-v1'))['mv'])==4
  # 読み込む前に戻す
  await open_(h);await h.tap('[data-b="u"]');await h.tap('[data-b="u"]');await reloaded(h,'読み込む前の状態');assert await h.evaluate('[RECORD.load().n,GAMES.load().length]')==[0,0] and '取り消し' not in await txt(h)

@@ -1,10 +1,10 @@
-// 手筋の練習問題の確認: node tests/waza.mjs （1問ごとに3秒×2回読み直すので、100問で10分ほど）／ node tests/waza.mjs quick … 読み直しを除く
+// 手筋の練習問題の確認: node tests/waza.mjs （1問ごとに3秒×2回読み直すので、200問で20分ほど）／ node tests/waza.mjs quick … 読み直しを除く
 // 手順が合法か、正解の手がその名前の手筋と判定されるか、ほかの手よりはっきり良いか、記録の形を確かめる
 import assert from 'node:assert';import fs from 'node:fs';
 const{put,names,check,NAMES}=await import('./make_waza.mjs');
 const st={};globalThis.localStorage={getItem:k=>st[k]??null,setItem:(k,v)=>{st[k]=String(v)}};
 (0,eval)(fs.readFileSync(new URL('../docs/waza.js',import.meta.url),'utf8'));
-const L=WAZA.L;assert(L.length>=60&&new Set(L.map(x=>x.id)).size===L.length&&new Set(L.map(x=>x.sp)).size===L.length);
+const L=WAZA.L;assert(L.length>=60&&NAMES.every(n=>L.some(x=>x.n===n))&&new Set(L.map(x=>x.id)).size===L.length&&new Set(L.map(x=>x.sp)).size===L.length);
 const bad=[];for(const[i,x]of L.entries()){const t=`${i} ${x.n}`;assert(NAMES.includes(x.n)&&/^[0-9a-v]{95}0$/.test(x.sp)&&x.line.length%2,t);
  // 駒の数が40枚で、歩が2枚並ばない
  const v=[...x.sp].map(c=>parseInt(c,32)),n=Array(9).fill(0);v.slice(0,81).forEach(p=>p&&n[(p&15)===8?8:p&7]++);for(let t=1;t<8;t++)n[t]+=v[80+t]+v[87+t];assert.deepEqual(n.slice(1),[18,4,4,4,4,2,2,2],t);

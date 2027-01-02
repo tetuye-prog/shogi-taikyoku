@@ -38,7 +38,7 @@ function merge(a,b){const r={...b,...a},x=RECORD.fix(a[LOG]),y=RECORD.fix(b[LOG]
  const ids=new Map();for(const g of[...GAMES.fix(b[GMS]),...GAMES.fix(a[GMS])]){const p=ids.get(g.id);ids.set(g.id,p?{...p,...g,f:p.f||g.f,q:p.q||g.q}:g)}r[GMS]=GAMES.trim(GAMES.fix([...ids.values()]),GAMES.MAX);
  const qs=new Map();for(const p of[...FUKU.fix(b[FUK]),...FUKU.fix(a[FUK])]){const q=qs.get(p.id);if(!q||p.t>=q.t)qs.set(p.id,p)}r[FUK]=FUKU.trim(FUKU.fix([...qs.values()]),FUKU.MAX);
  const za=SHAPES.fix(a[ZUK]),zb=SHAPES.fix(b[ZUK]);for(const k in zb){const p=za[k],q=zb[k];za[k]=p?[Math.max(p[0],q[0]),Math.max(p[1],q[1]),[p[2],q[2]].filter(Boolean).sort()[0]||'']:q}r[ZUK]=za;
- const ha=HIBI.fix(a[HIB]),hb=HIBI.fix(b[HIB]);for(const k in hb.d){const p=ha.d[k]||[0,0],q=hb.d[k];ha.d[k]=[p[0]|q[0],Math.max(p[1],q[1])]}r[HIB]=HIBI.fix(ha);
+ const ha=HIBI.fix(a[HIB]),hb=HIBI.fix(b[HIB]);for(const k in hb.d){const p=ha.d[k]||[0,0],q=hb.d[k];ha.d[k]=[p[0]|q[0],Math.max(p[1],q[1]),Math.max(p[2]||0,q[2]||0)]}r[HIB]=HIBI.fix(ha);
  const ta=tsu(a[TSU]),tb=tsu(b[TSU]),m=tb.best>ta.best?tb:ta,n=tb.n>ta.n?tb:ta;r[TSU]={n:n.n,best:m.best,d:m.d,last:n.last};r[WAZ]=WAZA.merge(a[WAZ],b[WAZ]);return r}
 // b で置きかえる。ファイルにない設定と指しかけの対局は、いまのものを残す
 const over=(a,b)=>{const r={...b};for(const k of[SETK,BAG,NOW])if(!(k in r)&&k in a)r[k]=a[k];return r};

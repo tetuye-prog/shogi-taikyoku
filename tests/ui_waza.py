@@ -5,6 +5,9 @@ SIZES=((360,640),(360,700),(412,800),(412,915))
 # 窓が1画面に収まり、説明の文が欄からはみ出さず、ボタンが下に隠れない
 FIT="""(()=>{const d=document.getElementById('tsm'),t=document.getElementById('tm2'),r=document.getElementById('tr').getBoundingClientRect(),b=document.getElementById('tb').getBoundingClientRect();
  return d.scrollHeight<=d.clientHeight&&d.scrollWidth<=d.clientWidth&&t.scrollHeight<=t.clientHeight&&r.bottom<=innerHeight&&b.width>250&&[...document.querySelectorAll('#tr button,.th button,.th b')].every(e=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().right<=innerWidth)&&document.getElementById('twh').scrollWidth<=document.getElementById('twh').clientWidth})()"""
+# 盤に出ている問題を、局面から見つける（駒の並びで引く）。ui_hibi.py でも使う
+CUR="""()=>{const t=[...document.querySelectorAll('#tb text')].slice(18).map(e=>e.textContent).join(''),C=['','歩','香','桂','銀','金','角','飛','玉','と','杏','圭','全','','馬','龍'];
+  const k=s=>[...s].slice(0,81).map(c=>parseInt(c,32)).filter(Boolean).map(v=>v===24?'王':C[v&15]).join('');const a=WAZA.L.filter(x=>k(x.sp)===t);return a.length===1?a[0]:null}"""
 async def run(b):
  er=[];c=await b.new_context(viewport={'width':360,'height':700},has_touch=True,is_mobile=True);g=await c.new_page();g.on('pageerror',lambda e:er.append(str(e)))
  await g.goto('http://127.0.0.1:8123/');await g.wait_for_timeout(700)
@@ -13,9 +16,6 @@ async def run(b):
  async def fit(t):
   for w,h in SIZES:await g.set_viewport_size({'width':w,'height':h});await g.wait_for_timeout(40);assert await g.evaluate(FIT),(t,w,h,await T())
   await g.set_viewport_size({'width':360,'height':700})
- # 盤に出ている問題を、局面から見つける（駒の並びで引く）
- CUR="""()=>{const t=[...document.querySelectorAll('#tb text')].slice(18).map(e=>e.textContent).join(''),C=['','歩','香','桂','銀','金','角','飛','玉','と','杏','圭','全','','馬','龍'];
-  const k=s=>[...s].slice(0,81).map(c=>parseInt(c,32)).filter(Boolean).map(v=>v===24?'王':C[v&15]).join('');const a=WAZA.L.filter(x=>k(x.sp)===t);return a.length===1?a[0]:null}"""
  def cut(m):
   cell=lambda s:(s//11-2)*9+s%11-1
   f=m>>8&255;return (None,cell(m&255),f-200,0) if f>=200 else (cell(f),cell(m&255),0,m>>16&1)

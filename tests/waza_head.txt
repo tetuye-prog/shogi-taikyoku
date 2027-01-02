@@ -1,9 +1,9 @@
 // 手筋の練習問題と、解けた問題の記録（画面なし）。tesuji.js のあとに読み込む。問題は tests/make_waza.mjs で作り、tests/waza.mjs で確かめる（直接編集しない。書き出しの文は tests/waza_head.txt）
-// 1問＝「手筋の番号 局面（81マスと持ち駒7種ずつ。32進） 手順（1手目が正解。こちらの手で終わる）」。いつも先手番。局面はこのアプリのエンジン同士の対局から選んだもの
+// 1問＝「手筋の名前 局面（81マスと持ち駒7種ずつ。32進） 手順（1手目が正解。こちらの手で終わる）」。いつも先手番。局面はこのアプリのエンジン同士の対局から選んだもの
 // 保存は shogi-waza。{問題の印: 1回で正解した日}。印は局面から作るので、問題を足したり並べかえたりしても記録は残る
 {
 const KEY='shogi-waza',N=SHAPES.L.filter(s=>s.k===2).map(s=>s.n),hash=s=>{let a=0x811c9dc5;for(let i=0;i<s.length;i++)a=Math.imul(a^s.charCodeAt(i),16777619);return'w'+(a>>>0).toString(36)};
-const L=`@@`.split('\n').map(t=>{const[n,sp,m]=t.split(' ');return{n:N[n],sp,id:hash(sp),line:m.split(',').map(Number)}});
+const L=`@@`.split('\n').map(t=>{const[n,sp,m]=t.split(' ');return{n,sp,id:hash(sp),line:m.split(',').map(Number)}});
 function fix(o){const r={};if(o&&typeof o==='object'&&!Array.isArray(o))for(const k of Object.keys(o).slice(0,2000))if(/^w[0-9a-z]{1,7}$/.test(k)&&typeof o[k]==='string'&&/^\d{4}-\d\d-\d\d$/.test(o[k]))r[k]=o[k];return r}
 function load(){let o;try{o=JSON.parse(localStorage.getItem(KEY))}catch{}return fix(o)}
 // 1回で正解した問題を残す。初めてなら true

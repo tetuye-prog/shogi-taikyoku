@@ -1,5 +1,5 @@
 # 今日の3つ・連続の日数・こよみの画面の確認。ui_test.py から呼ばれる。単独でも動く: python3 tests/ui_hibi.py
-import ui_menu
+import ui_menu,ui_waza
 import asyncio
 SIZES=((360,640),(412,800),(360,700))
 FIX="(()=>{scrollTo(0,500);return scrollY===0&&document.documentElement.scrollHeight<=innerHeight&&['.row','#info'].every(q=>document.querySelector(q).getBoundingClientRect().bottom<=innerHeight)&&document.documentElement.scrollWidth<=innerWidth})()"
@@ -50,15 +50,28 @@ async def run(b):
  await g.evaluate("(()=>{const H=HIBI.load();H.d['2026-12-28'][0]=7;H.d['2026-12-10']=[7,0];H.d['2026-12-11']=[7,2];localStorage.setItem('shogi-hibi',JSON.stringify(H))})()");await open_(g);t=await txt(g);assert 'ぜんぶ済みました' in t and await g.locator('.cal .f').count()==3;await fit(g);await g.screenshot(path='/tmp/h_full.png');await g.evaluate("document.getElementById('hib').scrollTop=9999");await g.screenshot(path='/tmp/h_cal.png');await g.tap('#hx')
  await g.evaluate("localStorage.setItem('shogi-hibi','{oops')");await open_(g);await g.tap('#hx')
  for w,h in SIZES:await g.set_viewport_size({'width':w,'height':h});await g.wait_for_timeout(60);assert await g.evaluate(FIX)
- # 7日ぶんの日替わりの課題：ボタンで、その課題に合った画面が開く
- want={'e':('#dlg','1','0'),'o':('#dlg','4','0'),'w':('#dlg','0','1'),'t':('#dlg','0','0'),'k':('#zuk',),'s':('#zuk',),'z':('#tsm',)};seen=set()
- for i in range(7):
+ # 9日ぶんの日替わりの課題：ボタンで、その課題に合った画面が開く
+ want={'e':('#dlg','1','0'),'o':('#dlg','4','0'),'w':('#dlg','0','1'),'t':('#dlg','0','0'),'k':('#zuk',),'s':('#zuk',),'z':('#tsm',),'p':('#tsm',),'h':('#dlg','0','0')};seen=set()
+ for i in range(9):
   d=f'2027-01-{i+1:02}';g=await page(d);k=await g.evaluate("d=>HIBI.task(d).k",d);seen.add(k)
   # 「新しい対局」のモードからも開ける
   await g.tap('#new');await g.select_option('#md','5');assert '3つのうち0つ' in await g.inner_text('#m2t') and not await g.is_visible('#lv');await g.tap('#ok');await fit(g);await g.tap('[data-h="4"]');w=want[k];assert await g.is_visible(w[0]),k
   if len(w)>1:assert [await g.input_value('#md'),await g.input_value('#sd')]==[w[1],w[2]] and (await g.input_value('#tm')!='0')==(k=='t')
   if k=='s': # 対局中に戦法が組み上がった時点で済む
    await g.tap('#zx');await g.tap('[data-i="70"]');await g.tap('[data-i="66"]');await g.wait_for_timeout(500);assert (await J(g,'shogi-hibi'))['d'][d][0]==4
+  if k=='h':
+   await g.evaluate("document.getElementById('dlg').close()");await g.evaluate("([d])=>{HIBI.hit(d,{s:0});HIBI.hit(d,{s:2})}",[d]);await open_(g);assert 'y' in (await g.locator('.tk').nth(2).get_attribute('class')).split()
+  if k=='p': # 手筋の練習で5問正解した時点で済む。答えを見た分は数えない
+   assert '手筋の練習' in await g.inner_text('#tsi');await g.tap('#tsi [data-w=""]');ids=[]
+   async def ans():
+    m=await g.evaluate(ui_waza.CUR);m=m["line"][0];cell=lambda s:(s//11-2)*9+s%11-1;f=m>>8&255
+    await g.tap(f'#th [data-t="{f-200}"]' if f>=200 else f'#tb [data-i="{cell(f)}"]');await g.tap(f'#tb [data-i="{cell(m&255)}"]')
+    if await g.is_visible('#tpro'):await g.tap('#tpro button:%s-child'%('first' if m>>16&1 else 'last'))
+   for j in range(10):
+    if j==0:await g.tap('[data-a=ans]')
+    else:await ans();assert (await g.inner_text('#tm2')).startswith('正解')
+    v=(await J(g,'shogi-hibi'))['d'].get(d,[0,0]);assert v[0]==(4 if j>4 else 0) and (v+[0])[2]==j,(j,v);await g.tap('[data-a=next]')
+   assert '日替わりの課題ができました' in await g.inner_text('#tsi');await g.screenshot(path='/tmp/h_waza.png');await g.tap('#t9');await open_(g);assert 'いま5問' in await txt(g);await fit(g);await g.screenshot(path='/tmp/h_p.png')
   await g.context.close()
  assert seen==set(want)
  assert not er,er

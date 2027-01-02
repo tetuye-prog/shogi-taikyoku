@@ -12,9 +12,10 @@ H.hit('2026-12-03',{z:1});assert.equal(H.runs(H.load(),'2026-12-03').now,2,'印�
 assert.equal(H.hit('2026-12-03',{z:1,q:1})&2,2);assert.equal(H.runs(H.load(),'2026-12-03').now,3);
 assert.deepEqual(H.runs(H.fix({d:{'2026-12-31':[1,0],'2027-01-01':[2,0],'2028-02-29':[4,0],'2028-03-01':[1,0],'2028-02-28':[1,0]}}),'2027-01-01'),{now:2,top:3,all:5});
 // 日替わりの課題：合うことをしたときだけ済む
-const ev={k:{s:0},e:{g:1,sp:1},o:{g:1,op:1},w:{g:1,me:1},s:{s:1},t:{g:1,tm:2}};
+const ev={k:{s:0},e:{g:1,sp:1},o:{g:1,op:1},w:{g:1,me:1},s:{s:1},t:{g:1,tm:2},h:{s:2}};
 for(const k in ev){for(const j in ev){st[K]='{"d":{}}';const r=H.hit(find(k),ev[j]);assert.equal(!!(r&4),j===k,k+j);assert.equal(!!(r&1),!!ev[j].g)}}
 st[K]='{"d":{}}';for(let i=1;i<=6;i++)assert.equal(H.hit(find('z'),{z:1}),i===5?4:0);
+st[K]='{"d":{}}';for(let i=1;i<=6;i++)assert.equal(H.hit(find('p'),{p:1}),i===5?4:0);assert.deepEqual(H.load().d[find('p')],[4,0,6]);assert.equal(H.hit(find('z'),{p:1}),0);assert.deepEqual(H.fix({d:{'2026-12-01':[1,2,'x'],'2026-12-02':[1,2,3]}}).d,{'2026-12-01':[1,2],'2026-12-02':[1,2,3]});
 assert.equal(H.count(7),3);assert.equal(H.count(5),2);
 // 今日の詰将棋：同じ日は同じ問題、曜日で手数が決まり、かたよらない
 const seen={};for(let n=0;n<700;n++){const d=D(n),p=H.puzzle(d,TSUME.L),w=new Date(d).getUTCDay();assert.equal(p.n,w===0?7:w>4?5:3);assert.equal(+TSUME.L[p.id][0],p.n);(seen[p.n]||=new Set).add(p.id)}

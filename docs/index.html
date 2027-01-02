@@ -670,19 +670,19 @@ $('tsm').addEventListener('cancel',e=>{if(Q){e.preventDefault();$('te').click()}
 // Q={w:1, nm 選んだ手筋（''ならいろいろ）, ids, i, id, x 問題, z:{b 局面, line 手順, n}, k 何手進んだか, show 名前を見せるか, ng まちがえた回数, ans 答えを見たか, key ねらっている駒のマス, ok 1回で正解した数, miss}
 let wmiss=[];
 function waza(res){Q=null;$('tsm').setAttribute('aria-label','手筋の練習');const R=WAZA.load(),all=WAZA.count('',R);$('tsp').hidden=true;$('tsi').hidden=false;
- $('tsi').innerHTML=(res?`<h2>おつかれさまでした</h2><div class="big">${res.n}問中${res.ok}問</div><p>1回で正解した数です。</p>${wmiss.length?`<button class="wide go" id="w2">解けなかった${wmiss.length}問をもう一度</button>`:''}<button class="wide${wmiss.length?'':' go'}" data-w="${res.nm}">${res.nm?`「${res.nm}」を続ける`:'次の10問'}</button>`
+ $('tsi').innerHTML=(res?`<h2>おつかれさまでした</h2><div class="big">${res.n}問中${res.ok}問</div><p>1回で正解した数です。${res.dy?'<br>今日の日替わりの課題ができました。':''}</p>${wmiss.length?`<button class="wide go" id="w2">解けなかった${wmiss.length}問をもう一度</button>`:''}<button class="wide${wmiss.length?'':' go'}" data-w="${res.nm}">${res.nm?`「${res.nm}」を続ける`:'次の10問'}</button>`
  :`<h2>手筋の練習</h2><p>盤の上で、手筋の手を指す問題です。時間は計りません。正解すると、どの駒をねらっているかと、このあとの一例が見られます。</p><button class="wide go" data-w="">いろいろな手筋を10問</button><p class="note">手筋の名前は伏せてあります。わからないときは、名前だけ見られます。</p>`)
  +`<h3>手筋を選んで練習（解けた問題 ${all[0]}／${all[1]}）</h3><div class="zg">${WAZA.N.map(n=>[n,...WAZA.count(n,R)]).filter(v=>v[2]).map(([n,a,b])=>`<button data-w="${n}" class="${a===b?'got':''}">${n}<small>${a}／${b}問</small></button>`).join('')}</div><button class="wide" id="t9">閉じる</button><p class="note">まちがえずに正解した問題を「解けた問題」に数えます。局面は、このアプリのコンピューターどうしの対局から選んだものです。段級位には関係しません。</p>`;
  if(!$('tsm').open)$('tsm').showModal();$('tsi').scrollTop=0}
 function wgo(nm,ids){wmiss=[];Q={w:1,nm,ids:ids?[...ids]:WAZA.pick(nm),i:-1,ok:0,n:0,miss:[]};$('tsi').hidden=true;$('tsp').hidden=false;$('tz').hidden=true;wnext()}
-function wnext(){if(Q.x&&!Q.ok1&&!Q.miss.includes(Q.id))Q.miss.push(Q.id);Q.i++;if(Q.i>=Q.ids.length){const q=Q;wmiss=q.miss;waza({n:q.ids.length,ok:q.ok,nm:q.nm});return}
+function wnext(){if(Q.x&&!Q.ok1&&!Q.miss.includes(Q.id))Q.miss.push(Q.id);Q.i++;if(Q.i>=Q.ids.length){const q=Q;wmiss=q.miss;waza({n:q.ids.length,ok:q.ok,nm:q.nm,dy:q.dy});return}
  Q.id=Q.ids[Q.i];const x=Q.x=WAZA.get(Q.id);Q.z={b:start0('',{sp:x.sp}),line:x.line,n:x.line.length};Q.k=Q.lock=Q.ng=Q.ans=Q.ok1=Q.end=0;Q.sel=null;Q.key=[];Q.show=!!Q.nm;$('tf').hidden=true;$('tpro').className='';wask();tdraw()}
 function wask(){tsay(Q.show?`あなたの番です。「${Q.x.n}」の手を指してください。`:'あなたの番です。手筋を使って、いちばん良い手を指してください。')}
 function wbar(p){$('tq').textContent=Q.show?Q.x.n:'手筋の練習';$('tn').textContent=`${Q.i+1}／${Q.ids.length}`;$('tl').textContent=$('tt').textContent='';
  $('twh').textContent='相手の持ち駒：'+([7,6,5,4,3,2,1].filter(t=>p.h[1][t]).map(t=>NM[t]+(p.h[1][t]>1?p.h[1][t]:'')).join(' ')||'なし');
  const nx=`<button data-a="next" class="${Q.k?'go':''}" ${Q.lock?'disabled':''}>${Q.i+1>=Q.ids.length?'終わる':'次の問題'}</button>`;
  $('tr').innerHTML=Q.k?`<button data-a="flow" ${Q.lock||Q.z.n<2?'disabled':''}>${Q.end?'もう一度見る':'このあとの例'}</button>${nx}`:`${Q.nm?'':`<button data-a="name" ${Q.show?'disabled':''}>名前を見る</button>`}<button data-a="ans">答えを見る</button>${nx}`}
-function wplay(m){if(Q.k)return;tset();const a=Q.z.line[0];if(m===a){if(!Q.ng&&!Q.ans){Q.ok++;Q.ok1=1;WAZA.add(Q.id,day())}ding();wopen('正解です。');return}
+function wplay(m){if(Q.k)return;tset();const a=Q.z.line[0];if(m===a){if(!Q.ng&&!Q.ans){Q.ok++;Q.ok1=1;WAZA.add(Q.id,day())}if(!Q.ans&&HIBI.hit(day(),{p:1})&4)Q.dy=1;ding();wopen('正解です。');return}
  const f=tesuji(m).map(t=>t.n);Q.ng++;Q.sel=null;buzz();tset();const d=drop(a),t=d||read().b[fr(a)]&15;
  tsay((Q.show&&f.includes(Q.x.n)?`それも「${Q.x.n}」の形ですが、ここではもっと良い手があります。`:f.length&&(Q.show||f[0]!==Q.x.n)?`「${f[0]}」の形ですが、ここではもっと良い手があります。`:'ここでは、もっと良い手があります。')+(Q.ng>1?`ヒント：${d?`持ち駒の${NM[t]}を打ちます。`:`盤の上の${NM[t]}を動かします。`}`:'もう一度考えてみましょう。'));tdraw()}
 function wopen(s){tset(0);const a=Q.z.line[0],nm=bare(name(a,read(),0)),f=tesuji(a).find(t=>t.n===Q.x.n);Q.key=f?f.k:[];Q.k=1;Q.show=true;Q.sel=null;click();tsay(`${s}▲${nm}で「${Q.x.n}」。${SHAPES.L.find(v=>v.n===Q.x.n).t}`);tdraw(1)}
@@ -697,14 +697,14 @@ const hrun=()=>HIBI.runs(HIBI.load(),day()),hline=()=>{const n=HIBI.count(HIBI.g
 function hibi(at){const d=day(),H=HIBI.load(),m=HIBI.got(H,d),n=HIBI.count(m),r=hrun(),t=HIBI.task(d),z=HIBI.puzzle(d,TSUME.L),live=!S.over&&!S.sp&&S.mv.length>on(),nx=[3,7,14,30,50,100,200,365].find(v=>v>r.now),ym=HIBI.shift(d.slice(0,7),hm);
  const row=(b,x,sub,go)=>`<div class="tk${m&b?' y':''}"><i aria-label="${m&b?'済み':'まだ'}">済</i><span>${x}${sub?`<small>${sub}</small>`:''}</span><button data-h="${b}">${go}</button></div>`;
  $('hib').innerHTML=`<div class="top"><h2>今日の3つ</h2><button id="hx">閉じる</button></div><div class="trio"><div><b>${r.now}日</b>連続</div><div><b>${r.top}日</b>最長</div><div><b>${r.all}日</b>通算</div></div><p>${n===3?'今日の3つは、ぜんぶ済みました。おみごとです。':!m?r.now?`今日どれか1つすると、${r.now+1}日連続になります。`:'どれか1つでもすると、今日の印が付きます。':`あと${3-n}つで、今日の印が赤い印になります。`}${m&&nx?`<br><span class="note">${nx}日連続まで、あと${nx-r.now}日。</span>`:''}</p>`
- +row(1,'1局指し終える','どのモードでも',live?'続きを指す':'対局へ')+row(2,`今日の詰将棋（${z.n}手詰）`,'答えを見ずに解く','解く')+row(4,t.t,'日替わり'+(t.k==='z'?`・いま${Math.min(HIBI.Z5,(H.d[d]||[0,0])[1])}問`:t.k==='k'||t.k==='s'?'・組み方は図鑑で':''),t.k==='z'?'解く':t.k==='k'||t.k==='s'?'図鑑へ':'対局へ')
+ +row(1,'1局指し終える','どのモードでも',live?'続きを指す':'対局へ')+row(2,`今日の詰将棋（${z.n}手詰）`,'答えを見ずに解く','解く')+row(4,t.t,'日替わり'+(t.k==='z'?`・いま${Math.min(HIBI.Z5,(H.d[d]||[0,0])[1])}問`:t.k==='p'?`・いま${Math.min(HIBI.Z5,(H.d[d]||[])[2]||0)}問`:t.k==='h'?'・手筋の例は図鑑で':t.k==='k'||t.k==='s'?'・組み方は図鑑で':''),t.k==='z'||t.k==='p'?'解く':t.k==='k'||t.k==='s'?'図鑑へ':t.k==='h'&&live?'続きを指す':'対局へ')
  +`<div class="cm"><button id="h-">前の月</button><b>${ym.replace(/-0?/,'年')}月</b><button id="h+" ${hm<0?'':'disabled'}>次の月</button></div><div class="cal">${[...'日月火水木金土'].map(w=>`<b>${w}</b>`).join('')}${HIBI.month(ym).map(k=>{if(!k)return'<span></span>';const v=HIBI.count(HIBI.got(H,k));return`<span class="${v===3?'f':v?'a':''}${k===d?' t':''}" aria-label="${+k.slice(8)}日 ${v?v+'つ済み':'なし'}">${+k.slice(8)}</span>`}).join('')}</div><p class="note"><i class="key"></i>1つ以上<i class="key f"></i>3つ全部</p><p class="note">今日の詰将棋と日替わりの課題は、日付が変わると新しくなります。ヒントや待ったを使った対局も数えます。10手未満での投了は数えません。段級位には関係しません。記録はこの端末の中だけに保存されます。</p>`;
  if(!$('hib').open)$('hib').showModal();$('hib').scrollTop=at||0}
 $('hib').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='hx'){$('hib').close();return}if(b.id==='h-'||b.id==='h+'){hm=Math.min(0,hm+(b.id==='h-'?-1:1));hibi($('hib').scrollTop);return}
  const h=+b.dataset.h,k=HIBI.task(day()).k,set=(o={})=>{$('new').onclick();for(const i in{md:0,...o})$(i).value={md:0,...o}[i];mode()};$('hib').close();
- if(h===1){if(!S.over&&!S.sp&&S.mv.length>on())next();else set()}
+ const live=()=>!S.over&&!S.sp&&S.mv.length>on();if(h===1){if(live())next();else set()}
  else if(h===2){$('tsm').showModal();tmiss=[];tgo({ids:[HIBI.puzzle(day(),TSUME.L).id],day:day()})}
- else if(k==='z')tsume();else if(k==='k'||k==='s')zukan();else set(k==='e'?{md:1}:k==='o'?{md:4}:k==='w'?{sd:1}:{tm:$('tm').value==='0'?1:$('tm').value})};
+ else if(k==='z')tsume();else if(k==='p')waza();else if(k==='h'){if(live())next();else set()}else if(k==='k'||k==='s')zukan();else set(k==='e'?{md:1}:k==='o'?{md:4}:k==='w'?{sd:1}:{tm:$('tm').value==='0'?1:$('tm').value})};
 // ---- 間違えた手の復習。自分の対局で形勢を損ねた局面を「次の一手」にして解き直す。問題の保存は review.js
 // 調べものは専用の係（別の Worker）で行い、相手の読みには影響しない。rstop() で止めると、待っていた処理は続かない
 let RW=null,rid=0,rf=null,FJ=null,QZ=null;

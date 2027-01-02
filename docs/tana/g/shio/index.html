@@ -44,7 +44,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .cd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.cd button,.ls button{background:#fff;border-radius:12px;padding:10px;text-align:left;box-shadow:0 2px 0 #d9ceb4}.cd b,.cd small{display:block}.cd small{font-size:13px;color:#2a7c8c}.ls{display:grid;gap:7px;margin:10px 0}.ls button{display:grid;grid-template-columns:1fr auto;font-weight:800}.ls small{grid-column:1/-1;font-weight:500;font-size:13px}
 .sg{display:flex;gap:6px}.sg button{flex:1;min-height:46px;border-radius:12px;background:#e4dcc8;font-weight:800;padding:4px}.sg .on{background:var(--sea);color:#fff}.sg[data-o=look] i{display:block;height:17px;margin:0 6px}.sg[data-o=look] .on{outline:3px solid var(--co)}
 #fade{position:fixed;inset:0;background:#0a2530;color:#fff;display:grid;place-items:center;text-align:center;padding:24px;font-weight:900;font-size:18px;opacity:0;pointer-events:none;transition:opacity .45s}#fade.on{opacity:1;pointer-events:auto}
-@media(max-height:480px){#mm{width:88px;height:88px}#ms{left:104px;right:auto;max-width:300px}#area{bottom:150px}.run.car #sp{top:100px!important}#toast{top:76px}#ac{bottom:84px}#ra{right:90px;top:62px}#hrn{right:90px;top:12px}#ti{padding:4vh 18px}#ti h1{font-size:60px}#rd{right:196px;bottom:22px}.run.car #rd{right:200px}}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:7}#flash.on{animation:fl .5s}@keyframes fl{0%{opacity:.95}100%{opacity:0}}.al{display:grid;grid-template-columns:1fr 1fr;gap:8px}.al button{display:flex;flex-direction:column;gap:2px;padding:6px;text-align:left;height:auto}.al img,.al i{display:grid;place-items:center;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:#0002;font:900 30px/1 inherit;font-style:normal}.al b{font-size:15px}.al small{font-size:13px;line-height:1.35;font-weight:500}
+@media(max-height:480px){#mm{width:88px;height:88px}#ms{left:104px;right:auto;max-width:300px}#area{bottom:150px}.run.car #sp{top:100px!important}#toast{top:76px}#ac{bottom:84px}#ra{right:90px;top:62px}#hrn{right:152px;top:62px}#ti{padding:4vh 18px}#ti h1{font-size:60px}#rd{right:196px;bottom:22px}.run.car #rd{right:200px}}
 @media(prefers-reduced-motion:reduce){#heat .on{animation:none}#toast,#big,#fade{transition:none}}
 </style></head><body>
 <canvas id="cv"></canvas>
@@ -57,7 +58,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 <div id="sp"><span id="spd"></span><small> km/h</small><div class="hp"><i id="hp"></i></div><div id="alt"></div></div><div id="big" role="status"></div><div id="toast" role="status"></div></div>
 <button id="dlg" hidden><span id="df"></span><b id="dn"></b><span id="dt"></span><span id="dc"></span></button>
 <div id="menu" hidden><div id="mh"><b>連絡帳</b><button id="mx">街にもどる</button></div><div id="tabs"></div><div id="page"></div></div>
-<div id="mod" role="dialog" hidden></div><div id="fade"></div>
+<div id="mod" role="dialog" hidden></div><div id="fade"></div><div id="flash"></div>
 <div id="ti"><div><h1>汐鳴<br>シティ</h1><p>海の街を、好きなように走れ。</p></div><div><p id="ld">街をつくっています…</p><button id="go" hidden>はじめる</button><p id="ts"></p></div></div>
 <script src="../kane/three.min.js"></script><script src="world.js"></script><script src="actors.js"></script><script src="core.js"></script><script src="missions.js"></script><script src="view.js"></script><script src="audio.js"></script><script src="ui.js"></script>
 </body></html>

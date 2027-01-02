@@ -2,7 +2,7 @@
 {
 const {P,N,CITY,terrain,floorAt,push,HIT,nb,PL,PROPS,RAMPS,cl}=W,K=A.KIND,R=Math.random,rr=(a,b)=>a+(b-a)*R(),pick=a=>a[R()*a.length|0],hy=Math.hypot,PI=Math.PI;
 const ang=a=>{while(a>PI)a-=2*PI;while(a<-PI)a+=2*PI;return a};
-const KEY='shionari-1',S={v:1,yen:1200,m:0,ch:{},rp:{},own:{},best:{},rode:{},t:15,x:0,z:0,look:0,play:0,jobs:0,opt:{ctl:0,q:1,snd:1,cam:1,cop:1},...(()=>{try{const o=JSON.parse(localStorage.getItem(KEY));return o&&typeof o==='object'?o:{}}catch{return{}}})()};
+const KEY='shionari-1',S={v:1,yen:1200,m:0,ch:{},rp:{},own:{},ph:{},best:{},rode:{},t:15,x:0,z:0,look:0,play:0,jobs:0,opt:{ctl:0,q:1,snd:1,cam:1,cop:1},...(()=>{try{const o=JSON.parse(localStorage.getItem(KEY));return o&&typeof o==='object'?o:{}}catch{return{}}})()};
 S.opt={ctl:0,q:1,snd:1,cam:1,cop:1,...S.opt};
 const keep=()=>{const m=G.me;if(m&&!G.cur){S.x=m.x;S.z=m.z}try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const I={mx:0,my:0,run:1,jump:0,st:0,th:0,hb:0,v:0,horn:0};
